@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ClimbApp">
+  <rect width="64" height="64" rx="14" fill="#101828" />
+  <path d="M32 56 10 22h44z" fill="#f79009" />
+  <path d="M35.5 30 45 16" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <circle cx="45" cy="16" r="5.5" fill="#ffffff" />
+</svg>
