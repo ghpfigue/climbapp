@@ -1,0 +1,23 @@
+[project]
+name = "climbapp-backend"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "Django>=5.2.8,<5.3",
+    "djangorestframework>=3.17,<3.18",
+    "drf-spectacular>=0.30,<0.31",
+    "gunicorn>=23,<27",
+    "psycopg[binary]>=3.3,<4",
+    "redis>=7,<9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+    "pytest-django>=4.12,<5",
+]
+
+[tool.pytest.ini_options]
+addopts = "--ds=config.settings.test"
+testpaths = ["tests"]
+pythonpath = ["."]
