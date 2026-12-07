@@ -34,20 +34,32 @@ Compose usa los valores de desarrollo de forma predeterminada. Si necesitás per
 
 `docker compose down` detiene el entorno y conserva los volúmenes. PostgreSQL aplica `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` y habilita `vector` al inicializar un volumen vacío. Si cambiás esos valores en un entorno que podés reiniciar desde cero, `docker compose down --volumes` borra los datos locales de ambos servicios y `docker compose up` los inicializa de nuevo.
 
-### Pruebas del backend
+## Aplicación frontend
 
-Con Compose en ejecución, corré los tests de integración y validá el esquema.
+La PWA vive en `frontend/` y se trabaja con Node 20.19 o posterior.
 
 ```sh
-docker compose exec backend pytest
-docker compose exec backend python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.yaml
+cd frontend
+npm install
+npm run dev
 ```
 
-Pytest carga `config.settings.test` y crea una base de pruebas en PostgreSQL con el prefijo `test_`. Las pruebas de salud usan el Redis de Compose.
+El servidor de desarrollo queda en `http://127.0.0.1:5173` y muestra el layout responsive con la navegación móvil en español.
 
-### Imagen de producción
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Levanta el servidor de desarrollo con recarga en caliente |
+| `npm run build` | Compila el bundle de producción con el manifest PWA en `dist/` |
+| `npm run preview` | Sirve el build de producción |
+| `npm run typecheck` | Verifica los tipos de TypeScript |
+| `npm test` | Corre las pruebas unitarias con Vitest |
+| `npm run test:e2e` | Corre las pruebas de humo con Playwright, en móvil y escritorio |
 
-Construí la imagen con `docker build -t climbapp-backend ./backend`. El target final usa `config.settings.prod` y Gunicorn. Suministrá `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` (hosts separados por comas), `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` y `REDIS_URL` al iniciar el contenedor. Si PostgreSQL escucha en otro puerto, configurá `POSTGRES_PORT`; el valor predeterminado es `5432`. El usuario de PostgreSQL debe poder aplicar las migraciones al arrancar.
+La primera vez que corrés las pruebas de Playwright hay que instalar el navegador:
+
+```sh
+npm run test:e2e:install
+```
 
 ## Estructura
 
