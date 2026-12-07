@@ -19,6 +19,7 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 COPY manage.py entrypoint.sh ./
 COPY config/ ./config/
 COPY apps/ ./apps/
+COPY shared_kernel/ ./shared_kernel/
 EXPOSE 8000
 ENTRYPOINT ["sh", "/app/entrypoint.sh"]
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "config.wsgi:application"]
