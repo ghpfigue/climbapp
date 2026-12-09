@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from .config import Settings
+from .request_logging import RequestLoggingMiddleware
 
 
 class HealthResponse(BaseModel):
@@ -12,6 +13,7 @@ class HealthResponse(BaseModel):
 
 def create_app() -> FastAPI:
     app = FastAPI(title=Settings().name)
+    app.add_middleware(RequestLoggingMiddleware)
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
