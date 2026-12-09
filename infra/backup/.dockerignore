@@ -1,0 +1,5 @@
+tests/
+systemd/
+config.env.example
+pytest.ini
+__pycache__/

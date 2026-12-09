@@ -1,0 +1,14 @@
+[Unit]
+Description=ClimbApp - backup comprimido de PostgreSQL
+Documentation=file:/opt/climbapp-backup/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+Environment=BACKUP_DIR=/var/backups/climbapp
+Environment=BACKUP_INTERVAL=24h
+EnvironmentFile=-/etc/climbapp/backup.env
+ExecStart=/opt/climbapp-backup/backup.sh
