@@ -1,0 +1,74 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ClimbApp API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health_retrieve",
+        "summary": "Check PostgreSQL and Redis readiness",
+        "tags": [
+          "health"
+        ],
+        "security": [
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": ""
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/HealthStatus"
+          },
+          "database": {
+            "$ref": "#/components/schemas/HealthStatus"
+          },
+          "redis": {
+            "$ref": "#/components/schemas/HealthStatus"
+          }
+        },
+        "required": [
+          "database",
+          "redis",
+          "status"
+        ]
+      },
+      "HealthStatus": {
+        "enum": [
+          "ok",
+          "unavailable"
+        ],
+        "type": "string",
+        "description": "* `ok` - ok\n* `unavailable` - unavailable"
+      }
+    }
+  }
+}
