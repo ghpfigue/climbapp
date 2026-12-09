@@ -78,6 +78,18 @@ La primera vez que corrés las pruebas de Playwright hay que instalar el navegad
 npm run test:e2e:install
 ```
 
+## Backups
+
+Los scripts de backup y restauración de PostgreSQL están en `infra/backup/`. Para correr las pruebas del ciclo completo, que levantan PostgreSQL y la imagen de backup con Docker, ejecutá este comando desde `infra/backup/`:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python -m pytest
+```
+
+La programación, la retención, el cifrado y el procedimiento de restauración están en [docs/operations/backup.md](docs/operations/backup.md).
+
 ## Estructura
 
 | Carpeta | Propósito |
@@ -86,6 +98,6 @@ npm run test:e2e:install
 | `frontend/` | Código de la PWA Vue |
 | `ai-service/` | Código del servicio FastAPI |
 | `docs/` | Documentación de producto y arquitectura |
-| `infra/` | Infraestructura local, incluida la inicialización de pgvector |
+| `infra/` | Infraestructura local, incluida la inicialización de pgvector y los backups |
 
 `backend/apps/` contiene una app Django por contexto del [modelo de dominio](docs/domain-model.md#contextos-y-dependencias-permitidas).

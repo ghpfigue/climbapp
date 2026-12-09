@@ -1,0 +1,11 @@
+[Unit]
+Description=ClimbApp - disparo programado del backup de PostgreSQL
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=climbapp-backup.service
+
+[Install]
+WantedBy=timers.target
