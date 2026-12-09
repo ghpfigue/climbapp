@@ -68,6 +68,8 @@ El servidor de desarrollo queda en `http://127.0.0.1:5173` y muestra el layout r
 | `npm run dev` | Levanta el servidor de desarrollo con recarga en caliente |
 | `npm run build` | Compila el bundle de producción con el manifest PWA en `dist/` |
 | `npm run preview` | Sirve el build de producción |
+| `npm run generate:api` | Exporta el esquema OpenAPI de Django a `backend/openapi.json` y genera `src/api/schema.ts` |
+| `npm run check:api` | Verifica que `src/api/schema.ts` esté sincronizado con `backend/openapi.json` |
 | `npm run typecheck` | Verifica los tipos de TypeScript |
 | `npm test` | Corre las pruebas unitarias con Vitest |
 | `npm run test:e2e` | Corre las pruebas de humo con Playwright, en móvil y escritorio |
