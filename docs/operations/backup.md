@@ -43,7 +43,19 @@ docker run --detach --name climbapp-backup \
 
 El planificador espera el intervalo completo antes de la primera copia y continúa en ese ciclo. `BACKUP_INTERVAL` acepta segundos, minutos, horas y días, por ejemplo `90s`, `30m`, `6h` o `1d`, y admite valores compuestos como `1h30m`.
 
-En ambos casos conviene vigilar la salida: cada ejecución emite un evento JSON por línea con `backup.started`, `backup.completed`, `backup.pruned` o `backup.failed`. Los eventos de progreso van a la salida estándar y los errores a la salida de error.
+**Con Docker Compose.** El servicio `backup` del `compose.yaml` está bajo el perfil `backups`, así que no arranca junto con el resto del entorno. Para habilitarlo:
+
+```sh
+docker compose --profile backups up -d --build backup
+```
+
+Las copias quedan en el volumen `backups` y la configuración sale de las variables `BACKUP_*` del archivo `.env` de la raíz. Para generar una copia en el momento, sin esperar el intervalo:
+
+```sh
+docker compose --profile backups run --rm --entrypoint /opt/climbapp-backup/backup.sh backup
+```
+
+En todos los casos conviene vigilar la salida: cada ejecución emite un evento JSON por línea con `backup.started`, `backup.completed`, `backup.pruned` o `backup.failed`. Los eventos de progreso van a la salida estándar y los errores a la salida de error.
 
 ## Retención
 
@@ -133,6 +145,14 @@ El procedimiento de restauración es el siguiente:
    ```
 
 El script verifica el checksum antes de tocar nada y aborta con `checksum_mismatch` si el archivo está alterado. Después descifra la copia según el sufijo, la descomprime y la aplica con `psql --set ON_ERROR_STOP=1`. Si la base de datos destino tiene tablas, vistas, secuencias, tablas foráneas o esquemas distintos de `public`, se niega a restaurar y termina con `target_database_not_empty`. La opción `--force` omite esa protección y solo debe usarse de forma deliberada.
+
+Con Docker Compose, el mismo script corre contra el volumen de copias del entorno:
+
+```sh
+docker compose --profile backups run --rm \
+  --entrypoint /opt/climbapp-backup/restore.sh \
+  backup --database climbapp_restaurada /backups/climbapp-20261209T020000Z-climbapp.dump.gz
+```
 
 Para devolver el servicio a producción, detené el backend, cambiá la base de datos destino a la restaurada, reiniciá el backend y repetí la verificación. Después de una restauración real, reaplicá las bajas pendientes antes de habilitar el acceso, como se indica en la sección de retención.
 

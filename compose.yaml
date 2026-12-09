@@ -83,9 +83,32 @@ services:
       timeout: 3s
       retries: 10
 
+  backup:
+    build: ./infra/backup
+    profiles:
+      - backups
+    entrypoint: ["/opt/climbapp-backup/scheduler.sh"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-climbapp}
+      PGUSER: ${POSTGRES_USER:-climbapp}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-climbapp_dev}
+      BACKUP_DIR: /backups
+      BACKUP_INTERVAL: ${BACKUP_INTERVAL:-24h}
+      BACKUP_RETENTION_COUNT: ${BACKUP_RETENTION_COUNT:-14}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_ENCRYPTION: ${BACKUP_ENCRYPTION:-none}
+    volumes:
+      - backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 networks:
   ai_service: {}
 
 volumes:
   postgres_data:
   redis_data:
+  backups:
