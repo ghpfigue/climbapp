@@ -3,12 +3,18 @@ from ipaddress import IPv6Address
 from uuid import uuid4
 
 import pytest
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 from django.test import Client
+from django.utils import timezone
 from redis.exceptions import ConnectionError
+
+from apps.identity.models import OwnedModel
 
 
 PASSWORD = "Athlete passphrase 35!"
@@ -87,6 +93,76 @@ def test_adult_can_authenticate_and_logout_revokes_the_cookie(browser, athlete, 
     browser.cookies[settings.SESSION_COOKIE_NAME] = cookie.value
     assert browser.get("/api/auth/me", secure=True).status_code == 401
     assert browser.post("/api/auth/logout", secure=True, headers=headers).status_code == 401
+
+
+@pytest.fixture
+def owned_records():
+    class DeletionRecord(OwnedModel):
+        class Meta:
+            app_label = "profile"
+
+    try:
+        with connection.schema_editor() as editor:
+            editor.create_model(DeletionRecord)
+        try:
+            yield DeletionRecord._default_manager
+        finally:
+            with connection.schema_editor() as editor:
+                editor.delete_model(DeletionRecord)
+    finally:
+        del apps.all_models["profile"]["deletionrecord"]
+        apps.clear_cache()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_account_deletion_requires_confirmation_and_removes_only_the_current_account(browser, athlete, owned_records):
+    users = get_user_model().objects
+    other = users.create_user(username="other-athlete")
+    owned = owned_records.create(owner=athlete)
+    foreign = owned_records.create(owner=other)
+
+    def delete_account(payload, token=""):
+        return browser.post(
+            "/api/auth/delete-account",
+            payload,
+            content_type="application/json",
+            secure=True,
+            headers={"X-CSRFToken": token, "Origin": "https://testserver"},
+        )
+
+    assert delete_account({"password": PASSWORD}).status_code == 401
+    token = login(browser, csrf_token(browser)).json()["csrf_token"]
+    cookie_name = settings.SESSION_COOKIE_NAME
+    current_key = browser.cookies[cookie_name].value
+
+    second_browser = Client()
+    second_browser.force_login(athlete)
+    second_key = second_browser.cookies[cookie_name].value
+    expired_browser = Client()
+    expired_browser.force_login(athlete)
+    expired_key = expired_browser.cookies[cookie_name].value
+    Session.objects.filter(pk=expired_key).update(expire_date=timezone.now())
+
+    other_browser = Client()
+    other_browser.force_login(other)
+
+    assert delete_account({"password": PASSWORD}).status_code == 403
+    assert delete_account({}, token).status_code == 400
+    assert delete_account({"password": "wrong password"}, token).status_code == 400
+    assert owned_records.filter(pk=owned.pk).exists()
+    assert second_browser.get("/api/auth/me").status_code == 200
+
+    response = delete_account({"password": PASSWORD, "username": other.username}, token)
+    assert response.status_code == 204
+    assert response.cookies[cookie_name]["max-age"] == 0
+    assert not users.filter(pk=athlete.pk).exists()
+    assert not owned_records.filter(pk=owned.pk).exists()
+    assert not Session.objects.filter(pk__in=[current_key, second_key, expired_key]).exists()
+    assert second_browser.get("/api/auth/me").status_code == 401
+    assert login(browser, csrf_token(browser)).status_code == 401
+
+    assert owned_records.filter(pk=foreign.pk, owner=other).exists()
+    assert other_browser.get("/api/auth/me").json()["id"] == other.pk
 
 
 def test_login_rate_limit_applies_across_clients_and_usernames(browser, athlete, settings):
