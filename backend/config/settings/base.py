@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "apps.identity",
+    "apps.personal_exports",
     "apps.profile",
     "apps.resources",
     "apps.scheduling",
@@ -93,6 +94,10 @@ CELERY_BEAT_SCHEDULE = {
     "resumen-diario": {
         "task": "climbapp.platform.daily_summary",
         "schedule": crontab(hour=6, minute=0),
+    },
+    "expired-personal-exports": {
+        "task": "climbapp.personal_exports.purge_expired",
+        "schedule": crontab(minute=0),
     },
 }
 

@@ -1,10 +1,7 @@
 import json
-import logging
 from pathlib import Path
 
-import pytest
 import yaml
-from celery.contrib.testing.worker import start_worker
 from celery.result import EagerResult
 from django.conf import settings
 from redis import Redis
@@ -13,23 +10,6 @@ from config.celery import app
 from config.tasks import HEARTBEAT_KEY, heartbeat, redis_status
 
 COMPOSE_FILE = Path(__file__).resolve().parents[2] / "compose.yaml"
-
-
-@pytest.fixture
-def worker():
-    root_logger = logging.getLogger()
-    handlers = list(root_logger.handlers)
-    level = root_logger.level
-    propagate = root_logger.propagate
-    app.conf.task_always_eager = False
-    try:
-        with start_worker(app, loglevel="error", perform_ping_check=False) as running_worker:
-            yield running_worker
-    finally:
-        root_logger.handlers = handlers
-        root_logger.setLevel(level)
-        root_logger.propagate = propagate
-        app.conf.task_always_eager = settings.CELERY_TASK_ALWAYS_EAGER
 
 
 def test_broker_and_result_backend_use_redis():
