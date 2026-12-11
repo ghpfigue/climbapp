@@ -5,6 +5,72 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/audit/events/": {
+      "get": {
+        "operationId": "audit_events_list",
+        "description": "Expose audit events only to their owner, never for editing.",
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEvent"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/audit/events/{id}/": {
+      "get": {
+        "operationId": "audit_events_retrieve",
+        "description": "Expose audit events only to their owner, never for editing.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this audit event.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEvent"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/auth/csrf": {
       "get": {
         "operationId": "auth_csrf_retrieve",
@@ -266,6 +332,73 @@
   },
   "components": {
     "schemas": {
+      "ActionEnum": {
+        "enum": [
+          "consent.change",
+          "data.export",
+          "data.deletion",
+          "ai_proposal.approval"
+        ],
+        "type": "string",
+        "description": "* `consent.change` - Consent changed\n* `data.export` - Data exported\n* `data.deletion` - Data deleted\n* `ai_proposal.approval` - AI proposal approved"
+      },
+      "AuditEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "actor": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "actor_reference": {
+            "type": "string",
+            "readOnly": true
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActionEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "resource": {
+            "type": "string",
+            "readOnly": true
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResultEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "correlation_id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "actor_reference",
+          "correlation_id",
+          "created_at",
+          "id",
+          "resource",
+          "result"
+        ]
+      },
       "Credentials": {
         "type": "object",
         "properties": {
@@ -347,6 +480,15 @@
           "csrf_token",
           "user"
         ]
+      },
+      "ResultEnum": {
+        "enum": [
+          "success",
+          "failure",
+          "denied"
+        ],
+        "type": "string",
+        "description": "* `success` - Success\n* `failure` - Failure\n* `denied` - Denied"
       },
       "SessionUser": {
         "type": "object",

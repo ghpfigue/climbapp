@@ -7,6 +7,7 @@ from .health import health
 
 urlpatterns = [
     path("api/auth/", include("apps.identity.urls")),
+    path("api/audit/", include("apps.identity.audit_urls")),
     path("api/health", health, name="health"),
     path(
         "api/schema",
