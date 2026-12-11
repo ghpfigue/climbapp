@@ -70,3 +70,24 @@ test('el build de producción incluye un manifest PWA válido', async ({ page, r
     expect(iconResponse.headers()['content-type']).toContain('image/png')
   }
 })
+
+test('abre el shell guardado y avisa cuando no hay conexión', async ({ page, context }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+
+  // La recarga en línea deja la página controlada por el service worker activado.
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Inicio' })).toBeVisible()
+
+  await context.setOffline(true)
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded' })
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Inicio' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'Sin conexión.' })).toBeVisible()
+  } finally {
+    await context.setOffline(false)
+  }
+})
