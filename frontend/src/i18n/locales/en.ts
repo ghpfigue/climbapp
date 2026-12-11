@@ -42,6 +42,11 @@ export default {
     installation: 'Installation',
     installationHint: 'You can install ClimbApp from the browser to use it as an app.',
   },
+  pwa: {
+    offline: "You're offline. Showing the last saved version of ClimbApp.",
+    updateAvailable: 'A new version of ClimbApp is available.',
+    update: 'Update',
+  },
   common: {
     skipToContent: 'Skip to content',
     notFound: 'We could not find this screen',

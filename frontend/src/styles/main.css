@@ -267,6 +267,49 @@ body {
   text-decoration: none;
 }
 
+/* Avisos de conectividad y actualización de la PWA */
+.pwa-status {
+  position: fixed;
+  z-index: 30;
+  right: var(--space-md);
+  bottom: calc(var(--nav-height) + var(--space-md) + env(safe-area-inset-bottom));
+  left: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.pwa-status__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-text);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(16 24 40 / 20%);
+}
+
+.pwa-status__notice--update {
+  background-color: var(--color-brand);
+}
+
+.pwa-status__button {
+  flex: 0 0 auto;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid #ffffff;
+  border-radius: var(--radius-sm);
+  background-color: #ffffff;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* En pantallas chicas la etiqueta del selector queda disponible para lectores de pantalla. */
 @media (max-width: 767px) {
   .app-header__tagline {
