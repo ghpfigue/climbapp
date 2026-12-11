@@ -34,12 +34,16 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.profile.middleware.ProfilePreferencesMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+LANGUAGE_CODE = "es"
+LANGUAGES = [("es", "Spanish"), ("en", "English")]
+USE_I18N = True
 TIME_ZONE = "UTC"
 USE_TZ = True
 SESSION_COOKIE_HTTPONLY = True
