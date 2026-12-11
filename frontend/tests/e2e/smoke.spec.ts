@@ -1,5 +1,15 @@
 import { expect, test } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/me', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ id: 1, username: 'atleta' }),
+    })
+  })
+})
+
 test('el layout muestra la navegación en español', async ({ page }) => {
   await page.goto('/')
 
