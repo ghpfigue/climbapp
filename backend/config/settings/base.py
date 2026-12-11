@@ -1,3 +1,7 @@
+import os
+
+from celery.schedules import crontab
+
 from ..structured_logging import LOGGING  # noqa: F401
 
 
@@ -51,6 +55,26 @@ SPECTACULAR_SETTINGS = {
     "OAS_VERSION": "3.0.3",
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {"HealthStatus": "config.health.HEALTH_STATES"},
+}
+
+CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+CELERY_BEAT_ENABLE_REMOTE_CONTROL = True
+CELERY_BEAT_SCHEDULE = {
+    "latido": {
+        "task": "climbapp.platform.heartbeat",
+        "schedule": 60.0,
+    },
+    "resumen-diario": {
+        "task": "climbapp.platform.daily_summary",
+        "schedule": crontab(hour=6, minute=0),
+    },
 }
 
 

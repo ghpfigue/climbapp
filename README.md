@@ -10,7 +10,7 @@ Ejecutá este comando desde la raíz del repositorio. Django y FastAPI publican 
 AI_SERVICE_PORT=8001 docker compose up --build
 ```
 
-El backend espera a PostgreSQL y Redis y aplica las migraciones pendientes antes de iniciar Django. En otra terminal podés verificar los servicios y consultar el estado de Django y FastAPI.
+El servicio `migrate` aplica las migraciones pendientes y termina; el backend, el worker de tareas y el planificador arrancan recién cuando esa etapa termina con éxito. En otra terminal podés verificar los servicios y consultar el estado de Django y FastAPI.
 
 ```sh
 docker compose ps
@@ -31,6 +31,8 @@ Si todavía figura `health: starting`, esperá unos segundos y volvé a ejecutar
 | PostgreSQL | `127.0.0.1:15432` | Base `climbapp`, usuario `climbapp`, contraseña de desarrollo `climbapp_dev` |
 | Redis | `127.0.0.1:6379` | Sin autenticación en el entorno local |
 | Servicio de IA | `127.0.0.1:8001` con el comando anterior | Red de Compose separada de PostgreSQL |
+| Worker de tareas | Sin puertos | Consume la cola `celery` de Redis |
+| Planificador de tareas | Sin puertos | Programa las tareas definidas en `CELERY_BEAT_SCHEDULE` |
 
 ### Configuración por entorno
 
@@ -50,6 +52,29 @@ python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-test.txt
 .venv/bin/pytest
 ```
+
+## Tareas asíncronas y programadas
+
+El backend ejecuta tareas en segundo plano con Celery. Redis es el intermediario de mensajes y también guarda los resultados de cada tarea. El servicio `worker` consume la cola y el servicio `beat` decide cuándo se lanza cada tarea programada.
+
+Las tareas compartidas de la plataforma viven en `backend/config/tasks.py` y las tareas de cada contexto del dominio, en `backend/apps/<contexto>/tasks.py`. El planificador usa el horario de `CELERY_BEAT_SCHEDULE`, que hoy lanza un latido cada minuto y un resumen diario a las 6 UTC.
+
+Para encolar una tarea y ver su resultado:
+
+```sh
+docker compose exec backend python manage.py shell -c \
+  "from config.tasks import redis_status; print(redis_status.delay().get(timeout=10))"
+docker compose exec redis redis-cli GET climbapp:platform:heartbeat
+```
+
+Para verificar que el worker y el planificador responden:
+
+```sh
+docker compose exec worker celery -A config inspect ping -d celery@$(docker compose exec worker hostname)
+docker compose exec beat celery -A config inspect ping -d celerybeat@$(docker compose exec beat hostname)
+```
+
+Las pruebas del backend necesitan PostgreSQL y Redis levantados (`docker compose up -d postgres redis`) y se ejecutan con `uv run pytest` desde `backend/`. Corren las tareas en modo directo (`CELERY_TASK_ALWAYS_EAGER`), así que no necesitan un worker en ejecución; las pruebas de integración levantan un worker embebido contra Redis para verificar el recorrido completo.
 
 ## Aplicación frontend
 

@@ -1,4 +1,22 @@
 services:
+  migrate:
+    build:
+      context: ./backend
+      target: development
+    entrypoint: ["python", "manage.py", "migrate", "--noinput"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-climbapp}
+      POSTGRES_USER: ${POSTGRES_USER:-climbapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-climbapp_dev}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   backend:
     build:
       context: ./backend
@@ -15,8 +33,8 @@ services:
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
     healthcheck:
@@ -29,6 +47,66 @@ services:
       timeout: 6s
       retries: 10
       start_period: 10s
+
+  worker:
+    build:
+      context: ./backend
+      target: development
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-climbapp}
+      POSTGRES_USER: ${POSTGRES_USER:-climbapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-climbapp_dev}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5
+      interval: 15s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+  beat:
+    build:
+      context: ./backend
+      target: development
+    command:
+      - celery
+      - -A
+      - config
+      - beat
+      - --loglevel=INFO
+      - --schedule=/tmp/celerybeat-schedule
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-climbapp}
+      POSTGRES_USER: ${POSTGRES_USER:-climbapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-climbapp_dev}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - celery -A config inspect ping -d celerybeat@$$HOSTNAME --timeout 5
+      interval: 15s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
 
   postgres:
     image: pgvector/pgvector:pg17
