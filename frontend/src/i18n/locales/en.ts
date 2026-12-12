@@ -15,6 +15,20 @@ export default {
     es: 'Spanish',
     en: 'English',
   },
+  login: {
+    title: 'Sign in',
+    subtitle: 'Sign in with your account to access your training.',
+    username: 'Username',
+    password: 'Password',
+    submit: 'Sign in',
+    submitting: 'Signing in…',
+    sessionExpired: 'Your session has expired. Sign in again to continue.',
+    errors: {
+      invalid: 'The username or password is incorrect.',
+      rateLimited: 'Too many attempts. Wait a moment and try again.',
+      unavailable: 'We could not sign you in. Please try again.',
+    },
+  },
   home: {
     title: 'Home',
     subtitle: 'An overview of your activity and next steps.',

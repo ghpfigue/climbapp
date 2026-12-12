@@ -487,10 +487,163 @@
           }
         }
       }
+    },
+    "/api/profile/preferences": {
+      "get": {
+        "operationId": "profile_preferences_retrieve",
+        "summary": "Get the authenticated athlete's preferences",
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthletePreferences"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_preferences_partial_update",
+        "summary": "Update the authenticated athlete's preferences",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthletePreferences"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthletePreferences"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthletePreferences"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthletePreferences"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AthletePreferences": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/LanguageEnum"
+          },
+          "time_zone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "unit_system": {
+            "$ref": "#/components/schemas/UnitSystemEnum"
+          },
+          "boulder_grade_system": {
+            "$ref": "#/components/schemas/BoulderGradeSystemEnum"
+          },
+          "sport_grade_system": {
+            "$ref": "#/components/schemas/SportGradeSystemEnum"
+          }
+        }
+      },
+      "BoulderGradeSystemEnum": {
+        "enum": [
+          "fontainebleau",
+          "v_scale"
+        ],
+        "type": "string",
+        "description": "* `fontainebleau` - Fontainebleau\n* `v_scale` - V scale"
+      },
       "ConsentState": {
         "type": "object",
         "properties": {
@@ -637,6 +790,14 @@
         "type": "string",
         "description": "* `ok` - ok\n* `unavailable` - unavailable"
       },
+      "LanguageEnum": {
+        "enum": [
+          "es",
+          "en"
+        ],
+        "type": "string",
+        "description": "* `es` - Español\n* `en` - Inglés"
+      },
       "LoginResponse": {
         "type": "object",
         "properties": {
@@ -651,6 +812,27 @@
           "csrf_token",
           "user"
         ]
+      },
+      "PatchedAthletePreferences": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/LanguageEnum"
+          },
+          "time_zone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "unit_system": {
+            "$ref": "#/components/schemas/UnitSystemEnum"
+          },
+          "boulder_grade_system": {
+            "$ref": "#/components/schemas/BoulderGradeSystemEnum"
+          },
+          "sport_grade_system": {
+            "$ref": "#/components/schemas/SportGradeSystemEnum"
+          }
+        }
       },
       "SessionUser": {
         "type": "object",
@@ -667,6 +849,15 @@
           "username"
         ]
       },
+      "SportGradeSystemEnum": {
+        "enum": [
+          "french",
+          "uiaa",
+          "yds"
+        ],
+        "type": "string",
+        "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
+      },
       "TypeEnum": {
         "enum": [
           "health_data",
@@ -675,6 +866,14 @@
         ],
         "type": "string",
         "description": "* `health_data` - Health data\n* `external_ai` - External AI\n* `external_ai_sensitive_data` - External AI with sensitive data"
+      },
+      "UnitSystemEnum": {
+        "enum": [
+          "metric",
+          "imperial"
+        ],
+        "type": "string",
+        "description": "* `metric` - Metric\n* `imperial` - Imperial"
       }
     },
     "securitySchemes": {
