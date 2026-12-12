@@ -90,10 +90,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profile/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the authenticated athlete's preferences */
+        get: operations["profile_preferences_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update the authenticated athlete's preferences */
+        patch: operations["profile_preferences_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AthletePreferences: {
+            language?: components["schemas"]["LanguageEnum"];
+            time_zone?: string;
+            unit_system?: components["schemas"]["UnitSystemEnum"];
+            boulder_grade_system?: components["schemas"]["BoulderGradeSystemEnum"];
+            sport_grade_system?: components["schemas"]["SportGradeSystemEnum"];
+        };
+        /**
+         * @description * `fontainebleau` - Fontainebleau
+         *     * `v_scale` - V scale
+         * @enum {string}
+         */
+        BoulderGradeSystemEnum: "fontainebleau" | "v_scale";
         Credentials: {
             username: string;
             password: string;
@@ -115,14 +146,40 @@ export interface components {
          * @enum {string}
          */
         HealthStatus: "ok" | "unavailable";
+        /**
+         * @description * `es` - Español
+         *     * `en` - Inglés
+         * @enum {string}
+         */
+        LanguageEnum: "es" | "en";
         LoginResponse: {
             csrf_token: string;
             user: components["schemas"]["SessionUser"];
+        };
+        PatchedAthletePreferences: {
+            language?: components["schemas"]["LanguageEnum"];
+            time_zone?: string;
+            unit_system?: components["schemas"]["UnitSystemEnum"];
+            boulder_grade_system?: components["schemas"]["BoulderGradeSystemEnum"];
+            sport_grade_system?: components["schemas"]["SportGradeSystemEnum"];
         };
         SessionUser: {
             id: number;
             username: string;
         };
+        /**
+         * @description * `french` - Francés
+         *     * `uiaa` - UIAA
+         *     * `yds` - YDS
+         * @enum {string}
+         */
+        SportGradeSystemEnum: "french" | "uiaa" | "yds";
+        /**
+         * @description * `metric` - Metric
+         *     * `imperial` - Imperial
+         * @enum {string}
+         */
+        UnitSystemEnum: "metric" | "imperial";
     };
     responses: never;
     parameters: never;
@@ -310,6 +367,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    profile_preferences_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthletePreferences"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_preferences_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAthletePreferences"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAthletePreferences"];
+                "multipart/form-data": components["schemas"]["PatchedAthletePreferences"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthletePreferences"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
