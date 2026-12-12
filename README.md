@@ -76,6 +76,20 @@ docker compose exec beat celery -A config inspect ping -d celerybeat@$(docker co
 
 Las pruebas del backend necesitan PostgreSQL y Redis levantados (`docker compose up -d postgres redis`) y se ejecutan con `uv run pytest` desde `backend/`. Corren las tareas en modo directo (`CELERY_TASK_ALWAYS_EAGER`), así que no necesitan un worker en ejecución; las pruebas de integración levantan un worker embebido contra Redis para verificar el recorrido completo.
 
+## Cuentas de atletas
+
+Con el backend levantado y las migraciones aplicadas, creá una cuenta desde la terminal.
+
+```sh
+docker compose exec backend python manage.py create_athlete escaladora --date-of-birth 1995-05-12
+```
+
+El comando solicita la contraseña y valida que la persona tenga 18 años cumplidos. La fecha de nacimiento se usa para validar el alta y se descarta.
+
+El navegador obtiene el token y la cookie CSRF con `GET /api/auth/csrf`, y envía el token en `X-CSRFToken` al llamar a `POST /api/auth/login` con `username` y `password`. El login devuelve un token CSRF nuevo. Con la cookie de sesión, `GET /api/auth/me` devuelve la identidad de la cuenta y `POST /api/auth/logout` cierra la sesión usando el token CSRF vigente. En producción, las cookies de sesión y CSRF requieren HTTPS.
+
+El backend reserva hasta `LOGIN_MAX_ATTEMPTS` intentos de ingreso por dirección de conexión durante `LOGIN_WINDOW_SECONDS` segundos. Los valores por defecto son 5 y 60. Se configuran en el entorno del proceso Django. El límite aplica a todas las solicitudes con credenciales bien formadas y devuelve `429` con `Retry-After` al agotarse.
+
 ## Aplicación frontend
 
 La PWA vive en `frontend/` y se trabaja con Node 20.19 o posterior.

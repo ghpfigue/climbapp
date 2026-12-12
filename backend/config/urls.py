@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework.permissions import AllowAny
 
@@ -6,6 +6,8 @@ from .health import health
 
 
 urlpatterns = [
+    path("api/auth/", include("apps.identity.urls")),
+    path("api/profile/", include("apps.profile.urls")),
     path("api/health", health, name="health"),
     path(
         "api/schema",
