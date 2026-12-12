@@ -229,6 +229,231 @@
         }
       }
     },
+    "/api/consents": {
+      "get": {
+        "operationId": "consents_list",
+        "summary": "Get the current consent notices and the athlete's consent states",
+        "tags": [
+          "consents"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConsentState"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/consents/grant": {
+      "post": {
+        "operationId": "consents_grant_create",
+        "summary": "Grant consent to the displayed version of a notice",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "consents"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantConsent"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantConsent"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantConsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentState"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/consents/revoke": {
+      "post": {
+        "operationId": "consents_revoke_create",
+        "summary": "Revoke consent for a purpose",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "consents"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentType"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentType"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentType"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentState"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_retrieve",
@@ -419,6 +644,69 @@
         "type": "string",
         "description": "* `fontainebleau` - Fontainebleau\n* `v_scale` - V scale"
       },
+      "ConsentState": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/TypeEnum"
+          },
+          "current_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConsentStateStatusEnum"
+          },
+          "granted_version": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "granted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "current_version",
+          "granted_at",
+          "granted_version",
+          "status",
+          "status_changed_at",
+          "text",
+          "type"
+        ]
+      },
+      "ConsentStateStatusEnum": {
+        "enum": [
+          "not_granted",
+          "granted",
+          "revoked",
+          "outdated"
+        ],
+        "type": "string",
+        "description": "* `not_granted` - Not granted\n* `granted` - Granted\n* `revoked` - Revoked\n* `outdated` - Outdated"
+      },
+      "ConsentType": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/TypeEnum"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "Credentials": {
         "type": "object",
         "properties": {
@@ -457,6 +745,22 @@
         },
         "required": [
           "detail"
+        ]
+      },
+      "GrantConsent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/TypeEnum"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "type",
+          "version"
         ]
       },
       "HealthResponse": {
@@ -553,6 +857,15 @@
         ],
         "type": "string",
         "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
+      },
+      "TypeEnum": {
+        "enum": [
+          "health_data",
+          "external_ai",
+          "external_ai_sensitive_data"
+        ],
+        "type": "string",
+        "description": "* `health_data` - Health data\n* `external_ai` - External AI\n* `external_ai_sensitive_data` - External AI with sensitive data"
       },
       "UnitSystemEnum": {
         "enum": [

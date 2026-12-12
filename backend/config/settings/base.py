@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "apps.identity",
+    "apps.consents",
     "apps.profile",
     "apps.resources",
     "apps.scheduling",
