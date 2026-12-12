@@ -1,12 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import type { RouteRecordRaw } from 'vue-router'
+import type { RouteLocationNormalized, RouteRecordRaw, Router } from 'vue-router'
 
+import { onSessionExpired } from '@/api'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
+import { useSessionStore } from '@/stores/session'
 
 export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: DefaultLayout,
+    meta: { requiresAuth: true },
     children: [
       {
         path: '',
@@ -35,12 +38,75 @@ export const routes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/LoginView.vue'),
+    meta: { titleKey: 'login.title' },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),
     meta: { titleKey: 'common.notFound' },
   },
 ]
+
+function requiresAuthentication(route: RouteLocationNormalized): boolean {
+  return route.matched.some((record) => record.meta.requiresAuth === true)
+}
+
+function redirectToLogin(
+  router: Router,
+  route: RouteLocationNormalized,
+  expired = false,
+): void {
+  if (route.name === 'login') {
+    return
+  }
+
+  void router.replace({
+    name: 'login',
+    query: {
+      redirect: route.fullPath,
+      ...(expired ? { reason: 'expired' } : {}),
+    },
+  })
+}
+
+export function installAuthRouting(router: Router): () => void {
+  const removeGuard = router.beforeEach(async (to) => {
+    if (!requiresAuthentication(to)) {
+      return true
+    }
+
+    const session = useSessionStore()
+    if (await session.restoreSession()) {
+      return true
+    }
+
+    return { name: 'login', query: { redirect: to.fullPath } }
+  })
+
+  const removeExpirationListener = onSessionExpired((detail) => {
+    const path = new URL(detail.url, 'http://climbapp.local').pathname
+    if (path === '/api/auth/login' || path === '/api/auth/csrf') {
+      return
+    }
+
+    const session = useSessionStore()
+    if (path === '/api/auth/me' && session.status !== 'authenticated') {
+      return
+    }
+
+    session.expire()
+    redirectToLogin(router, router.currentRoute.value, true)
+  })
+
+  return () => {
+    removeGuard()
+    removeExpirationListener()
+  }
+}
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

@@ -45,7 +45,7 @@
             "schema": {
               "type": "integer"
             },
-            "description": "A unique integer value identifying this audit event.",
+            "description": "Un valor de entero único que identifique este audit event.",
             "required": true
           }
         ],
@@ -295,6 +295,231 @@
         }
       }
     },
+    "/api/consents": {
+      "get": {
+        "operationId": "consents_list",
+        "summary": "Get the current consent notices and the athlete's consent states",
+        "tags": [
+          "consents"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConsentState"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/consents/grant": {
+      "post": {
+        "operationId": "consents_grant_create",
+        "summary": "Grant consent to the displayed version of a notice",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "consents"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantConsent"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantConsent"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantConsent"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentState"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/consents/revoke": {
+      "post": {
+        "operationId": "consents_revoke_create",
+        "summary": "Revoke consent for a purpose",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "consents"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentType"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentType"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentType"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentState"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_retrieve",
@@ -328,6 +553,130 @@
           }
         }
       }
+    },
+    "/api/profile/preferences": {
+      "get": {
+        "operationId": "profile_preferences_retrieve",
+        "summary": "Get the authenticated athlete's preferences",
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthletePreferences"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_preferences_partial_update",
+        "summary": "Update the authenticated athlete's preferences",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthletePreferences"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthletePreferences"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthletePreferences"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthletePreferences"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
     }
   },
   "components": {
@@ -341,6 +690,27 @@
         ],
         "type": "string",
         "description": "* `consent.change` - Consent changed\n* `data.export` - Data exported\n* `data.deletion` - Data deleted\n* `ai_proposal.approval` - AI proposal approved"
+      },
+      "AthletePreferences": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/LanguageEnum"
+          },
+          "time_zone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "unit_system": {
+            "$ref": "#/components/schemas/UnitSystemEnum"
+          },
+          "boulder_grade_system": {
+            "$ref": "#/components/schemas/BoulderGradeSystemEnum"
+          },
+          "sport_grade_system": {
+            "$ref": "#/components/schemas/SportGradeSystemEnum"
+          }
+        }
       },
       "AuditEvent": {
         "type": "object",
@@ -399,6 +769,77 @@
           "result"
         ]
       },
+      "BoulderGradeSystemEnum": {
+        "enum": [
+          "fontainebleau",
+          "v_scale"
+        ],
+        "type": "string",
+        "description": "* `fontainebleau` - Fontainebleau\n* `v_scale` - V scale"
+      },
+      "ConsentState": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/TypeEnum"
+          },
+          "current_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConsentStateStatusEnum"
+          },
+          "granted_version": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "granted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "current_version",
+          "granted_at",
+          "granted_version",
+          "status",
+          "status_changed_at",
+          "text",
+          "type"
+        ]
+      },
+      "ConsentStateStatusEnum": {
+        "enum": [
+          "not_granted",
+          "granted",
+          "revoked",
+          "outdated"
+        ],
+        "type": "string",
+        "description": "* `not_granted` - Not granted\n* `granted` - Granted\n* `revoked` - Revoked\n* `outdated` - Outdated"
+      },
+      "ConsentType": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/TypeEnum"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "Credentials": {
         "type": "object",
         "properties": {
@@ -439,6 +880,22 @@
           "detail"
         ]
       },
+      "GrantConsent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/TypeEnum"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "type",
+          "version"
+        ]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -466,6 +923,14 @@
         "type": "string",
         "description": "* `ok` - ok\n* `unavailable` - unavailable"
       },
+      "LanguageEnum": {
+        "enum": [
+          "es",
+          "en"
+        ],
+        "type": "string",
+        "description": "* `es` - Español\n* `en` - Inglés"
+      },
       "LoginResponse": {
         "type": "object",
         "properties": {
@@ -480,6 +945,27 @@
           "csrf_token",
           "user"
         ]
+      },
+      "PatchedAthletePreferences": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/LanguageEnum"
+          },
+          "time_zone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "unit_system": {
+            "$ref": "#/components/schemas/UnitSystemEnum"
+          },
+          "boulder_grade_system": {
+            "$ref": "#/components/schemas/BoulderGradeSystemEnum"
+          },
+          "sport_grade_system": {
+            "$ref": "#/components/schemas/SportGradeSystemEnum"
+          }
+        }
       },
       "ResultEnum": {
         "enum": [
@@ -504,6 +990,32 @@
           "id",
           "username"
         ]
+      },
+      "SportGradeSystemEnum": {
+        "enum": [
+          "french",
+          "uiaa",
+          "yds"
+        ],
+        "type": "string",
+        "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
+      },
+      "TypeEnum": {
+        "enum": [
+          "health_data",
+          "external_ai",
+          "external_ai_sensitive_data"
+        ],
+        "type": "string",
+        "description": "* `health_data` - Health data\n* `external_ai` - External AI\n* `external_ai_sensitive_data` - External AI with sensitive data"
+      },
+      "UnitSystemEnum": {
+        "enum": [
+          "metric",
+          "imperial"
+        ],
+        "type": "string",
+        "description": "* `metric` - Metric\n* `imperial` - Imperial"
       }
     },
     "securitySchemes": {
