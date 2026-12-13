@@ -488,6 +488,253 @@
         }
       }
     },
+    "/api/locations": {
+      "get": {
+        "operationId": "locations_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "locations"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Location"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "locations_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "locations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/locations/{id}": {
+      "get": {
+        "operationId": "locations_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "locations_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "locations_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedLocation"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedLocation"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedLocation"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "locations_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/profile/preferences": {
       "get": {
         "operationId": "profile_preferences_retrieve",
@@ -648,7 +895,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/TypeEnum"
+            "$ref": "#/components/schemas/Type482Enum"
           },
           "current_version": {
             "type": "integer",
@@ -700,7 +947,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/TypeEnum"
+            "$ref": "#/components/schemas/Type482Enum"
           }
         },
         "required": [
@@ -751,7 +998,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/TypeEnum"
+            "$ref": "#/components/schemas/Type482Enum"
           },
           "version": {
             "type": "integer",
@@ -798,6 +1045,60 @@
         "type": "string",
         "description": "* `es` - Español\n* `en` - Inglés"
       },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "type": {
+            "$ref": "#/components/schemas/LocationTypeEnum"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "is_archived",
+          "name",
+          "owner",
+          "type",
+          "updated_at"
+        ]
+      },
+      "LocationTypeEnum": {
+        "enum": [
+          "home",
+          "climbing_gym",
+          "gym",
+          "outdoor",
+          "other"
+        ],
+        "type": "string",
+        "description": "* `home` - Home\n* `climbing_gym` - Climbing gym\n* `gym` - Gym\n* `outdoor` - Outdoor\n* `other` - Other"
+      },
       "LoginResponse": {
         "type": "object",
         "properties": {
@@ -834,6 +1135,40 @@
           }
         }
       },
+      "PatchedLocation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "type": {
+            "$ref": "#/components/schemas/LocationTypeEnum"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "SessionUser": {
         "type": "object",
         "properties": {
@@ -858,7 +1193,7 @@
         "type": "string",
         "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
       },
-      "TypeEnum": {
+      "Type482Enum": {
         "enum": [
           "health_data",
           "external_ai",
