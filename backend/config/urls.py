@@ -10,7 +10,7 @@ urlpatterns = [
     path("api/audit/", include("apps.identity.audit_urls")),
     path("api/", include("apps.consents.urls")),
     path("api/", include("apps.exercises.urls")),
-    path("api/profile/", include("apps.profile.urls")),
+    path("api/", include("apps.profile.urls")),
     path("api/health", health, name="health"),
     path(
         "api/schema",
