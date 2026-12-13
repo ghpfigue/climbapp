@@ -5,6 +5,72 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/audit/events/": {
+      "get": {
+        "operationId": "audit_events_list",
+        "description": "Expose audit events only to their owner, never for editing.",
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEvent"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/audit/events/{id}/": {
+      "get": {
+        "operationId": "audit_events_retrieve",
+        "description": "Expose audit events only to their owner, never for editing.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este audit event.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEvent"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/auth/csrf": {
       "get": {
         "operationId": "auth_csrf_retrieve",
@@ -21,6 +87,87 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CsrfToken"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/auth/delete-account": {
+      "post": {
+        "operationId": "auth_delete_account_create",
+        "summary": "Delete the authenticated account and its personal data",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletion"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletion"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletion"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
                 }
               }
             },
@@ -454,6 +601,114 @@
         }
       }
     },
+    "/api/exercises": {
+      "get": {
+        "operationId": "exercises_list",
+        "summary": "List exercises",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "capacity",
+            "schema": {
+              "enum": [
+                "strength",
+                "finger_strength",
+                "power",
+                "endurance",
+                "power_endurance",
+                "mobility",
+                "stability",
+                "technique"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Match a primary or secondary capacity.\n\n* `strength` - Strength\n* `finger_strength` - Finger strength\n* `power` - Power\n* `endurance` - Endurance\n* `power_endurance` - Power endurance\n* `mobility` - Mobility\n* `stability` - Stability\n* `technique` - Technique"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "enum": [
+                "es",
+                "en"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Override the profile language. Missing English content falls back to Spanish.\n\n* `es` - es\n* `en` - en"
+          },
+          {
+            "in": "query",
+            "name": "pattern",
+            "schema": {
+              "enum": [
+                "pull",
+                "push",
+                "squat",
+                "hinge",
+                "lunge",
+                "rotation",
+                "anti_rotation",
+                "carry",
+                "locomotion",
+                "hang",
+                "grip",
+                "footwork"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Match a movement pattern.\n\n* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
+          }
+        ],
+        "tags": [
+          "exercises"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Exercise"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_retrieve",
@@ -692,6 +947,131 @@
         }
       }
     },
+    "/api/profile": {
+      "get": {
+        "operationId": "profile_retrieve",
+        "summary": "Get the authenticated athlete's basic profile",
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteProfile"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_partial_update",
+        "description": "Send canonical units. Omitted fields retain their values. Send null to mark a field as unknown.",
+        "summary": "Create or update the authenticated athlete's basic profile",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteProfile"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteProfile"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteProfile"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteProfile"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/profile/preferences": {
       "get": {
         "operationId": "profile_preferences_retrieve",
@@ -819,6 +1199,29 @@
   },
   "components": {
     "schemas": {
+      "AccountDeletion": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "ActionEnum": {
+        "enum": [
+          "consent.change",
+          "data.export",
+          "data.deletion",
+          "ai_proposal.approval"
+        ],
+        "type": "string",
+        "description": "* `consent.change` - Consent changed\n* `data.export` - Data exported\n* `data.deletion` - Data deleted\n* `ai_proposal.approval` - AI proposal approved"
+      },
       "AthletePreferences": {
         "type": "object",
         "properties": {
@@ -839,6 +1242,142 @@
             "$ref": "#/components/schemas/SportGradeSystemEnum"
           }
         }
+      },
+      "AthleteProfile": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "height_m": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,1}(?:\\.\\d{0,3})?$",
+            "nullable": true,
+            "description": "Height in meters."
+          },
+          "weight_kg": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Body mass in kilograms."
+          },
+          "training_years": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,1})?$",
+            "nullable": true,
+            "description": "Years of sports training experience."
+          },
+          "weekly_training_sessions": {
+            "type": "integer",
+            "maximum": 168,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Training sessions per week."
+          },
+          "weekly_training_duration_s": {
+            "type": "integer",
+            "maximum": 604800,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Total weekly training duration in seconds."
+          },
+          "weekly_training_intensity": {
+            "nullable": true,
+            "description": "Typical self-reported training intensity for the week.\n\n* `low` - Low\n* `moderate` - Moderate\n* `high` - High",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyTrainingIntensityEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          }
+        }
+      },
+      "AuditEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "actor": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "actor_reference": {
+            "type": "string",
+            "readOnly": true
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActionEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "resource": {
+            "type": "string",
+            "readOnly": true
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResultEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "correlation_id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "actor_reference",
+          "correlation_id",
+          "created_at",
+          "id",
+          "resource",
+          "result"
+        ]
+      },
+      "BodyZoneEnum": {
+        "enum": [
+          "neck",
+          "shoulder",
+          "elbow",
+          "wrist",
+          "hand",
+          "fingers",
+          "back",
+          "hip",
+          "knee",
+          "ankle",
+          "foot"
+        ],
+        "type": "string",
+        "description": "* `neck` - Neck\n* `shoulder` - Shoulder\n* `elbow` - Elbow\n* `wrist` - Wrist\n* `hand` - Hand\n* `fingers` - Fingers\n* `back` - Back\n* `hip` - Hip\n* `knee` - Knee\n* `ankle` - Ankle\n* `foot` - Foot"
       },
       "BoulderGradeSystemEnum": {
         "enum": [
@@ -951,6 +1490,134 @@
           "detail"
         ]
       },
+      "Exercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string",
+            "readOnly": true
+          },
+          "cues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          },
+          "primary_capacities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseCapacityEnum"
+            },
+            "readOnly": true
+          },
+          "secondary_capacities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseCapacityEnum"
+            },
+            "readOnly": true
+          },
+          "movement_patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovementPatternsEnum"
+            },
+            "readOnly": true
+          },
+          "minimum_experience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinimumExperienceEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "intensity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntensityEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "intensity_notes": {
+            "type": "string",
+            "readOnly": true
+          },
+          "precautions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExercisePrecaution"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "cues",
+          "description",
+          "id",
+          "intensity",
+          "intensity_notes",
+          "minimum_experience",
+          "movement_patterns",
+          "name",
+          "objectives",
+          "precautions",
+          "primary_capacities",
+          "secondary_capacities"
+        ]
+      },
+      "ExerciseCapacityEnum": {
+        "enum": [
+          "strength",
+          "finger_strength",
+          "power",
+          "endurance",
+          "power_endurance",
+          "mobility",
+          "stability",
+          "technique"
+        ],
+        "type": "string",
+        "description": "* `strength` - Strength\n* `finger_strength` - Finger strength\n* `power` - Power\n* `endurance` - Endurance\n* `power_endurance` - Power endurance\n* `mobility` - Mobility\n* `stability` - Stability\n* `technique` - Technique"
+      },
+      "ExercisePrecaution": {
+        "type": "object",
+        "properties": {
+          "body_zone": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BodyZoneEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "note": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "body_zone",
+          "note"
+        ]
+      },
       "GrantConsent": {
         "type": "object",
         "properties": {
@@ -994,6 +1661,16 @@
         "type": "string",
         "description": "* `ok` - ok\n* `unavailable` - unavailable"
       },
+      "IntensityEnum": {
+        "enum": [
+          "low",
+          "moderate",
+          "high",
+          "maximal"
+        ],
+        "type": "string",
+        "description": "* `low` - Low\n* `moderate` - Moderate\n* `high` - High\n* `maximal` - Maximal"
+      },
       "LanguageEnum": {
         "enum": [
           "es",
@@ -1017,6 +1694,38 @@
           "user"
         ]
       },
+      "MinimumExperienceEnum": {
+        "enum": [
+          "beginner",
+          "intermediate",
+          "advanced"
+        ],
+        "type": "string",
+        "description": "* `beginner` - Beginner\n* `intermediate` - Intermediate\n* `advanced` - Advanced"
+      },
+      "MovementPatternsEnum": {
+        "enum": [
+          "pull",
+          "push",
+          "squat",
+          "hinge",
+          "lunge",
+          "rotation",
+          "anti_rotation",
+          "carry",
+          "locomotion",
+          "hang",
+          "grip",
+          "footwork"
+        ],
+        "type": "string",
+        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
+      },
+      "NullEnum": {
+        "enum": [
+          null
+        ]
+      },
       "PatchedAthletePreferences": {
         "type": "object",
         "properties": {
@@ -1035,6 +1744,68 @@
           },
           "sport_grade_system": {
             "$ref": "#/components/schemas/SportGradeSystemEnum"
+          }
+        }
+      },
+      "PatchedAthleteProfile": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "height_m": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,1}(?:\\.\\d{0,3})?$",
+            "nullable": true,
+            "description": "Height in meters."
+          },
+          "weight_kg": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Body mass in kilograms."
+          },
+          "training_years": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,1})?$",
+            "nullable": true,
+            "description": "Years of sports training experience."
+          },
+          "weekly_training_sessions": {
+            "type": "integer",
+            "maximum": 168,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Training sessions per week."
+          },
+          "weekly_training_duration_s": {
+            "type": "integer",
+            "maximum": 604800,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Total weekly training duration in seconds."
+          },
+          "weekly_training_intensity": {
+            "nullable": true,
+            "description": "Typical self-reported training intensity for the week.\n\n* `low` - Low\n* `moderate` - Moderate\n* `high` - High",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyTrainingIntensityEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
           }
         }
       },
@@ -1068,6 +1839,15 @@
         ],
         "type": "string",
         "description": "* `pending` - Pending\n* `ready` - Ready\n* `failed` - Failed"
+      },
+      "ResultEnum": {
+        "enum": [
+          "success",
+          "failure",
+          "denied"
+        ],
+        "type": "string",
+        "description": "* `success` - Success\n* `failure` - Failure\n* `denied` - Denied"
       },
       "SessionUser": {
         "type": "object",
@@ -1109,6 +1889,15 @@
         ],
         "type": "string",
         "description": "* `metric` - Metric\n* `imperial` - Imperial"
+      },
+      "WeeklyTrainingIntensityEnum": {
+        "enum": [
+          "low",
+          "moderate",
+          "high"
+        ],
+        "type": "string",
+        "description": "* `low` - Low\n* `moderate` - Moderate\n* `high` - High"
       }
     },
     "securitySchemes": {

@@ -74,7 +74,11 @@ Para reaplicar la retención sin generar una copia nueva:
 BACKUP_DIR=/var/backups/climbapp ./backup.sh --prune-only
 ```
 
-La ventana de retención debe coincidir con la política de privacidad acordada. Al restaurar una copia se recuperan también los registros que una persona ya había borrado, así que después de cada restauración hay que reaplicar las bajas pendientes antes de volver a habilitar el acceso, como se describe en [PA-03](../open-questions.md#pa-03--consentimiento-retención-y-borrado) y en la [política de seguridad y privacidad](../security-privacy.md).
+El borrado de cuenta se aplica a la base activa al confirmar la contraseña. Los datos pueden seguir en las copias tomadas antes de completar el borrado hasta que se elimine la última copia que los contiene. Con la configuración predeterminada y una copia diaria exitosa, esa copia se elimina a más tardar al completarse la decimocuarta copia posterior al borrado, normalmente dentro de 14 días.
+
+La política de privacidad propuesta fija un máximo de 35 días desde la creación de cada copia. El límite técnico predeterminado por edad (`30`) se aplica en cada limpieza y cuenta días completos, por lo que una copia pasa a ser elegible al cumplir 31 días. Si se interrumpe la ejecución programada o cambian los límites, verificá el vencimiento de las copias y ejecutá la limpieza antes de alcanzar los 35 días. Aplicá el mismo plazo a cualquier copia trasladada a otro almacenamiento.
+
+Al restaurar una copia pueden reaparecer registros de cuentas borradas. La [política de seguridad y privacidad](../security-privacy.md#borrado) exige conservar un registro mínimo de bajas y reaplicarlas antes de volver a habilitar el acceso. El registro y la reaplicación siguen pendientes de implementación y prueba. Mantené la base restaurada fuera de servicio hasta poder identificar y reaplicar las bajas que afecten a esa copia.
 
 ## Cifrado
 
@@ -154,7 +158,7 @@ docker compose --profile backups run --rm \
   backup --database climbapp_restaurada /backups/climbapp-20261209T020000Z-climbapp.dump.gz
 ```
 
-Para devolver el servicio a producción, detené el backend, cambiá la base de datos destino a la restaurada, reiniciá el backend y repetí la verificación. Después de una restauración real, reaplicá las bajas pendientes antes de habilitar el acceso, como se indica en la sección de retención.
+Antes de devolver el servicio a producción, aplicá las bajas pendientes según la sección de retención. Luego detené el backend, cambiá la base de datos destino a la restaurada, reiniciá el backend y repetí la verificación.
 
 ## Verificación automatizada
 
