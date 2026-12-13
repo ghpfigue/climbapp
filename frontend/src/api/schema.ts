@@ -5,6 +5,40 @@
  */
 
 export interface paths {
+    "/api/audit/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Expose audit events only to their owner, never for editing. */
+        get: operations["audit_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit/events/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Expose audit events only to their owner, never for editing. */
+        get: operations["audit_events_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/csrf": {
         parameters: {
             query?: never;
@@ -16,6 +50,23 @@ export interface paths {
         get: operations["auth_csrf_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/delete-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete the authenticated account and its personal data */
+        post: operations["auth_delete_account_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -124,6 +175,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List exercises */
+        get: operations["exercises_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -184,6 +252,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccountDeletion: {
+            password: string;
+        };
+        /**
+         * @description * `consent.change` - Consent changed
+         *     * `data.export` - Data exported
+         *     * `data.deletion` - Data deleted
+         *     * `ai_proposal.approval` - AI proposal approved
+         * @enum {string}
+         */
+        ActionEnum: "consent.change" | "data.export" | "data.deletion" | "ai_proposal.approval";
         AthletePreferences: {
             language?: components["schemas"]["LanguageEnum"];
             time_zone?: string;
@@ -223,6 +302,32 @@ export interface components {
              */
             weekly_training_intensity?: (components["schemas"]["WeeklyTrainingIntensityEnum"] | components["schemas"]["NullEnum"]) | null;
         };
+        AuditEvent: {
+            readonly id: number;
+            readonly actor: number | null;
+            readonly actor_reference: string;
+            readonly action: components["schemas"]["ActionEnum"];
+            readonly resource: string;
+            readonly result: components["schemas"]["ResultEnum"];
+            readonly correlation_id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `neck` - Neck
+         *     * `shoulder` - Shoulder
+         *     * `elbow` - Elbow
+         *     * `wrist` - Wrist
+         *     * `hand` - Hand
+         *     * `fingers` - Fingers
+         *     * `back` - Back
+         *     * `hip` - Hip
+         *     * `knee` - Knee
+         *     * `ankle` - Ankle
+         *     * `foot` - Foot
+         * @enum {string}
+         */
+        BodyZoneEnum: "neck" | "shoulder" | "elbow" | "wrist" | "hand" | "fingers" | "back" | "hip" | "knee" | "ankle" | "foot";
         /**
          * @description * `fontainebleau` - Fontainebleau
          *     * `v_scale` - V scale
@@ -261,6 +366,36 @@ export interface components {
         ErrorDetail: {
             detail: string;
         };
+        Exercise: {
+            readonly id: number;
+            readonly name: string;
+            readonly description: string;
+            readonly cues: string[];
+            readonly objectives: string[];
+            readonly primary_capacities: components["schemas"]["ExerciseCapacityEnum"][];
+            readonly secondary_capacities: components["schemas"]["ExerciseCapacityEnum"][];
+            readonly movement_patterns: components["schemas"]["MovementPatternsEnum"][];
+            readonly minimum_experience: components["schemas"]["MinimumExperienceEnum"];
+            readonly intensity: components["schemas"]["IntensityEnum"];
+            readonly intensity_notes: string;
+            readonly precautions: components["schemas"]["ExercisePrecaution"][];
+        };
+        /**
+         * @description * `strength` - Strength
+         *     * `finger_strength` - Finger strength
+         *     * `power` - Power
+         *     * `endurance` - Endurance
+         *     * `power_endurance` - Power endurance
+         *     * `mobility` - Mobility
+         *     * `stability` - Stability
+         *     * `technique` - Technique
+         * @enum {string}
+         */
+        ExerciseCapacityEnum: "strength" | "finger_strength" | "power" | "endurance" | "power_endurance" | "mobility" | "stability" | "technique";
+        ExercisePrecaution: {
+            readonly body_zone: components["schemas"]["BodyZoneEnum"];
+            readonly note: string;
+        };
         GrantConsent: {
             type: components["schemas"]["TypeEnum"];
             version: number;
@@ -277,6 +412,14 @@ export interface components {
          */
         HealthStatus: "ok" | "unavailable";
         /**
+         * @description * `low` - Low
+         *     * `moderate` - Moderate
+         *     * `high` - High
+         *     * `maximal` - Maximal
+         * @enum {string}
+         */
+        IntensityEnum: "low" | "moderate" | "high" | "maximal";
+        /**
          * @description * `es` - Español
          *     * `en` - Inglés
          * @enum {string}
@@ -286,6 +429,29 @@ export interface components {
             csrf_token: string;
             user: components["schemas"]["SessionUser"];
         };
+        /**
+         * @description * `beginner` - Beginner
+         *     * `intermediate` - Intermediate
+         *     * `advanced` - Advanced
+         * @enum {string}
+         */
+        MinimumExperienceEnum: "beginner" | "intermediate" | "advanced";
+        /**
+         * @description * `pull` - Pull
+         *     * `push` - Push
+         *     * `squat` - Squat
+         *     * `hinge` - Hinge
+         *     * `lunge` - Lunge
+         *     * `rotation` - Rotation
+         *     * `anti_rotation` - Anti-rotation
+         *     * `carry` - Carry
+         *     * `locomotion` - Locomotion
+         *     * `hang` - Hang
+         *     * `grip` - Grip
+         *     * `footwork` - Footwork
+         * @enum {string}
+         */
+        MovementPatternsEnum: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
         /** @enum {unknown} */
         NullEnum: null;
         PatchedAthletePreferences: {
@@ -327,6 +493,13 @@ export interface components {
              */
             weekly_training_intensity?: (components["schemas"]["WeeklyTrainingIntensityEnum"] | components["schemas"]["NullEnum"]) | null;
         };
+        /**
+         * @description * `success` - Success
+         *     * `failure` - Failure
+         *     * `denied` - Denied
+         * @enum {string}
+         */
+        ResultEnum: "success" | "failure" | "denied";
         SessionUser: {
             id: number;
             username: string;
@@ -367,6 +540,47 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    audit_events_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEvent"][];
+                };
+            };
+        };
+    };
+    audit_events_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este audit event. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEvent"];
+                };
+            };
+        };
+    };
     auth_csrf_retrieve: {
         parameters: {
             query?: never;
@@ -382,6 +596,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CsrfToken"];
+                };
+            };
+        };
+    };
+    auth_delete_account_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountDeletion"];
+                "application/x-www-form-urlencoded": components["schemas"]["AccountDeletion"];
+                "multipart/form-data": components["schemas"]["AccountDeletion"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
                 };
             };
         };
@@ -661,6 +928,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    exercises_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Match a primary or secondary capacity.
+                 *
+                 *     * `strength` - Strength
+                 *     * `finger_strength` - Finger strength
+                 *     * `power` - Power
+                 *     * `endurance` - Endurance
+                 *     * `power_endurance` - Power endurance
+                 *     * `mobility` - Mobility
+                 *     * `stability` - Stability
+                 *     * `technique` - Technique
+                 */
+                capacity?: "strength" | "finger_strength" | "power" | "endurance" | "power_endurance" | "mobility" | "stability" | "technique";
+                /**
+                 * @description Override the profile language. Missing English content falls back to Spanish.
+                 *
+                 *     * `es` - es
+                 *     * `en` - en
+                 */
+                language?: "es" | "en";
+                /**
+                 * @description Match a movement pattern.
+                 *
+                 *     * `pull` - Pull
+                 *     * `push` - Push
+                 *     * `squat` - Squat
+                 *     * `hinge` - Hinge
+                 *     * `lunge` - Lunge
+                 *     * `rotation` - Rotation
+                 *     * `anti_rotation` - Anti-rotation
+                 *     * `carry` - Carry
+                 *     * `locomotion` - Locomotion
+                 *     * `hang` - Hang
+                 *     * `grip` - Grip
+                 *     * `footwork` - Footwork
+                 */
+                pattern?: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exercise"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
