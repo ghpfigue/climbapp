@@ -520,6 +520,114 @@
         }
       }
     },
+    "/api/exercises": {
+      "get": {
+        "operationId": "exercises_list",
+        "summary": "List exercises",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "capacity",
+            "schema": {
+              "enum": [
+                "strength",
+                "finger_strength",
+                "power",
+                "endurance",
+                "power_endurance",
+                "mobility",
+                "stability",
+                "technique"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Match a primary or secondary capacity.\n\n* `strength` - Strength\n* `finger_strength` - Finger strength\n* `power` - Power\n* `endurance` - Endurance\n* `power_endurance` - Power endurance\n* `mobility` - Mobility\n* `stability` - Stability\n* `technique` - Technique"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "enum": [
+                "es",
+                "en"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Override the profile language. Missing English content falls back to Spanish.\n\n* `es` - es\n* `en` - en"
+          },
+          {
+            "in": "query",
+            "name": "pattern",
+            "schema": {
+              "enum": [
+                "pull",
+                "push",
+                "squat",
+                "hinge",
+                "lunge",
+                "rotation",
+                "anti_rotation",
+                "carry",
+                "locomotion",
+                "hang",
+                "grip",
+                "footwork"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Match a movement pattern.\n\n* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
+          }
+        ],
+        "tags": [
+          "exercises"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Exercise"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_retrieve",
@@ -769,6 +877,23 @@
           "result"
         ]
       },
+      "BodyZoneEnum": {
+        "enum": [
+          "neck",
+          "shoulder",
+          "elbow",
+          "wrist",
+          "hand",
+          "fingers",
+          "back",
+          "hip",
+          "knee",
+          "ankle",
+          "foot"
+        ],
+        "type": "string",
+        "description": "* `neck` - Neck\n* `shoulder` - Shoulder\n* `elbow` - Elbow\n* `wrist` - Wrist\n* `hand` - Hand\n* `fingers` - Fingers\n* `back` - Back\n* `hip` - Hip\n* `knee` - Knee\n* `ankle` - Ankle\n* `foot` - Foot"
+      },
       "BoulderGradeSystemEnum": {
         "enum": [
           "fontainebleau",
@@ -880,6 +1005,134 @@
           "detail"
         ]
       },
+      "Exercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string",
+            "readOnly": true
+          },
+          "cues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          },
+          "primary_capacities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseCapacityEnum"
+            },
+            "readOnly": true
+          },
+          "secondary_capacities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseCapacityEnum"
+            },
+            "readOnly": true
+          },
+          "movement_patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovementPatternsEnum"
+            },
+            "readOnly": true
+          },
+          "minimum_experience": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MinimumExperienceEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "intensity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntensityEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "intensity_notes": {
+            "type": "string",
+            "readOnly": true
+          },
+          "precautions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExercisePrecaution"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "cues",
+          "description",
+          "id",
+          "intensity",
+          "intensity_notes",
+          "minimum_experience",
+          "movement_patterns",
+          "name",
+          "objectives",
+          "precautions",
+          "primary_capacities",
+          "secondary_capacities"
+        ]
+      },
+      "ExerciseCapacityEnum": {
+        "enum": [
+          "strength",
+          "finger_strength",
+          "power",
+          "endurance",
+          "power_endurance",
+          "mobility",
+          "stability",
+          "technique"
+        ],
+        "type": "string",
+        "description": "* `strength` - Strength\n* `finger_strength` - Finger strength\n* `power` - Power\n* `endurance` - Endurance\n* `power_endurance` - Power endurance\n* `mobility` - Mobility\n* `stability` - Stability\n* `technique` - Technique"
+      },
+      "ExercisePrecaution": {
+        "type": "object",
+        "properties": {
+          "body_zone": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BodyZoneEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "note": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "body_zone",
+          "note"
+        ]
+      },
       "GrantConsent": {
         "type": "object",
         "properties": {
@@ -923,6 +1176,16 @@
         "type": "string",
         "description": "* `ok` - ok\n* `unavailable` - unavailable"
       },
+      "IntensityEnum": {
+        "enum": [
+          "low",
+          "moderate",
+          "high",
+          "maximal"
+        ],
+        "type": "string",
+        "description": "* `low` - Low\n* `moderate` - Moderate\n* `high` - High\n* `maximal` - Maximal"
+      },
       "LanguageEnum": {
         "enum": [
           "es",
@@ -945,6 +1208,33 @@
           "csrf_token",
           "user"
         ]
+      },
+      "MinimumExperienceEnum": {
+        "enum": [
+          "beginner",
+          "intermediate",
+          "advanced"
+        ],
+        "type": "string",
+        "description": "* `beginner` - Beginner\n* `intermediate` - Intermediate\n* `advanced` - Advanced"
+      },
+      "MovementPatternsEnum": {
+        "enum": [
+          "pull",
+          "push",
+          "squat",
+          "hinge",
+          "lunge",
+          "rotation",
+          "anti_rotation",
+          "carry",
+          "locomotion",
+          "hang",
+          "grip",
+          "footwork"
+        ],
+        "type": "string",
+        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
       },
       "PatchedAthletePreferences": {
         "type": "object",

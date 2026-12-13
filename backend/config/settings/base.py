@@ -78,7 +78,10 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "OAS_VERSION": "3.0.3",
     "SERVE_INCLUDE_SCHEMA": False,
-    "ENUM_NAME_OVERRIDES": {"HealthStatus": "config.health.HEALTH_STATES"},
+    "ENUM_NAME_OVERRIDES": {
+        "HealthStatus": "config.health.HEALTH_STATES",
+        "ExerciseCapacityEnum": "apps.exercises.models.Exercise.Capacity",
+    },
 }
 
 CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
