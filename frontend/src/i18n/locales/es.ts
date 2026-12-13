@@ -15,6 +15,20 @@ export default {
     es: 'Español',
     en: 'Inglés',
   },
+  login: {
+    title: 'Iniciar sesión',
+    subtitle: 'Ingresá con tu cuenta para acceder a tu entrenamiento.',
+    username: 'Usuario',
+    password: 'Contraseña',
+    submit: 'Ingresar',
+    submitting: 'Ingresando…',
+    sessionExpired: 'Tu sesión venció. Iniciá sesión de nuevo para continuar.',
+    errors: {
+      invalid: 'El usuario o la contraseña no son correctos.',
+      rateLimited: 'Hiciste demasiados intentos. Esperá un momento y volvé a intentar.',
+      unavailable: 'No pudimos iniciar sesión. Volvé a intentarlo.',
+    },
+  },
   home: {
     title: 'Inicio',
     subtitle: 'Resumen de tu actividad y de los próximos pasos.',
