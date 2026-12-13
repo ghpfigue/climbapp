@@ -89,7 +89,8 @@ describe('autenticación y rutas protegidas', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(get.mock.calls.map((call: unknown[]) => call[0])).toEqual(['/api/auth/me', '/api/auth/csrf'])
+    // openapi-fetch infers `never` for spied GET args once some path requires params.
+    expect(get.mock.calls.map((call) => (call as unknown[])[0])).toEqual(['/api/auth/me', '/api/auth/csrf'])
     expect(post).toHaveBeenCalledWith('/api/auth/login', {
       params: { header: { 'X-CSRFToken': 'token-inicial' } },
       body: { username: 'atleta', password: 'secreto' },
