@@ -488,6 +488,131 @@
         }
       }
     },
+    "/api/profile": {
+      "get": {
+        "operationId": "profile_retrieve",
+        "summary": "Get the authenticated athlete's basic profile",
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteProfile"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_partial_update",
+        "description": "Send canonical units. Omitted fields retain their values. Send null to mark a field as unknown.",
+        "summary": "Create or update the authenticated athlete's basic profile",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteProfile"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteProfile"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteProfile"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteProfile"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/profile/preferences": {
       "get": {
         "operationId": "profile_preferences_retrieve",
@@ -633,6 +758,68 @@
           },
           "sport_grade_system": {
             "$ref": "#/components/schemas/SportGradeSystemEnum"
+          }
+        }
+      },
+      "AthleteProfile": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "height_m": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,1}(?:\\.\\d{0,3})?$",
+            "nullable": true,
+            "description": "Height in meters."
+          },
+          "weight_kg": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Body mass in kilograms."
+          },
+          "training_years": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,1})?$",
+            "nullable": true,
+            "description": "Years of sports training experience."
+          },
+          "weekly_training_sessions": {
+            "type": "integer",
+            "maximum": 168,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Training sessions per week."
+          },
+          "weekly_training_duration_s": {
+            "type": "integer",
+            "maximum": 604800,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Total weekly training duration in seconds."
+          },
+          "weekly_training_intensity": {
+            "nullable": true,
+            "description": "Typical self-reported training intensity for the week.\n\n* `low` - Low\n* `moderate` - Moderate\n* `high` - High",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyTrainingIntensityEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
           }
         }
       },
@@ -813,6 +1000,11 @@
           "user"
         ]
       },
+      "NullEnum": {
+        "enum": [
+          null
+        ]
+      },
       "PatchedAthletePreferences": {
         "type": "object",
         "properties": {
@@ -831,6 +1023,68 @@
           },
           "sport_grade_system": {
             "$ref": "#/components/schemas/SportGradeSystemEnum"
+          }
+        }
+      },
+      "PatchedAthleteProfile": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "height_m": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,1}(?:\\.\\d{0,3})?$",
+            "nullable": true,
+            "description": "Height in meters."
+          },
+          "weight_kg": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Body mass in kilograms."
+          },
+          "training_years": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,1})?$",
+            "nullable": true,
+            "description": "Years of sports training experience."
+          },
+          "weekly_training_sessions": {
+            "type": "integer",
+            "maximum": 168,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Training sessions per week."
+          },
+          "weekly_training_duration_s": {
+            "type": "integer",
+            "maximum": 604800,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Total weekly training duration in seconds."
+          },
+          "weekly_training_intensity": {
+            "nullable": true,
+            "description": "Typical self-reported training intensity for the week.\n\n* `low` - Low\n* `moderate` - Moderate\n* `high` - High",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyTrainingIntensityEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
           }
         }
       },
@@ -874,6 +1128,15 @@
         ],
         "type": "string",
         "description": "* `metric` - Metric\n* `imperial` - Imperial"
+      },
+      "WeeklyTrainingIntensityEnum": {
+        "enum": [
+          "low",
+          "moderate",
+          "high"
+        ],
+        "type": "string",
+        "description": "* `low` - Low\n* `moderate` - Moderate\n* `high` - High"
       }
     },
     "securitySchemes": {

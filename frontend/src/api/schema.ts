@@ -141,6 +141,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the authenticated athlete's basic profile */
+        get: operations["profile_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Create or update the authenticated athlete's basic profile
+         * @description Send canonical units. Omitted fields retain their values. Send null to mark a field as unknown.
+         */
+        patch: operations["profile_partial_update"];
+        trace?: never;
+    };
     "/api/profile/preferences": {
         parameters: {
             query?: never;
@@ -169,6 +190,38 @@ export interface components {
             unit_system?: components["schemas"]["UnitSystemEnum"];
             boulder_grade_system?: components["schemas"]["BoulderGradeSystemEnum"];
             sport_grade_system?: components["schemas"]["SportGradeSystemEnum"];
+        };
+        AthleteProfile: {
+            display_name?: string | null;
+            /** Format: date */
+            birth_date?: string | null;
+            /**
+             * Format: decimal
+             * @description Height in meters.
+             */
+            height_m?: string | null;
+            /**
+             * Format: decimal
+             * @description Body mass in kilograms.
+             */
+            weight_kg?: string | null;
+            /**
+             * Format: decimal
+             * @description Years of sports training experience.
+             */
+            training_years?: string | null;
+            /** @description Training sessions per week. */
+            weekly_training_sessions?: number | null;
+            /** @description Total weekly training duration in seconds. */
+            weekly_training_duration_s?: number | null;
+            /**
+             * @description Typical self-reported training intensity for the week.
+             *
+             *     * `low` - Low
+             *     * `moderate` - Moderate
+             *     * `high` - High
+             */
+            weekly_training_intensity?: (components["schemas"]["WeeklyTrainingIntensityEnum"] | components["schemas"]["NullEnum"]) | null;
         };
         /**
          * @description * `fontainebleau` - Fontainebleau
@@ -233,12 +286,46 @@ export interface components {
             csrf_token: string;
             user: components["schemas"]["SessionUser"];
         };
+        /** @enum {unknown} */
+        NullEnum: null;
         PatchedAthletePreferences: {
             language?: components["schemas"]["LanguageEnum"];
             time_zone?: string;
             unit_system?: components["schemas"]["UnitSystemEnum"];
             boulder_grade_system?: components["schemas"]["BoulderGradeSystemEnum"];
             sport_grade_system?: components["schemas"]["SportGradeSystemEnum"];
+        };
+        PatchedAthleteProfile: {
+            display_name?: string | null;
+            /** Format: date */
+            birth_date?: string | null;
+            /**
+             * Format: decimal
+             * @description Height in meters.
+             */
+            height_m?: string | null;
+            /**
+             * Format: decimal
+             * @description Body mass in kilograms.
+             */
+            weight_kg?: string | null;
+            /**
+             * Format: decimal
+             * @description Years of sports training experience.
+             */
+            training_years?: string | null;
+            /** @description Training sessions per week. */
+            weekly_training_sessions?: number | null;
+            /** @description Total weekly training duration in seconds. */
+            weekly_training_duration_s?: number | null;
+            /**
+             * @description Typical self-reported training intensity for the week.
+             *
+             *     * `low` - Low
+             *     * `moderate` - Moderate
+             *     * `high` - High
+             */
+            weekly_training_intensity?: (components["schemas"]["WeeklyTrainingIntensityEnum"] | components["schemas"]["NullEnum"]) | null;
         };
         SessionUser: {
             id: number;
@@ -264,6 +351,13 @@ export interface components {
          * @enum {string}
          */
         UnitSystemEnum: "metric" | "imperial";
+        /**
+         * @description * `low` - Low
+         *     * `moderate` - Moderate
+         *     * `high` - High
+         * @enum {string}
+         */
+        WeeklyTrainingIntensityEnum: "low" | "moderate" | "high";
     };
     responses: never;
     parameters: never;
@@ -594,6 +688,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    profile_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteProfile"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAthleteProfile"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAthleteProfile"];
+                "multipart/form-data": components["schemas"]["PatchedAthleteProfile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteProfile"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
