@@ -281,6 +281,30 @@ export interface paths {
         patch: operations["profile_partial_update"];
         trace?: never;
     };
+    "/api/profile/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the authenticated athlete's body measurements
+         * @description Results are chronological. Date range bounds are inclusive.
+         */
+        get: operations["profile_measurements_list"];
+        put?: never;
+        /**
+         * Record a body weight measurement
+         * @description Send canonical units. Existing measurements are never overwritten.
+         */
+        post: operations["profile_measurements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profile/preferences": {
         parameters: {
             query?: never;
@@ -361,6 +385,33 @@ export interface components {
             readonly resource: string;
             readonly result: components["schemas"]["ResultEnum"];
             readonly correlation_id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        BodyMeasurement: {
+            readonly id: number;
+            /**
+             * Format: date
+             * @description Civil date on which the weight was measured.
+             */
+            measured_on: string;
+            /**
+             * Format: decimal
+             * @description Body mass in kilograms.
+             */
+            weight_kg: string;
+            /**
+             * @description How the body weight measurement was obtained.
+             *
+             *     * `self_reported` - SELF_REPORTED
+             *     * `measured` - MEASURED
+             *     * `estimated` - ESTIMATED
+             *     * `imported` - IMPORTED
+             *     * `calculated` - CALCULATED
+             *     * `ai_inferred` - AI_INFERRED
+             *     * `unknown` - UNKNOWN
+             */
+            provenance: components["schemas"]["ProvenanceEnum"];
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -558,6 +609,17 @@ export interface components {
          * @enum {string}
          */
         PersonalExportStatusEnum: "pending" | "ready" | "failed";
+        /**
+         * @description * `self_reported` - SELF_REPORTED
+         *     * `measured` - MEASURED
+         *     * `estimated` - ESTIMATED
+         *     * `imported` - IMPORTED
+         *     * `calculated` - CALCULATED
+         *     * `ai_inferred` - AI_INFERRED
+         *     * `unknown` - UNKNOWN
+         * @enum {string}
+         */
+        ProvenanceEnum: "self_reported" | "measured" | "estimated" | "imported" | "calculated" | "ai_inferred" | "unknown";
         /**
          * @description * `success` - Success
          *     * `failure` - Failure
@@ -1278,6 +1340,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AthleteProfile"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_measurements_list: {
+        parameters: {
+            query?: {
+                /** @description Include measurements on or after this date. */
+                date_from?: string;
+                /** @description Include measurements on or before this date. */
+                date_to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BodyMeasurement"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_measurements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BodyMeasurement"];
+                "application/x-www-form-urlencoded": components["schemas"]["BodyMeasurement"];
+                "multipart/form-data": components["schemas"]["BodyMeasurement"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BodyMeasurement"];
                 };
             };
             400: {

@@ -1,11 +1,17 @@
+from django.db import transaction
 from django.utils import translation
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import AthleteProfile
-from .serializers import AthletePreferencesSerializer, AthleteProfileSerializer
+from .models import AthleteProfile, BodyMeasurement
+from .serializers import (
+    AthletePreferencesSerializer,
+    AthleteProfileSerializer,
+    BodyMeasurementFiltersSerializer,
+    BodyMeasurementSerializer,
+)
 
 
 CSRF_HEADER = OpenApiParameter(
@@ -46,6 +52,56 @@ class AthleteProfileView(APIView):
             user=request.user, defaults=serializer.validated_data
         )
         return Response(AthleteProfileSerializer(profile).data)
+
+
+class BodyMeasurementView(APIView):
+    @extend_schema(
+        summary="List the authenticated athlete's body measurements",
+        description="Results are chronological. Date range bounds are inclusive.",
+        parameters=[BodyMeasurementFiltersSerializer],
+        responses={
+            200: BodyMeasurementSerializer(many=True),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request):
+        filters = BodyMeasurementFiltersSerializer(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+        measurements = BodyMeasurement.objects.filter(profile__user=request.user)
+        if date_from := filters.validated_data.get("date_from"):
+            measurements = measurements.filter(measured_on__gte=date_from)
+        if date_to := filters.validated_data.get("date_to"):
+            measurements = measurements.filter(measured_on__lte=date_to)
+        return Response(BodyMeasurementSerializer(measurements, many=True).data)
+
+    @extend_schema(
+        summary="Record a body weight measurement",
+        description="Send canonical units. Existing measurements are never overwritten.",
+        parameters=[CSRF_HEADER],
+        request=BodyMeasurementSerializer,
+        responses={
+            201: BodyMeasurementSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def post(self, request):
+        serializer = BodyMeasurementSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            profile, _created = AthleteProfile.objects.select_for_update().get_or_create(
+                user=request.user
+            )
+            measurement = BodyMeasurement.objects.create(
+                profile=profile, **serializer.validated_data
+            )
+            latest = profile.body_measurements.order_by("-measured_on", "-pk").first()
+            if profile.weight_kg != latest.weight_kg:
+                profile.weight_kg = latest.weight_kg
+                profile.save(update_fields=["weight_kg", "updated_at"])
+        return Response(BodyMeasurementSerializer(measurement).data, status=201)
 
 
 class AthletePreferencesView(APIView):
