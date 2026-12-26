@@ -394,6 +394,42 @@ export interface paths {
         patch: operations["profile_goals_partial_update"];
         trace?: never;
     };
+    "/api/profile/injuries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated athlete's injury history */
+        get: operations["profile_injuries_list"];
+        put?: never;
+        /** Record an injury and its movement restrictions */
+        post: operations["profile_injuries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/injuries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an injury from the authenticated athlete's history */
+        get: operations["profile_injuries_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update an injury or change its status */
+        patch: operations["profile_injuries_partial_update"];
+        trace?: never;
+    };
     "/api/profile/measurements": {
         parameters: {
             query?: never;
@@ -623,7 +659,7 @@ export interface components {
             readonly objectives: string[];
             readonly primary_capacities: components["schemas"]["ExerciseCapacityEnum"][];
             readonly secondary_capacities: components["schemas"]["ExerciseCapacityEnum"][];
-            readonly movement_patterns: components["schemas"]["MovementPatternsEnum"][];
+            readonly movement_patterns: components["schemas"]["RestrictedMovementPatternsEnum"][];
             readonly minimum_experience: components["schemas"]["MinimumExperienceEnum"];
             readonly intensity: components["schemas"]["IntensityEnum"];
             readonly intensity_notes: string;
@@ -649,7 +685,7 @@ export interface components {
         ExercisePreference: {
             readonly id: number;
             exercise_id?: number | null;
-            movement_pattern?: (components["schemas"]["MovementPatternEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            movement_pattern?: (components["schemas"]["RestrictedMovementPatternsEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             preference_type: components["schemas"]["PreferenceTypeEnum"];
             readonly constraint_type: components["schemas"]["ConstraintTypeEnum"];
             /** Format: date-time */
@@ -672,6 +708,29 @@ export interface components {
          * @enum {string}
          */
         HealthStatus: "ok" | "unavailable";
+        Injury: {
+            readonly id: number;
+            description: string;
+            body_zone: components["schemas"]["BodyZoneEnum"];
+            severity: components["schemas"]["SeverityEnum"];
+            status?: components["schemas"]["InjuryStatusEnum"];
+            restricted_movement_patterns?: components["schemas"]["RestrictedMovementPatternsEnum"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            /** Format: date-time */
+            readonly status_changed_at: string;
+            /** Format: date-time */
+            readonly resolved_at: string | null;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `recovering` - Recovering
+         *     * `resolved` - Resolved
+         * @enum {string}
+         */
+        InjuryStatusEnum: "active" | "recovering" | "resolved";
         /**
          * @description * `low` - Low
          *     * `moderate` - Moderate
@@ -717,38 +776,6 @@ export interface components {
          * @enum {string}
          */
         MinimumExperienceEnum: "beginner" | "intermediate" | "advanced";
-        /**
-         * @description * `pull` - Pull
-         *     * `push` - Push
-         *     * `squat` - Squat
-         *     * `hinge` - Hinge
-         *     * `lunge` - Lunge
-         *     * `rotation` - Rotation
-         *     * `anti_rotation` - Anti-rotation
-         *     * `carry` - Carry
-         *     * `locomotion` - Locomotion
-         *     * `hang` - Hang
-         *     * `grip` - Grip
-         *     * `footwork` - Footwork
-         * @enum {string}
-         */
-        MovementPatternEnum: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
-        /**
-         * @description * `pull` - Pull
-         *     * `push` - Push
-         *     * `squat` - Squat
-         *     * `hinge` - Hinge
-         *     * `lunge` - Lunge
-         *     * `rotation` - Rotation
-         *     * `anti_rotation` - Anti-rotation
-         *     * `carry` - Carry
-         *     * `locomotion` - Locomotion
-         *     * `hang` - Hang
-         *     * `grip` - Grip
-         *     * `footwork` - Footwork
-         * @enum {string}
-         */
-        MovementPatternsEnum: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
         /** @enum {unknown} */
         NullEnum: null;
         PatchedAthleteGoalUpdate: {
@@ -814,13 +841,29 @@ export interface components {
         PatchedExercisePreference: {
             readonly id?: number;
             exercise_id?: number | null;
-            movement_pattern?: (components["schemas"]["MovementPatternEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            movement_pattern?: (components["schemas"]["RestrictedMovementPatternsEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             preference_type?: components["schemas"]["PreferenceTypeEnum"];
             readonly constraint_type?: components["schemas"]["ConstraintTypeEnum"];
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
             readonly updated_at?: string;
+        };
+        PatchedInjury: {
+            readonly id?: number;
+            description?: string;
+            body_zone?: components["schemas"]["BodyZoneEnum"];
+            severity?: components["schemas"]["SeverityEnum"];
+            status?: components["schemas"]["InjuryStatusEnum"];
+            restricted_movement_patterns?: components["schemas"]["RestrictedMovementPatternsEnum"][];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+            /** Format: date-time */
+            readonly status_changed_at?: string;
+            /** Format: date-time */
+            readonly resolved_at?: string | null;
         };
         PatchedLocation: {
             readonly id?: number;
@@ -871,6 +914,22 @@ export interface components {
          */
         ProvenanceEnum: "self_reported" | "measured" | "estimated" | "imported" | "calculated" | "ai_inferred" | "unknown";
         /**
+         * @description * `pull` - Pull
+         *     * `push` - Push
+         *     * `squat` - Squat
+         *     * `hinge` - Hinge
+         *     * `lunge` - Lunge
+         *     * `rotation` - Rotation
+         *     * `anti_rotation` - Anti-rotation
+         *     * `carry` - Carry
+         *     * `locomotion` - Locomotion
+         *     * `hang` - Hang
+         *     * `grip` - Grip
+         *     * `footwork` - Footwork
+         * @enum {string}
+         */
+        RestrictedMovementPatternsEnum: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
+        /**
          * @description * `success` - Success
          *     * `failure` - Failure
          *     * `denied` - Denied
@@ -881,6 +940,13 @@ export interface components {
             id: number;
             username: string;
         };
+        /**
+         * @description * `mild` - Mild
+         *     * `moderate` - Moderate
+         *     * `severe` - Severe
+         * @enum {string}
+         */
+        SeverityEnum: "mild" | "moderate" | "severe";
         /**
          * @description * `french` - Francés
          *     * `uiaa` - UIAA
@@ -2211,6 +2277,241 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AthleteGoalConflict"];
+                };
+            };
+        };
+    };
+    profile_injuries_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `active` - Active
+                 *     * `recovering` - Recovering
+                 *     * `resolved` - Resolved
+                 */
+                status?: "active" | "recovering" | "resolved";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_injuries_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Injury"];
+                "application/x-www-form-urlencoded": components["schemas"]["Injury"];
+                "multipart/form-data": components["schemas"]["Injury"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_injuries_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_injuries_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInjury"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInjury"];
+                "multipart/form-data": components["schemas"]["PatchedInjury"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

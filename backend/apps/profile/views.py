@@ -1,15 +1,26 @@
+from functools import cached_property
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils import timezone, translation
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import (
+    ListCreateAPIView,
+    RetrieveUpdateAPIView,
+    RetrieveUpdateDestroyAPIView,
+)
+from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import AthleteGoal, AthleteProfile, BodyMeasurement, ExercisePreference
+from apps.consents.models import ConsentType
+from apps.consents.services import has_consent
+
+from .models import AthleteGoal, AthleteProfile, BodyMeasurement, ExercisePreference, Injury
 from .serializers import (
     AthleteGoalConflictSerializer,
     AthleteGoalFiltersSerializer,
@@ -20,8 +31,9 @@ from .serializers import (
     BodyMeasurementFiltersSerializer,
     BodyMeasurementSerializer,
     ExercisePreferenceSerializer,
+    InjuryFiltersSerializer,
+    InjurySerializer,
 )
-
 
 CSRF_HEADER = OpenApiParameter(
     "X-CSRFToken",
@@ -366,3 +378,97 @@ class AthleteGoalDetailView(APIView):
         except PrimaryGoalLimitReached as error:
             return _primary_goal_conflict(error.limit)
         return Response(serializer.data)
+
+
+class HasHealthDataConsent(BasePermission):
+    message = {
+        "detail": "Grant health data consent before managing injuries.",
+        "code": "health_data_consent_required",
+        "consent_type": ConsentType.HEALTH_DATA,
+    }
+
+    def has_permission(self, request, view):
+        return has_consent(request.user, ConsentType.HEALTH_DATA)
+
+
+class InjuryListView(ListCreateAPIView[Injury]):
+    permission_classes = [IsAuthenticated, HasHealthDataConsent]
+    serializer_class = InjurySerializer
+
+    @cached_property
+    def filters(self):
+        serializer = InjuryFiltersSerializer(data=self.request.query_params)
+        serializer.is_valid(raise_exception=True)
+        return serializer.validated_data
+
+    def get_queryset(self) -> QuerySet[Injury]:
+        queryset = Injury.objects.filter(owner_id=self.request.user.pk)
+        if status := self.filters.get("status"):
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+    @extend_schema(
+        summary="List the authenticated athlete's injury history",
+        parameters=[InjuryFiltersSerializer],
+        responses={
+            200: InjurySerializer(many=True),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Record an injury and its movement restrictions",
+        parameters=[CSRF_HEADER],
+        request=InjurySerializer,
+        responses={
+            201: InjurySerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
+
+
+class InjuryDetailView(RetrieveUpdateAPIView[Injury]):
+    permission_classes = [IsAuthenticated, HasHealthDataConsent]
+    serializer_class = InjurySerializer
+    http_method_names = ["get", "patch", "head", "options"]
+
+    def get_queryset(self) -> QuerySet[Injury]:
+        return Injury.objects.filter(owner_id=self.request.user.pk)
+
+    @extend_schema(
+        summary="Get an injury from the authenticated athlete's history",
+        responses={
+            200: InjurySerializer,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Update an injury or change its status",
+        parameters=[CSRF_HEADER],
+        request=InjurySerializer,
+        responses={
+            200: InjurySerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)
