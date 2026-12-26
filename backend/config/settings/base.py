@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.identity",
     "apps.consents",
+    "apps.personal_exports",
     "apps.profile",
     "apps.resources",
     "apps.scheduling",
@@ -78,7 +79,10 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "OAS_VERSION": "3.0.3",
     "SERVE_INCLUDE_SCHEMA": False,
-    "ENUM_NAME_OVERRIDES": {"HealthStatus": "config.health.HEALTH_STATES"},
+    "ENUM_NAME_OVERRIDES": {
+        "HealthStatus": "config.health.HEALTH_STATES",
+        "ExerciseCapacityEnum": "apps.exercises.models.Exercise.Capacity",
+    },
 }
 
 CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
@@ -98,6 +102,10 @@ CELERY_BEAT_SCHEDULE = {
     "resumen-diario": {
         "task": "climbapp.platform.daily_summary",
         "schedule": crontab(hour=6, minute=0),
+    },
+    "expired-personal-exports": {
+        "task": "climbapp.personal_exports.purge_expired",
+        "schedule": crontab(minute=0),
     },
 }
 

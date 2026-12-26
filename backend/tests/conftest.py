@@ -1,5 +1,28 @@
+import logging
+
 import pytest
+from celery.contrib.testing.worker import start_worker
+from django.conf import settings
 from rest_framework.test import APIClient
+
+from config.celery import app
+
+
+@pytest.fixture
+def worker():
+    root_logger = logging.getLogger()
+    handlers = list(root_logger.handlers)
+    level = root_logger.level
+    propagate = root_logger.propagate
+    app.conf.task_always_eager = False
+    try:
+        with start_worker(app, loglevel="error", perform_ping_check=False) as running_worker:
+            yield running_worker
+    finally:
+        root_logger.handlers = handlers
+        root_logger.setLevel(level)
+        root_logger.propagate = propagate
+        app.conf.task_always_eager = settings.CELERY_TASK_ALWAYS_EAGER
 
 
 @pytest.fixture

@@ -1,8 +1,11 @@
+from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
@@ -33,10 +36,52 @@ class AthleteProfile(models.Model):
         UIAA = "uiaa", "UIAA"
         YOSEMITE_DECIMAL = "yds", "YDS"
 
+    class TrainingIntensity(models.TextChoices):
+        LOW = "low", _("Low")
+        MODERATE = "moderate", _("Moderate")
+        HIGH = "high", _("High")
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="athlete_profile",
+    )
+    display_name = models.CharField(max_length=150, null=True, blank=True)
+    birth_date = models.DateField(
+        null=True, blank=True, validators=[MaxValueValidator(timezone.localdate)]
+    )
+    height_m = models.DecimalField(
+        max_digits=4,
+        decimal_places=3,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(Decimal("0.50")),
+            MaxValueValidator(Decimal("3.00")),
+        ],
+    )
+    weight_kg = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("1")), MaxValueValidator(Decimal("700"))],
+    )
+    training_years = models.DecimalField(
+        max_digits=4,
+        decimal_places=1,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0")), MaxValueValidator(Decimal("120"))],
+    )
+    weekly_training_sessions = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(168)]
+    )
+    weekly_training_duration_s = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(7 * 24 * 60 * 60)]
+    )
+    weekly_training_intensity = models.CharField(
+        max_length=8, choices=TrainingIntensity, null=True, blank=True
     )
     language = models.CharField(
         max_length=2,
