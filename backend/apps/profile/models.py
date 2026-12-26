@@ -3,10 +3,18 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import (
+    MaxValueValidator,
+    MinValueValidator,
+    RegexValidator,
+)
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+from shared_kernel.measurements import Provenance
+
+METRIC_CODE_PATTERN = r"^[a-z][a-z0-9_]*$"
 
 
 def validate_iana_time_zone(value):
@@ -110,3 +118,81 @@ class AthleteProfile(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class CapabilityMeasurement(models.Model):
+    class Dimension(models.TextChoices):
+        FINGER_STRENGTH = "finger_strength", _("Finger strength")
+        PULL = "pull", _("Pull")
+        PUSH = "push", _("Push")
+        ENDURANCE = "endurance", _("Endurance")
+        POWER = "power", _("Power")
+        MOBILITY = "mobility", _("Mobility")
+        TECHNIQUE = "technique", _("Technique")
+
+    class Unit(models.TextChoices):
+        KILOGRAM = "kg", _("Kilograms")
+        POUND = "lb", _("Pounds")
+        SECOND = "s", _("Seconds")
+        MINUTE = "min", _("Minutes")
+        METER = "m", _("Meters")
+        NEWTON = "N", _("Newtons")
+        DEGREE = "°", _("Degrees")
+        REPETITION = "reps", _("Repetitions")
+        POINT = "points", _("Points")
+
+    class Confidence(models.TextChoices):
+        HIGH = "high", _("High")
+        MEDIUM = "medium", _("Medium")
+        LOW = "low", _("Low")
+
+    VALUE_MAX_DIGITS = 9
+    VALUE_DECIMAL_PLACES = 3
+
+    @classmethod
+    def storage_limit(cls) -> Decimal:
+        """Largest amount the stored precision can hold."""
+        whole = Decimal(10) ** (cls.VALUE_MAX_DIGITS - cls.VALUE_DECIMAL_PLACES)
+        return whole - Decimal(1).scaleb(-cls.VALUE_DECIMAL_PLACES)
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="capability_measurements",
+    )
+    dimension = models.CharField(max_length=24, choices=Dimension.choices)
+    metric = models.CharField(
+        max_length=64,
+        validators=[
+            RegexValidator(
+                METRIC_CODE_PATTERN,
+                _("Enter a valid metric code."),
+                code="invalid_metric_code",
+            )
+        ],
+    )
+    value = models.DecimalField(
+        max_digits=VALUE_MAX_DIGITS,
+        decimal_places=VALUE_DECIMAL_PLACES,
+        validators=[MinValueValidator(Decimal("0"))],
+    )
+    unit = models.CharField(max_length=8, choices=Unit.choices)
+    date = models.DateField(validators=[MaxValueValidator(timezone.localdate)])
+    provenance = models.CharField(
+        max_length=13, choices=[(kind.value, kind.name) for kind in Provenance]
+    )
+    confidence = models.CharField(max_length=6, choices=Confidence.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["user", "dimension", "-date"], name="capability_latest_idx"
+            )
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(value__gte=Decimal("0")),
+                name="capability_measurement_value_non_negative",
+            )
+        ]
