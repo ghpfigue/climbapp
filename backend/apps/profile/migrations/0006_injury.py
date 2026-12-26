@@ -10,7 +10,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('profile', '0004_body_measurement'),
+        ('profile', '0005_athletegoal'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

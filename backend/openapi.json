@@ -1680,6 +1680,290 @@
         }
       }
     },
+    "/api/profile/goals": {
+      "get": {
+        "operationId": "profile_goals_list",
+        "summary": "List the authenticated athlete's goals and history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "active",
+                "achieved",
+                "abandoned"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `active` - Active\n* `achieved` - Achieved\n* `abandoned` - Abandoned"
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AthleteGoal"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_goals_create",
+        "summary": "Create an active athletic goal",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteGoal"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteGoal"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteGoal"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoal"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoalConflict"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/goals/{id}": {
+      "patch": {
+        "operationId": "profile_goals_partial_update",
+        "description": "Omitted fields retain their values. Closed goals remain in history.",
+        "summary": "Update an athletic goal or change its status",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteGoalUpdate"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteGoalUpdate"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteGoalUpdate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoal"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoalConflict"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/profile/injuries": {
       "get": {
         "operationId": "profile_injuries_list",
@@ -2331,6 +2615,89 @@
         ],
         "type": "string",
         "description": "* `consent.change` - Consent changed\n* `data.export` - Data exported\n* `data.deletion` - Data deleted\n* `ai_proposal.approval` - AI proposal approved"
+      },
+      "AthleteGoal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "type": "string",
+            "description": "Category chosen by the athlete.",
+            "maxLength": 50
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "target_metric": {
+            "nullable": true,
+            "description": "Optional observable success metric represented as JSON."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityEnum"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Optional target date in YYYY-MM-DD format."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusD7aEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "description",
+          "id",
+          "status",
+          "status_changed_at",
+          "type",
+          "updated_at"
+        ]
+      },
+      "AthleteGoalConflict": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "limit"
+        ]
       },
       "AthletePreferences": {
         "type": "object",
@@ -3052,6 +3419,55 @@
           null
         ]
       },
+      "PatchedAthleteGoalUpdate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "type": "string",
+            "description": "Category chosen by the athlete.",
+            "maxLength": 50
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "target_metric": {
+            "nullable": true,
+            "description": "Optional observable success metric represented as JSON."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityEnum"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Optional target date in YYYY-MM-DD format."
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusD7aEnum"
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "PatchedAthletePreferences": {
         "type": "object",
         "properties": {
@@ -3304,6 +3720,14 @@
         "type": "string",
         "description": "* `preferred` - Preferred\n* `excluded` - Excluded"
       },
+      "PriorityEnum": {
+        "enum": [
+          "primary",
+          "secondary"
+        ],
+        "type": "string",
+        "description": "* `primary` - Primary\n* `secondary` - Secondary"
+      },
       "ProvenanceEnum": {
         "enum": [
           "self_reported",
@@ -3376,6 +3800,15 @@
         ],
         "type": "string",
         "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
+      },
+      "StatusD7aEnum": {
+        "enum": [
+          "active",
+          "achieved",
+          "abandoned"
+        ],
+        "type": "string",
+        "description": "* `active` - Active\n* `achieved` - Achieved\n* `abandoned` - Abandoned"
       },
       "Type482Enum": {
         "enum": [
