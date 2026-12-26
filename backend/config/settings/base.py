@@ -67,6 +67,12 @@ LOGIN_WINDOW_SECONDS = int(os.getenv("LOGIN_WINDOW_SECONDS", "60"))
 if LOGIN_MAX_ATTEMPTS < 1 or LOGIN_WINDOW_SECONDS < 1:
     raise ValueError("LOGIN_MAX_ATTEMPTS and LOGIN_WINDOW_SECONDS must be positive")
 
+PROFILE_MAX_ACTIVE_PRIMARY_GOALS = int(
+    os.getenv("PROFILE_MAX_ACTIVE_PRIMARY_GOALS", "2")
+)
+if PROFILE_MAX_ACTIVE_PRIMARY_GOALS < 1:
+    raise ValueError("PROFILE_MAX_ACTIVE_PRIMARY_GOALS must be positive")
+
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": ["apps.identity.authentication.CookieSessionAuthentication"],

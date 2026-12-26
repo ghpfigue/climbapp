@@ -400,6 +400,44 @@ export interface paths {
         patch: operations["profile_exercise_preferences_partial_update"];
         trace?: never;
     };
+    "/api/profile/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated athlete's goals and history */
+        get: operations["profile_goals_list"];
+        put?: never;
+        /** Create an active athletic goal */
+        post: operations["profile_goals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update an athletic goal or change its status
+         * @description Omitted fields retain their values. Closed goals remain in history.
+         */
+        patch: operations["profile_goals_partial_update"];
+        trace?: never;
+    };
     "/api/profile/measurements": {
         parameters: {
             query?: never;
@@ -457,6 +495,32 @@ export interface components {
          * @enum {string}
          */
         ActionEnum: "consent.change" | "data.export" | "data.deletion" | "ai_proposal.approval";
+        AthleteGoal: {
+            readonly id: number;
+            /** @description Category chosen by the athlete. */
+            type: string;
+            description: string;
+            /** @description Optional observable success metric represented as JSON. */
+            target_metric?: unknown;
+            priority?: components["schemas"]["PriorityEnum"];
+            /**
+             * Format: date
+             * @description Optional target date in YYYY-MM-DD format.
+             */
+            target_date?: string | null;
+            readonly status: components["schemas"]["StatusD7aEnum"];
+            /** Format: date-time */
+            readonly status_changed_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        AthleteGoalConflict: {
+            detail: string;
+            code: string;
+            limit: number;
+        };
         AthletePreferences: {
             language?: components["schemas"]["LanguageEnum"];
             time_zone?: string;
@@ -843,6 +907,27 @@ export interface components {
         MovementPatternsEnum: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
         /** @enum {unknown} */
         NullEnum: null;
+        PatchedAthleteGoalUpdate: {
+            readonly id?: number;
+            /** @description Category chosen by the athlete. */
+            type?: string;
+            description?: string;
+            /** @description Optional observable success metric represented as JSON. */
+            target_metric?: unknown;
+            priority?: components["schemas"]["PriorityEnum"];
+            /**
+             * Format: date
+             * @description Optional target date in YYYY-MM-DD format.
+             */
+            target_date?: string | null;
+            status?: components["schemas"]["StatusD7aEnum"];
+            /** Format: date-time */
+            readonly status_changed_at?: string;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedAthletePreferences: {
             language?: components["schemas"]["LanguageEnum"];
             time_zone?: string;
@@ -925,6 +1010,12 @@ export interface components {
          */
         PreferenceTypeEnum: "preferred" | "excluded";
         /**
+         * @description * `primary` - Primary
+         *     * `secondary` - Secondary
+         * @enum {string}
+         */
+        PriorityEnum: "primary" | "secondary";
+        /**
          * @description * `self_reported` - SELF_REPORTED
          *     * `measured` - MEASURED
          *     * `estimated` - ESTIMATED
@@ -953,6 +1044,13 @@ export interface components {
          * @enum {string}
          */
         SportGradeSystemEnum: "french" | "uiaa" | "yds";
+        /**
+         * @description * `active` - Active
+         *     * `achieved` - Achieved
+         *     * `abandoned` - Abandoned
+         * @enum {string}
+         */
+        StatusD7aEnum: "active" | "achieved" | "abandoned";
         /**
          * @description * `health_data` - Health data
          *     * `external_ai` - External AI
@@ -2218,6 +2316,196 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    profile_goals_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `active` - Active
+                 *     * `achieved` - Achieved
+                 *     * `abandoned` - Abandoned
+                 */
+                status?: "active" | "achieved" | "abandoned";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoal"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_goals_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteGoal"];
+                "application/x-www-form-urlencoded": components["schemas"]["AthleteGoal"];
+                "multipart/form-data": components["schemas"]["AthleteGoal"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoalConflict"];
+                };
+            };
+        };
+    };
+    profile_goals_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAthleteGoalUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAthleteGoalUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedAthleteGoalUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoalConflict"];
                 };
             };
         };

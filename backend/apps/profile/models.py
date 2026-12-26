@@ -16,6 +16,7 @@ from apps.exercises.models import Exercise
 from shared_kernel.measurements import Provenance
 
 METRIC_CODE_PATTERN = r"^[a-z][a-z0-9_]*$"
+from shared_kernel.measurements import Provenance
 
 
 def validate_iana_time_zone(value):
@@ -203,6 +204,49 @@ class BodyMeasurement(models.Model):
 
     class Meta:
         ordering = ("measured_on", "pk")
+
+
+class AthleteGoal(models.Model):
+    class Priority(models.TextChoices):
+        PRIMARY = "primary", _("Primary")
+        SECONDARY = "secondary", _("Secondary")
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", _("Active")
+        ACHIEVED = "achieved", _("Achieved")
+        ABANDONED = "abandoned", _("Abandoned")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="athlete_goals",
+    )
+    type = models.CharField(max_length=50)
+    description = models.TextField(max_length=2000)
+    target_metric = models.JSONField(null=True, blank=True)
+    priority = models.CharField(
+        max_length=9,
+        choices=Priority,
+        default=Priority.PRIMARY,
+    )
+    target_date = models.DateField(null=True, blank=True)
+    status = models.CharField(
+        max_length=9,
+        choices=Status,
+        default=Status.ACTIVE,
+    )
+    status_changed_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(
+                fields=["user", "status", "priority"],
+                name="goal_user_status_priority_idx",
+            )
+        ]
 
 
 class CapabilityMeasurement(models.Model):

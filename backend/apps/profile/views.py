@@ -1,5 +1,8 @@
+from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.utils import translation
+from django.shortcuts import get_object_or_404
+from django.utils import timezone, translation
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
@@ -7,8 +10,12 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .capabilities import capability_states
-from .models import AthleteProfile, BodyMeasurement, CapabilityMeasurement, ExercisePreference
+from .models import AthleteGoal, AthleteProfile, BodyMeasurement, CapabilityMeasurement, ExercisePreference
 from .serializers import (
+    AthleteGoalConflictSerializer,
+    AthleteGoalFiltersSerializer,
+    AthleteGoalSerializer,
+    AthleteGoalUpdateSerializer,
     AthletePreferencesSerializer,
     AthleteProfileSerializer,
     BodyMeasurementFiltersSerializer,
@@ -27,7 +34,6 @@ CSRF_HEADER = OpenApiParameter(
     required=True,
     description="Token from GET /api/auth/csrf or the latest successful login.",
 )
-
 CURRENT_VALUE_RULE = (
     "The value in force of a dimension is the record with the strongest evidence: "
     "measured records first, then self-reported, imported and calculated ones, then "
@@ -102,7 +108,6 @@ class AthletePreferencesView(APIView):
             user=request.user, defaults=serializer.validated_data
         )
         return Response(AthletePreferencesSerializer(profile).data)
-
 
 class ExercisePreferenceListView(ListCreateAPIView):
     serializer_class = ExercisePreferenceSerializer
@@ -239,6 +244,138 @@ class BodyMeasurementView(APIView):
                 profile.weight_kg = latest.weight_kg
                 profile.save(update_fields=["weight_kg", "updated_at"])
         return Response(BodyMeasurementSerializer(measurement).data, status=201)
+
+
+class PrimaryGoalLimitReached(Exception):
+    def __init__(self, limit):
+        self.limit = limit
+
+
+def _save_goal(request, serializer, instance=None):
+    data = serializer.validated_data
+
+    with transaction.atomic():
+        # Serialize goal writes per athlete, including the first goal creation.
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        if instance:
+            instance.refresh_from_db()
+        was_active_primary = bool(
+            instance
+            and instance.status == AthleteGoal.Status.ACTIVE
+            and instance.priority == AthleteGoal.Priority.PRIMARY
+        )
+        priority = data.get(
+            "priority",
+            instance.priority if instance else AthleteGoal.Priority.PRIMARY,
+        )
+        new_status = data.get(
+            "status",
+            instance.status if instance else AthleteGoal.Status.ACTIVE,
+        )
+        becomes_active_primary = (
+            priority == AthleteGoal.Priority.PRIMARY
+            and new_status == AthleteGoal.Status.ACTIVE
+            and not was_active_primary
+        )
+        if becomes_active_primary:
+            active_primaries = AthleteGoal.objects.filter(
+                user=request.user,
+                status=AthleteGoal.Status.ACTIVE,
+                priority=AthleteGoal.Priority.PRIMARY,
+            )
+            if instance:
+                active_primaries = active_primaries.exclude(pk=instance.pk)
+            limit = settings.PROFILE_MAX_ACTIVE_PRIMARY_GOALS
+            if active_primaries.count() >= limit:
+                raise PrimaryGoalLimitReached(limit)
+
+        changes = {}
+        if instance is None:
+            changes["user"] = request.user
+        elif "status" in data and new_status != instance.status:
+            changes["status_changed_at"] = timezone.now()
+        return serializer.save(**changes)
+
+
+def _primary_goal_conflict(limit):
+    return Response(
+        {
+            "detail": f"You can have at most {limit} active primary goals.",
+            "code": "primary_goal_limit_reached",
+            "limit": limit,
+        },
+        status=409,
+    )
+
+
+class AthleteGoalListView(APIView):
+    @extend_schema(
+        summary="List the authenticated athlete's goals and history",
+        parameters=[AthleteGoalFiltersSerializer],
+        responses={
+            200: AthleteGoalSerializer(many=True),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request):
+        filters = AthleteGoalFiltersSerializer(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+        goals = AthleteGoal.objects.filter(user=request.user)
+        if goal_status := filters.validated_data.get("status"):
+            goals = goals.filter(status=goal_status)
+        return Response(AthleteGoalSerializer(goals, many=True).data)
+
+    @extend_schema(
+        summary="Create an active athletic goal",
+        parameters=[CSRF_HEADER],
+        request=AthleteGoalSerializer,
+        responses={
+            201: AthleteGoalSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            409: AthleteGoalConflictSerializer,
+        },
+    )
+    def post(self, request):
+        serializer = AthleteGoalSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            _save_goal(request, serializer)
+        except PrimaryGoalLimitReached as error:
+            return _primary_goal_conflict(error.limit)
+        return Response(serializer.data, status=201)
+
+
+class AthleteGoalDetailView(APIView):
+    @extend_schema(
+        summary="Update an athletic goal or change its status",
+        description="Omitted fields retain their values. Closed goals remain in history.",
+        parameters=[CSRF_HEADER],
+        request=AthleteGoalUpdateSerializer,
+        responses={
+            200: AthleteGoalSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+            409: AthleteGoalConflictSerializer,
+        },
+    )
+    def patch(self, request, pk):
+        goal = get_object_or_404(AthleteGoal, pk=pk, user=request.user)
+        serializer = AthleteGoalUpdateSerializer(
+            goal,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        try:
+            _save_goal(request, serializer, goal)
+        except PrimaryGoalLimitReached as error:
+            return _primary_goal_conflict(error.limit)
+        return Response(serializer.data)
 
 
 class CapabilityProfileView(APIView):
