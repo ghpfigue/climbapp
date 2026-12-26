@@ -2,6 +2,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.core.validators import (
     MaxValueValidator,
@@ -246,6 +247,70 @@ class AthleteGoal(models.Model):
                 fields=["user", "status", "priority"],
                 name="goal_user_status_priority_idx",
             )
+        ]
+
+
+class Injury(models.Model):
+    class BodyZone(models.TextChoices):
+        NECK = "neck", _("Neck")
+        SHOULDER = "shoulder", _("Shoulder")
+        ELBOW = "elbow", _("Elbow")
+        WRIST = "wrist", _("Wrist")
+        HAND = "hand", _("Hand")
+        FINGERS = "fingers", _("Fingers")
+        BACK = "back", _("Back")
+        HIP = "hip", _("Hip")
+        KNEE = "knee", _("Knee")
+        ANKLE = "ankle", _("Ankle")
+        FOOT = "foot", _("Foot")
+
+    class Severity(models.TextChoices):
+        MILD = "mild", _("Mild")
+        MODERATE = "moderate", _("Moderate")
+        SEVERE = "severe", _("Severe")
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", _("Active")
+        RECOVERING = "recovering", _("Recovering")
+        RESOLVED = "resolved", _("Resolved")
+
+    class MovementPattern(models.TextChoices):
+        PULL = "pull", _("Pull")
+        PUSH = "push", _("Push")
+        SQUAT = "squat", _("Squat")
+        HINGE = "hinge", _("Hinge")
+        LUNGE = "lunge", _("Lunge")
+        ROTATION = "rotation", _("Rotation")
+        ANTI_ROTATION = "anti_rotation", _("Anti-rotation")
+        CARRY = "carry", _("Carry")
+        LOCOMOTION = "locomotion", _("Locomotion")
+        HANG = "hang", _("Hang")
+        GRIP = "grip", _("Grip")
+        FOOTWORK = "footwork", _("Footwork")
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="injuries",
+    )
+    description = models.TextField()
+    body_zone = models.CharField(max_length=16, choices=BodyZone)
+    severity = models.CharField(max_length=8, choices=Severity)
+    status = models.CharField(max_length=10, choices=Status, default=Status.ACTIVE)
+    restricted_movement_patterns = ArrayField(
+        models.CharField(max_length=24, choices=MovementPattern),
+        default=list,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    status_changed_at = models.DateTimeField(default=timezone.now)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+        indexes = [
+            models.Index(fields=["owner", "status", "id"], name="injury_owner_status_idx"),
         ]
 
 

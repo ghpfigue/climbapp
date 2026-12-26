@@ -11,7 +11,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('profile', '0005_athletegoal'),
+        ('profile', '0006_injury'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

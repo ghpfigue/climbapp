@@ -2182,6 +2182,347 @@
         }
       }
     },
+    "/api/profile/injuries": {
+      "get": {
+        "operationId": "profile_injuries_list",
+        "summary": "List the authenticated athlete's injury history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "active",
+                "recovering",
+                "resolved"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `active` - Active\n* `recovering` - Recovering\n* `resolved` - Resolved"
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Injury"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_injuries_create",
+        "summary": "Record an injury and its movement restrictions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Injury"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Injury"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Injury"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Injury"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/injuries/{id}": {
+      "get": {
+        "operationId": "profile_injuries_retrieve",
+        "summary": "Get an injury from the authenticated athlete's history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Injury"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_injuries_partial_update",
+        "summary": "Update an injury or change its status",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInjury"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInjury"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInjury"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Injury"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/profile/measurements": {
       "get": {
         "operationId": "profile_measurements_list",
@@ -3092,7 +3433,7 @@
           "movement_patterns": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MovementPatternsEnum"
+              "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
             },
             "readOnly": true
           },
@@ -3194,7 +3535,7 @@
             "nullable": true,
             "oneOf": [
               {
-                "$ref": "#/components/schemas/MovementPatternEnum"
+                "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
               },
               {
                 "$ref": "#/components/schemas/BlankEnum"
@@ -3276,6 +3617,73 @@
         ],
         "type": "string",
         "description": "* `ok` - ok\n* `unavailable` - unavailable"
+      },
+      "Injury": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "body_zone": {
+            "$ref": "#/components/schemas/BodyZoneEnum"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/SeverityEnum"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InjuryStatusEnum"
+          },
+          "restricted_movement_patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "resolved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          }
+        },
+        "required": [
+          "body_zone",
+          "created_at",
+          "description",
+          "id",
+          "resolved_at",
+          "severity",
+          "status_changed_at",
+          "updated_at"
+        ]
+      },
+      "InjuryStatusEnum": {
+        "enum": [
+          "active",
+          "recovering",
+          "resolved"
+        ],
+        "type": "string",
+        "description": "* `active` - Active\n* `recovering` - Recovering\n* `resolved` - Resolved"
       },
       "IntensityEnum": {
         "enum": [
@@ -3372,42 +3780,6 @@
         ],
         "type": "string",
         "description": "* `beginner` - Beginner\n* `intermediate` - Intermediate\n* `advanced` - Advanced"
-      },
-      "MovementPatternEnum": {
-        "enum": [
-          "pull",
-          "push",
-          "squat",
-          "hinge",
-          "lunge",
-          "rotation",
-          "anti_rotation",
-          "carry",
-          "locomotion",
-          "hang",
-          "grip",
-          "footwork"
-        ],
-        "type": "string",
-        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
-      },
-      "MovementPatternsEnum": {
-        "enum": [
-          "pull",
-          "push",
-          "squat",
-          "hinge",
-          "lunge",
-          "rotation",
-          "anti_rotation",
-          "carry",
-          "locomotion",
-          "hang",
-          "grip",
-          "footwork"
-        ],
-        "type": "string",
-        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
       },
       "NullEnum": {
         "enum": [
@@ -3561,7 +3933,7 @@
             "nullable": true,
             "oneOf": [
               {
-                "$ref": "#/components/schemas/MovementPatternEnum"
+                "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
               },
               {
                 "$ref": "#/components/schemas/BlankEnum"
@@ -3591,6 +3963,54 @@
             "type": "string",
             "format": "date-time",
             "readOnly": true
+          }
+        }
+      },
+      "PatchedInjury": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "body_zone": {
+            "$ref": "#/components/schemas/BodyZoneEnum"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/SeverityEnum"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InjuryStatusEnum"
+          },
+          "restricted_movement_patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "resolved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
           }
         }
       },
@@ -3688,6 +4108,24 @@
         "type": "string",
         "description": "* `self_reported` - SELF_REPORTED\n* `measured` - MEASURED\n* `estimated` - ESTIMATED\n* `imported` - IMPORTED\n* `calculated` - CALCULATED\n* `ai_inferred` - AI_INFERRED\n* `unknown` - UNKNOWN"
       },
+      "RestrictedMovementPatternsEnum": {
+        "enum": [
+          "pull",
+          "push",
+          "squat",
+          "hinge",
+          "lunge",
+          "rotation",
+          "anti_rotation",
+          "carry",
+          "locomotion",
+          "hang",
+          "grip",
+          "footwork"
+        ],
+        "type": "string",
+        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
+      },
       "ResultEnum": {
         "enum": [
           "success",
@@ -3711,6 +4149,15 @@
           "id",
           "username"
         ]
+      },
+      "SeverityEnum": {
+        "enum": [
+          "mild",
+          "moderate",
+          "severe"
+        ],
+        "type": "string",
+        "description": "* `mild` - Mild\n* `moderate` - Moderate\n* `severe` - Severe"
       },
       "SportGradeSystemEnum": {
         "enum": [

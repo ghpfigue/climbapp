@@ -1,5 +1,9 @@
+from datetime import date
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import MaxValueValidator
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
@@ -8,7 +12,14 @@ from shared_kernel.measurements import FractionalCountError, Quantity
 from apps.exercises.models import Exercise
 
 from .capabilities import Status
-from .models import AthleteGoal, AthleteProfile, BodyMeasurement, CapabilityMeasurement, ExercisePreference
+from .models import (
+    AthleteGoal,
+    AthleteProfile,
+    BodyMeasurement,
+    CapabilityMeasurement,
+    ExercisePreference,
+    Injury,
+)
 
 
 class AthleteProfileSerializer(serializers.ModelSerializer):
@@ -189,6 +200,51 @@ class AthleteGoalConflictSerializer(serializers.Serializer):
     detail = serializers.CharField()
     code = serializers.CharField()
     limit = serializers.IntegerField(min_value=1)
+
+
+class InjuryFiltersSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=Injury.Status.choices, required=False)
+
+
+class InjurySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Injury
+        fields = [
+            "id",
+            "description",
+            "body_zone",
+            "severity",
+            "status",
+            "restricted_movement_patterns",
+            "created_at",
+            "updated_at",
+            "status_changed_at",
+            "resolved_at",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+            "status_changed_at",
+            "resolved_at",
+        ]
+
+    def create(self, validated_data):
+        now = timezone.now()
+        validated_data["status_changed_at"] = now
+        if validated_data.get("status", Injury.Status.ACTIVE) == Injury.Status.RESOLVED:
+            validated_data["resolved_at"] = now
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        new_status = validated_data.get("status")
+        if new_status is not None and new_status != instance.status:
+            now = timezone.now()
+            validated_data["status_changed_at"] = now
+            validated_data["resolved_at"] = (
+                now if new_status == Injury.Status.RESOLVED else None
+            )
+        return super().update(instance, validated_data)
 
 
 class CapabilityMeasurementSerializer(serializers.ModelSerializer):
