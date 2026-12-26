@@ -319,6 +319,50 @@ export interface paths {
         patch: operations["profile_partial_update"];
         trace?: never;
     };
+    "/api/profile/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the authenticated athlete's capability profile
+         * @description One entry per catalog dimension, in catalog order. The profile has no overall fitness classification. A dimension without records appears explicitly with status unknown and a null current value. The value in force of a dimension is the record with the strongest evidence: measured records first, then self-reported, imported and calculated ones, then estimated, AI-inferred and unknown ones. Within the same tier the latest date wins, and on the same date the latest registration wins.
+         */
+        get: operations["profile_capabilities_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/capabilities/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the authenticated athlete's capability measurements
+         * @description Chronological history of the records kept for the athlete, including the ones that are no longer in force.
+         */
+        get: operations["profile_capabilities_measurements_list"];
+        put?: never;
+        /**
+         * Record a capability measurement for the authenticated athlete
+         * @description Each record adds to the history of its dimension. The value in force of a dimension is the record with the strongest evidence: measured records first, then self-reported, imported and calculated ones, then estimated, AI-inferred and unknown ones. Within the same tier the latest date wins, and on the same date the latest registration wins.
+         */
+        post: operations["profile_capabilities_measurements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profile/exercise-preferences": {
         parameters: {
             query?: never;
@@ -613,6 +657,118 @@ export interface components {
          * @enum {string}
          */
         BoulderGradeSystemEnum: "fontainebleau" | "v_scale";
+        /**
+         * @description * `high` - High
+         *     * `medium` - Medium
+         *     * `low` - Low
+         * @enum {string}
+         */
+        CapabilityConfidenceEnum: "high" | "medium" | "low";
+        /**
+         * @description * `finger_strength` - Finger strength
+         *     * `pull` - Pull
+         *     * `push` - Push
+         *     * `endurance` - Endurance
+         *     * `power` - Power
+         *     * `mobility` - Mobility
+         *     * `technique` - Technique
+         * @enum {string}
+         */
+        CapabilityDimensionEnum: "finger_strength" | "pull" | "push" | "endurance" | "power" | "mobility" | "technique";
+        CapabilityMeasurement: {
+            readonly id: number;
+            /**
+             * @description Capability dimension from the catalog.
+             *
+             *     * `finger_strength` - Finger strength
+             *     * `pull` - Pull
+             *     * `push` - Push
+             *     * `endurance` - Endurance
+             *     * `power` - Power
+             *     * `mobility` - Mobility
+             *     * `technique` - Technique
+             */
+            dimension: components["schemas"]["CapabilityDimensionEnum"];
+            /** @description Code of the metric or scale observed, e.g. max_hang_time. */
+            metric: string;
+            /**
+             * Format: decimal
+             * @description Observed amount in the given unit. Returned in the canonical unit, as a decimal string.
+             */
+            value: string;
+            /**
+             * @description Unit of the sent value. Pounds and minutes are converted to kilograms and seconds for storage.
+             *
+             *     * `kg` - Kilograms
+             *     * `lb` - Pounds
+             *     * `s` - Seconds
+             *     * `min` - Minutes
+             *     * `m` - Meters
+             *     * `N` - Newtons
+             *     * `°` - Degrees
+             *     * `reps` - Repetitions
+             *     * `points` - Points
+             */
+            unit: components["schemas"]["CapabilityUnitEnum"];
+            /**
+             * @description Origin of the value: measured, self_reported, estimated, imported, calculated, ai_inferred or unknown.
+             *
+             *     * `self_reported` - SELF_REPORTED
+             *     * `measured` - MEASURED
+             *     * `estimated` - ESTIMATED
+             *     * `imported` - IMPORTED
+             *     * `calculated` - CALCULATED
+             *     * `ai_inferred` - AI_INFERRED
+             *     * `unknown` - UNKNOWN
+             */
+            provenance: components["schemas"]["ProvenanceEnum"];
+            /**
+             * Format: date
+             * @description Civil date of the observation. It cannot be in the future.
+             */
+            date: string;
+            /**
+             * @description How trustworthy the value is: high, medium or low.
+             *
+             *     * `high` - High
+             *     * `medium` - Medium
+             *     * `low` - Low
+             */
+            confidence: components["schemas"]["CapabilityConfidenceEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CapabilityState: {
+            dimension: components["schemas"]["CapabilityDimensionEnum"];
+            /**
+             * @description unknown when the athlete has no record for the dimension.
+             *
+             *     * `known` - Known
+             *     * `unknown` - Unknown
+             */
+            status: components["schemas"]["CapabilityStatusEnum"];
+            /** @description Record in force, or null when the status is unknown. */
+            current: components["schemas"]["CapabilityMeasurement"] | null;
+        };
+        /**
+         * @description * `known` - Known
+         *     * `unknown` - Unknown
+         * @enum {string}
+         */
+        CapabilityStatusEnum: "known" | "unknown";
+        /**
+         * @description * `kg` - Kilograms
+         *     * `lb` - Pounds
+         *     * `s` - Seconds
+         *     * `min` - Minutes
+         *     * `m` - Meters
+         *     * `N` - Newtons
+         *     * `°` - Degrees
+         *     * `reps` - Repetitions
+         *     * `points` - Points
+         * @enum {string}
+         */
+        CapabilityUnitEnum: "kg" | "lb" | "s" | "min" | "m" | "N" | "°" | "reps" | "points";
         ConsentState: {
             type: components["schemas"]["Type482Enum"];
             current_version: number;
@@ -1806,6 +1962,145 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AthleteProfile"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_capabilities_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityState"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_capabilities_measurements_list: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `finger_strength` - Finger strength
+                 *     * `pull` - Pull
+                 *     * `push` - Push
+                 *     * `endurance` - Endurance
+                 *     * `power` - Power
+                 *     * `mobility` - Mobility
+                 *     * `technique` - Technique
+                 */
+                dimension?: "finger_strength" | "pull" | "push" | "endurance" | "power" | "mobility" | "technique";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityMeasurement"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_capabilities_measurements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapabilityMeasurement"];
+                "application/x-www-form-urlencoded": components["schemas"]["CapabilityMeasurement"];
+                "multipart/form-data": components["schemas"]["CapabilityMeasurement"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapabilityMeasurement"];
                 };
             };
             400: {

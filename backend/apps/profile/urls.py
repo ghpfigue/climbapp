@@ -6,6 +6,8 @@ from .views import (
     AthletePreferencesView,
     AthleteProfileView,
     BodyMeasurementView,
+    CapabilityMeasurementsView,
+    CapabilityProfileView,
     ExercisePreferenceDetailView,
     ExercisePreferenceListView,
     InjuryDetailView,
@@ -46,5 +48,15 @@ urlpatterns = [
         "profile/injuries/<int:pk>",
         InjuryDetailView.as_view(),
         name="injury-detail",
+    ),
+    path(
+        "profile/capabilities",
+        CapabilityProfileView.as_view(),
+        name="capability-profile",
+    ),
+    path(
+        "profile/capabilities/measurements",
+        CapabilityMeasurementsView.as_view(),
+        name="capability-measurements",
     ),
 ]

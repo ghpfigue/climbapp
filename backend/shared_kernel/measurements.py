@@ -18,10 +18,16 @@ class Unit(StrEnum):
     NEWTON = "N"
     DEGREE = "°"
     BEATS_PER_MINUTE = "latidos/min"
+    REPETITION = "reps"
+    POINT = "points"
 
 
 class UnsupportedUnitError(ValueError):
     """The unit is unknown, incompatible, or unavailable for storage."""
+
+
+class FractionalCountError(ValueError):
+    """A count is not a whole number."""
 
 
 # Each entry gives the default canonical unit and the factor to convert to it.
@@ -38,6 +44,8 @@ _UNIT_CONVERSIONS: dict[Unit, tuple[Unit, Fraction]] = {
     Unit.NEWTON: (Unit.NEWTON, Fraction(1)),
     Unit.DEGREE: (Unit.DEGREE, Fraction(1)),
     Unit.BEATS_PER_MINUTE: (Unit.BEATS_PER_MINUTE, Fraction(1)),
+    Unit.REPETITION: (Unit.REPETITION, Fraction(1)),
+    Unit.POINT: (Unit.POINT, Fraction(1)),
 }
 _CANONICAL_UNITS = {unit for unit, _ in _UNIT_CONVERSIONS.values()} | {Unit.GRAM}
 
@@ -81,6 +89,8 @@ class Quantity:
         object.__setattr__(self, "unit", _canonical_unit(self.unit))
         if not isinstance(self.value, Decimal) or not self.value.is_finite():
             raise ValueError("Quantity value must be a finite Decimal")
+        if self.unit is Unit.REPETITION and self.value != self.value.to_integral_value():
+            raise FractionalCountError("Repetitions must be a whole number")
 
     @classmethod
     def from_value(

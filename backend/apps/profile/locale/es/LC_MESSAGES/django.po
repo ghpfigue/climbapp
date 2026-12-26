@@ -8,3 +8,9 @@ msgstr ""
 
 msgid "Enter a valid IANA time zone."
 msgstr "Ingresá una zona horaria IANA válida."
+
+msgid "Enter a valid metric code."
+msgstr "Ingresá un código de métrica válido."
+
+msgid "Enter a whole number of repetitions."
+msgstr "Ingresá un número entero de repeticiones."

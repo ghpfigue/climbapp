@@ -1319,6 +1319,224 @@
         }
       }
     },
+    "/api/profile/capabilities": {
+      "get": {
+        "operationId": "profile_capabilities_list",
+        "description": "One entry per catalog dimension, in catalog order. The profile has no overall fitness classification. A dimension without records appears explicitly with status unknown and a null current value. The value in force of a dimension is the record with the strongest evidence: measured records first, then self-reported, imported and calculated ones, then estimated, AI-inferred and unknown ones. Within the same tier the latest date wins, and on the same date the latest registration wins.",
+        "summary": "Get the authenticated athlete's capability profile",
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CapabilityState"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/capabilities/measurements": {
+      "get": {
+        "operationId": "profile_capabilities_measurements_list",
+        "description": "Chronological history of the records kept for the athlete, including the ones that are no longer in force.",
+        "summary": "List the authenticated athlete's capability measurements",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dimension",
+            "schema": {
+              "enum": [
+                "finger_strength",
+                "pull",
+                "push",
+                "endurance",
+                "power",
+                "mobility",
+                "technique"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `finger_strength` - Finger strength\n* `pull` - Pull\n* `push` - Push\n* `endurance` - Endurance\n* `power` - Power\n* `mobility` - Mobility\n* `technique` - Technique"
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CapabilityMeasurement"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_capabilities_measurements_create",
+        "description": "Each record adds to the history of its dimension. The value in force of a dimension is the record with the strongest evidence: measured records first, then self-reported, imported and calculated ones, then estimated, AI-inferred and unknown ones. Within the same tier the latest date wins, and on the same date the latest registration wins.",
+        "summary": "Record a capability measurement for the authenticated athlete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapabilityMeasurement"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CapabilityMeasurement"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CapabilityMeasurement"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilityMeasurement"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/profile/exercise-preferences": {
       "get": {
         "operationId": "profile_exercise_preferences_list",
@@ -2908,6 +3126,155 @@
         ],
         "type": "string",
         "description": "* `fontainebleau` - Fontainebleau\n* `v_scale` - V scale"
+      },
+      "CapabilityConfidenceEnum": {
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ],
+        "type": "string",
+        "description": "* `high` - High\n* `medium` - Medium\n* `low` - Low"
+      },
+      "CapabilityDimensionEnum": {
+        "enum": [
+          "finger_strength",
+          "pull",
+          "push",
+          "endurance",
+          "power",
+          "mobility",
+          "technique"
+        ],
+        "type": "string",
+        "description": "* `finger_strength` - Finger strength\n* `pull` - Pull\n* `push` - Push\n* `endurance` - Endurance\n* `power` - Power\n* `mobility` - Mobility\n* `technique` - Technique"
+      },
+      "CapabilityMeasurement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "dimension": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CapabilityDimensionEnum"
+              }
+            ],
+            "description": "Capability dimension from the catalog.\n\n* `finger_strength` - Finger strength\n* `pull` - Pull\n* `push` - Push\n* `endurance` - Endurance\n* `power` - Power\n* `mobility` - Mobility\n* `technique` - Technique"
+          },
+          "metric": {
+            "type": "string",
+            "description": "Code of the metric or scale observed, e.g. max_hang_time.",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 64
+          },
+          "value": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,3})?$",
+            "description": "Observed amount in the given unit. Returned in the canonical unit, as a decimal string."
+          },
+          "unit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CapabilityUnitEnum"
+              }
+            ],
+            "description": "Unit of the sent value. Pounds and minutes are converted to kilograms and seconds for storage.\n\n* `kg` - Kilograms\n* `lb` - Pounds\n* `s` - Seconds\n* `min` - Minutes\n* `m` - Meters\n* `N` - Newtons\n* `°` - Degrees\n* `reps` - Repetitions\n* `points` - Points"
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceEnum"
+              }
+            ],
+            "description": "Origin of the value: measured, self_reported, estimated, imported, calculated, ai_inferred or unknown.\n\n* `self_reported` - SELF_REPORTED\n* `measured` - MEASURED\n* `estimated` - ESTIMATED\n* `imported` - IMPORTED\n* `calculated` - CALCULATED\n* `ai_inferred` - AI_INFERRED\n* `unknown` - UNKNOWN"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date of the observation. It cannot be in the future."
+          },
+          "confidence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CapabilityConfidenceEnum"
+              }
+            ],
+            "description": "How trustworthy the value is: high, medium or low.\n\n* `high` - High\n* `medium` - Medium\n* `low` - Low"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "confidence",
+          "created_at",
+          "date",
+          "dimension",
+          "id",
+          "metric",
+          "provenance",
+          "unit",
+          "value"
+        ]
+      },
+      "CapabilityState": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "$ref": "#/components/schemas/CapabilityDimensionEnum"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CapabilityStatusEnum"
+              }
+            ],
+            "description": "unknown when the athlete has no record for the dimension.\n\n* `known` - Known\n* `unknown` - Unknown"
+          },
+          "current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CapabilityMeasurement"
+              }
+            ],
+            "nullable": true,
+            "description": "Record in force, or null when the status is unknown."
+          }
+        },
+        "required": [
+          "current",
+          "dimension",
+          "status"
+        ]
+      },
+      "CapabilityStatusEnum": {
+        "enum": [
+          "known",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "* `known` - Known\n* `unknown` - Unknown"
+      },
+      "CapabilityUnitEnum": {
+        "enum": [
+          "kg",
+          "lb",
+          "s",
+          "min",
+          "m",
+          "N",
+          "°",
+          "reps",
+          "points"
+        ],
+        "type": "string",
+        "description": "* `kg` - Kilograms\n* `lb` - Pounds\n* `s` - Seconds\n* `min` - Minutes\n* `m` - Meters\n* `N` - Newtons\n* `°` - Degrees\n* `reps` - Repetitions\n* `points` - Points"
       },
       "ConsentState": {
         "type": "object",

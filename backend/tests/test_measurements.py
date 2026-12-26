@@ -5,7 +5,14 @@ import pytest
 from django.db import connection, models
 from django.test.utils import isolate_apps
 
-from shared_kernel.measurements import Measurement, Provenance, Quantity, Unit, UnsupportedUnitError
+from shared_kernel.measurements import (
+    FractionalCountError,
+    Measurement,
+    Provenance,
+    Quantity,
+    Unit,
+    UnsupportedUnitError,
+)
 
 
 @pytest.mark.parametrize(
@@ -52,6 +59,18 @@ def test_rejects_unsupported_or_incompatible_units(unit):
 def test_rejects_invalid_amounts(amount):
     with pytest.raises(ValueError, match="Quantity input"):
         Quantity.from_value(amount, "kg", decimal_places=3)
+
+
+def test_repetitions_are_whole_and_scale_points_allow_fractions():
+    repetitions = Quantity.from_value(15, "reps", decimal_places=3)
+    points = Quantity.from_value("3.5", "points", decimal_places=3)
+
+    assert repetitions == Quantity(Decimal("15.000"), Unit.REPETITION)
+    assert points == Quantity(Decimal("3.500"), Unit.POINT)
+    with pytest.raises(FractionalCountError, match="whole number"):
+        Quantity.from_value("10.5", "reps", decimal_places=3)
+    with pytest.raises(FractionalCountError, match="whole number"):
+        Quantity(Decimal("0.500"), Unit.REPETITION)
 
 
 def test_provenance_contract():

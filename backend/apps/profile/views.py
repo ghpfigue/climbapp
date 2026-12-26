@@ -20,7 +20,8 @@ from rest_framework.views import APIView
 from apps.consents.models import ConsentType
 from apps.consents.services import has_consent
 
-from .models import AthleteGoal, AthleteProfile, BodyMeasurement, ExercisePreference, Injury
+from .capabilities import capability_states
+from .models import AthleteGoal, AthleteProfile, BodyMeasurement, CapabilityMeasurement, ExercisePreference, Injury
 from .serializers import (
     AthleteGoalConflictSerializer,
     AthleteGoalFiltersSerializer,
@@ -30,6 +31,9 @@ from .serializers import (
     AthleteProfileSerializer,
     BodyMeasurementFiltersSerializer,
     BodyMeasurementSerializer,
+    CapabilityMeasurementFiltersSerializer,
+    CapabilityMeasurementSerializer,
+    CapabilityStateSerializer,
     ExercisePreferenceSerializer,
     InjuryFiltersSerializer,
     InjurySerializer,
@@ -41,6 +45,12 @@ CSRF_HEADER = OpenApiParameter(
     OpenApiParameter.HEADER,
     required=True,
     description="Token from GET /api/auth/csrf or the latest successful login.",
+)
+CURRENT_VALUE_RULE = (
+    "The value in force of a dimension is the record with the strongest evidence: "
+    "measured records first, then self-reported, imported and calculated ones, then "
+    "estimated, AI-inferred and unknown ones. Within the same tier the latest date "
+    "wins, and on the same date the latest registration wins."
 )
 
 
@@ -472,3 +482,65 @@ class InjuryDetailView(RetrieveUpdateAPIView[Injury]):
     )
     def patch(self, request, *args, **kwargs):
         return super().patch(request, *args, **kwargs)
+
+
+class CapabilityProfileView(APIView):
+    @extend_schema(
+        summary="Get the authenticated athlete's capability profile",
+        description="One entry per catalog dimension, in catalog order. The profile "
+        "has no overall fitness classification. A dimension without records appears "
+        "explicitly with status unknown and a null current value. " + CURRENT_VALUE_RULE,
+        responses={200: CapabilityStateSerializer(many=True), 401: OpenApiTypes.OBJECT},
+    )
+    def get(self, request):
+        states = capability_states(request.user)
+        return Response(CapabilityStateSerializer(states, many=True).data)
+
+
+class CapabilityMeasurementsView(APIView):
+    @extend_schema(
+        summary="List the authenticated athlete's capability measurements",
+        description="Chronological history of the records kept for the athlete, "
+        "including the ones that are no longer in force.",
+        parameters=[CapabilityMeasurementFiltersSerializer],
+        responses={
+            200: CapabilityMeasurementSerializer(many=True),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request):
+        filters = CapabilityMeasurementFiltersSerializer(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+        measurements = CapabilityMeasurement.objects.filter(user=request.user)
+        if dimension := filters.validated_data.get("dimension"):
+            measurements = measurements.filter(dimension=dimension)
+        if date_from := filters.validated_data.get("date_from"):
+            measurements = measurements.filter(date__gte=date_from)
+        if date_to := filters.validated_data.get("date_to"):
+            measurements = measurements.filter(date__lte=date_to)
+        serializer = CapabilityMeasurementSerializer(
+            measurements.order_by("date", "id"), many=True
+        )
+        return Response(serializer.data)
+
+    @extend_schema(
+        summary="Record a capability measurement for the authenticated athlete",
+        description="Each record adds to the history of its dimension. "
+        + CURRENT_VALUE_RULE,
+        parameters=[CSRF_HEADER],
+        request=CapabilityMeasurementSerializer,
+        responses={
+            201: CapabilityMeasurementSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def post(self, request):
+        serializer = CapabilityMeasurementSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        measurement = CapabilityMeasurement.objects.create(
+            user=request.user, **serializer.validated_data
+        )
+        return Response(CapabilityMeasurementSerializer(measurement).data, status=201)
