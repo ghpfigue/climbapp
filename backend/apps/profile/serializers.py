@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import AthleteProfile
+from .models import AthleteGoal, AthleteProfile
 
 
 class AthleteProfileSerializer(serializers.ModelSerializer):
@@ -42,3 +42,52 @@ class AthletePreferencesSerializer(serializers.ModelSerializer):
             "boulder_grade_system",
             "sport_grade_system",
         ]
+
+
+class AthleteGoalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AthleteGoal
+        fields = [
+            "id",
+            "type",
+            "description",
+            "target_metric",
+            "priority",
+            "target_date",
+            "status",
+            "status_changed_at",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["status", "status_changed_at", "created_at", "updated_at"]
+        extra_kwargs = {
+            "type": {
+                "allow_blank": False,
+                "help_text": "Category chosen by the athlete.",
+            },
+            "description": {"allow_blank": False},
+            "target_metric": {
+                "help_text": "Optional observable success metric represented as JSON.",
+            },
+            "target_date": {"help_text": "Optional target date in YYYY-MM-DD format."},
+        }
+
+
+class AthleteGoalUpdateSerializer(AthleteGoalSerializer):
+    status = serializers.ChoiceField(
+        choices=AthleteGoal.Status.choices,
+        required=False,
+    )
+
+
+class AthleteGoalFiltersSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(
+        choices=AthleteGoal.Status.choices,
+        required=False,
+    )
+
+
+class AthleteGoalConflictSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    code = serializers.CharField()
+    limit = serializers.IntegerField(min_value=1)

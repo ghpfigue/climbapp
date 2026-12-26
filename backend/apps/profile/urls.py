@@ -1,6 +1,11 @@
 from django.urls import path
 
-from .views import AthletePreferencesView, AthleteProfileView
+from .views import (
+    AthleteGoalDetailView,
+    AthleteGoalListView,
+    AthletePreferencesView,
+    AthleteProfileView,
+)
 
 
 urlpatterns = [
@@ -9,5 +14,11 @@ urlpatterns = [
         "profile/preferences",
         AthletePreferencesView.as_view(),
         name="profile-preferences",
+    ),
+    path("profile/goals", AthleteGoalListView.as_view(), name="athlete-goal-list"),
+    path(
+        "profile/goals/<int:pk>",
+        AthleteGoalDetailView.as_view(),
+        name="athlete-goal-detail",
     ),
 ]
