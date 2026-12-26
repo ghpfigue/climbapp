@@ -1072,6 +1072,367 @@
         }
       }
     },
+    "/api/profile/exercise-preferences": {
+      "get": {
+        "operationId": "profile_exercise_preferences_list",
+        "summary": "List the authenticated athlete's exercise preferences and exclusions",
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExercisePreference"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_exercise_preferences_create",
+        "summary": "Mark an exercise or movement pattern as preferred or excluded",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisePreference"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisePreference"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisePreference"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExercisePreference"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/exercise-preferences/{id}": {
+      "get": {
+        "operationId": "profile_exercise_preferences_retrieve",
+        "summary": "Get an exercise preference or exclusion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExercisePreference"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_exercise_preferences_partial_update",
+        "summary": "Change an exercise preference or exclusion",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedExercisePreference"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedExercisePreference"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedExercisePreference"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExercisePreference"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "profile_exercise_preferences_destroy",
+        "summary": "Remove an exercise preference or exclusion",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/profile/preferences": {
       "get": {
         "operationId": "profile_preferences_retrieve",
@@ -1362,6 +1723,11 @@
           "result"
         ]
       },
+      "BlankEnum": {
+        "enum": [
+          ""
+        ]
+      },
       "BodyZoneEnum": {
         "enum": [
           "neck",
@@ -1449,6 +1815,14 @@
         "required": [
           "type"
         ]
+      },
+      "ConstraintTypeEnum": {
+        "enum": [
+          "soft",
+          "hard"
+        ],
+        "type": "string",
+        "description": "* `soft` - Soft\n* `hard` - Hard"
       },
       "Credentials": {
         "type": "object",
@@ -1566,6 +1940,10 @@
               "$ref": "#/components/schemas/ExercisePrecaution"
             },
             "readOnly": true
+          },
+          "is_excluded": {
+            "type": "boolean",
+            "readOnly": true
           }
         },
         "required": [
@@ -1574,6 +1952,7 @@
           "id",
           "intensity",
           "intensity_notes",
+          "is_excluded",
           "minimum_experience",
           "movement_patterns",
           "name",
@@ -1616,6 +1995,61 @@
         "required": [
           "body_zone",
           "note"
+        ]
+      },
+      "ExercisePreference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "exercise_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "movement_pattern": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MovementPatternEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "preference_type": {
+            "$ref": "#/components/schemas/PreferenceTypeEnum"
+          },
+          "constraint_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintTypeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "constraint_type",
+          "created_at",
+          "id",
+          "preference_type",
+          "updated_at"
         ]
       },
       "GrantConsent": {
@@ -1702,6 +2136,24 @@
         ],
         "type": "string",
         "description": "* `beginner` - Beginner\n* `intermediate` - Intermediate\n* `advanced` - Advanced"
+      },
+      "MovementPatternEnum": {
+        "enum": [
+          "pull",
+          "push",
+          "squat",
+          "hinge",
+          "lunge",
+          "rotation",
+          "anti_rotation",
+          "carry",
+          "locomotion",
+          "hang",
+          "grip",
+          "footwork"
+        ],
+        "type": "string",
+        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
       },
       "MovementPatternsEnum": {
         "enum": [
@@ -1809,6 +2261,54 @@
           }
         }
       },
+      "PatchedExercisePreference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "exercise_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "movement_pattern": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MovementPatternEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "preference_type": {
+            "$ref": "#/components/schemas/PreferenceTypeEnum"
+          },
+          "constraint_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintTypeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "PersonalExport": {
         "type": "object",
         "properties": {
@@ -1839,6 +2339,14 @@
         ],
         "type": "string",
         "description": "* `pending` - Pending\n* `ready` - Ready\n* `failed` - Failed"
+      },
+      "PreferenceTypeEnum": {
+        "enum": [
+          "preferred",
+          "excluded"
+        ],
+        "type": "string",
+        "description": "* `preferred` - Preferred\n* `excluded` - Excluded"
       },
       "ResultEnum": {
         "enum": [
