@@ -181,6 +181,30 @@ class ExercisePreference(models.Model):
         return self.ConstraintType.SOFT
 
 
+class BodyMeasurement(models.Model):
+    profile = models.ForeignKey(
+        AthleteProfile,
+        on_delete=models.CASCADE,
+        related_name="body_measurements",
+    )
+    measured_on = models.DateField(
+        validators=[MaxValueValidator(timezone.localdate)],
+    )
+    weight_kg = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("1")), MaxValueValidator(Decimal("700"))],
+    )
+    provenance = models.CharField(
+        max_length=13,
+        choices=[(kind.value, kind.name) for kind in Provenance],
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("measured_on", "pk")
+
+
 class CapabilityMeasurement(models.Model):
     class Dimension(models.TextChoices):
         FINGER_STRENGTH = "finger_strength", _("Finger strength")
