@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from apps.exercises.models import Exercise
 
-from .models import AthleteGoal, AthleteProfile, ExercisePreference
+from .models import AthleteGoal, AthleteProfile, BodyMeasurement, ExercisePreference
 
 
 class AthleteProfileSerializer(serializers.ModelSerializer):
@@ -105,6 +105,38 @@ class ExercisePreferenceSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class BodyMeasurementSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BodyMeasurement
+        fields = ["id", "measured_on", "weight_kg", "provenance", "created_at"]
+        read_only_fields = ["id", "created_at"]
+        extra_kwargs = {
+            "measured_on": {"help_text": "Civil date on which the weight was measured."},
+            "weight_kg": {"help_text": "Body mass in kilograms."},
+            "provenance": {"help_text": "How the body weight measurement was obtained."},
+        }
+
+
+class BodyMeasurementFiltersSerializer(serializers.Serializer):
+    date_from = serializers.DateField(
+        required=False, help_text="Include measurements on or after this date."
+    )
+    date_to = serializers.DateField(
+        required=False, help_text="Include measurements on or before this date."
+    )
+
+    def validate(self, attrs):
+        if (
+            attrs.get("date_from")
+            and attrs.get("date_to")
+            and attrs["date_from"] > attrs["date_to"]
+        ):
+            raise serializers.ValidationError(
+                {"date_to": "Must be on or after date_from."}
+            )
+        return attrs
+
+
 class AthleteGoalSerializer(serializers.ModelSerializer):
     class Meta:
         model = AthleteGoal
@@ -152,3 +184,4 @@ class AthleteGoalConflictSerializer(serializers.Serializer):
     detail = serializers.CharField()
     code = serializers.CharField()
     limit = serializers.IntegerField(min_value=1)
+

@@ -5,6 +5,7 @@ from .views import (
     AthleteGoalListView,
     AthletePreferencesView,
     AthleteProfileView,
+    BodyMeasurementView,
     ExercisePreferenceDetailView,
     ExercisePreferenceListView,
 )
@@ -26,6 +27,11 @@ urlpatterns = [
         "profile/exercise-preferences/<int:pk>",
         ExercisePreferenceDetailView.as_view(),
         name="exercise-preference-detail",
+    ),
+    path(
+        "profile/measurements",
+        BodyMeasurementView.as_view(),
+        name="body-measurements",
     ),
     path("profile/goals", AthleteGoalListView.as_view(), name="athlete-goal-list"),
     path(
