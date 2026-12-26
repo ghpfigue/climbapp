@@ -10,7 +10,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('profile', '0002_basic_athlete_profile'),
+        ('profile', '0003_exercisepreference'),
     ]
 
     operations = [

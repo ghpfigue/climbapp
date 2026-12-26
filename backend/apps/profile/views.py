@@ -2,15 +2,17 @@ from django.db import transaction
 from django.utils import translation
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import AthleteProfile, BodyMeasurement
+from .models import AthleteProfile, BodyMeasurement, ExercisePreference
 from .serializers import (
     AthletePreferencesSerializer,
     AthleteProfileSerializer,
     BodyMeasurementFiltersSerializer,
     BodyMeasurementSerializer,
+    ExercisePreferenceSerializer,
 )
 
 
@@ -52,6 +54,129 @@ class AthleteProfileView(APIView):
             user=request.user, defaults=serializer.validated_data
         )
         return Response(AthleteProfileSerializer(profile).data)
+
+
+class AthletePreferencesView(APIView):
+    def get_object(self):
+        profile, _created = AthleteProfile.objects.get_or_create(user=self.request.user)
+        return profile
+
+    @extend_schema(
+        summary="Get the authenticated athlete's preferences",
+        responses={200: AthletePreferencesSerializer, 401: OpenApiTypes.OBJECT},
+    )
+    def get(self, request):
+        serializer = AthletePreferencesSerializer(self.get_object())
+        return Response(serializer.data)
+
+    @extend_schema(
+        summary="Update the authenticated athlete's preferences",
+        parameters=[CSRF_HEADER],
+        request=AthletePreferencesSerializer,
+        responses={
+            200: AthletePreferencesSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def patch(self, request):
+        requested_language = request.data.get("language")
+        if requested_language in AthleteProfile.Language.values:
+            translation.activate(requested_language)
+
+        serializer = AthletePreferencesSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        profile, _created = AthleteProfile.objects.update_or_create(
+            user=request.user, defaults=serializer.validated_data
+        )
+        return Response(AthletePreferencesSerializer(profile).data)
+
+
+class ExercisePreferenceListView(ListCreateAPIView):
+    serializer_class = ExercisePreferenceSerializer
+
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return ExercisePreference.objects.none()
+        return ExercisePreference.objects.filter(owner=self.request.user).select_related(
+            "exercise"
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+    @extend_schema(
+        summary="List the authenticated athlete's exercise preferences and exclusions",
+        responses={200: ExercisePreferenceSerializer(many=True), 401: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Mark an exercise or movement pattern as preferred or excluded",
+        parameters=[CSRF_HEADER],
+        request=ExercisePreferenceSerializer,
+        responses={
+            201: ExercisePreferenceSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
+
+
+class ExercisePreferenceDetailView(RetrieveUpdateDestroyAPIView):
+    serializer_class = ExercisePreferenceSerializer
+    http_method_names = ["get", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return ExercisePreference.objects.none()
+        return ExercisePreference.objects.filter(owner=self.request.user).select_related(
+            "exercise"
+        )
+
+    @extend_schema(
+        summary="Get an exercise preference or exclusion",
+        responses={
+            200: ExercisePreferenceSerializer,
+            401: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Change an exercise preference or exclusion",
+        parameters=[CSRF_HEADER],
+        request=ExercisePreferenceSerializer,
+        responses={
+            200: ExercisePreferenceSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Remove an exercise preference or exclusion",
+        parameters=[CSRF_HEADER],
+        responses={
+            204: None,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def delete(self, request, *args, **kwargs):
+        return super().delete(request, *args, **kwargs)
 
 
 class BodyMeasurementView(APIView):
@@ -103,40 +228,3 @@ class BodyMeasurementView(APIView):
                 profile.weight_kg = latest.weight_kg
                 profile.save(update_fields=["weight_kg", "updated_at"])
         return Response(BodyMeasurementSerializer(measurement).data, status=201)
-
-
-class AthletePreferencesView(APIView):
-    def get_object(self):
-        profile, _created = AthleteProfile.objects.get_or_create(user=self.request.user)
-        return profile
-
-    @extend_schema(
-        summary="Get the authenticated athlete's preferences",
-        responses={200: AthletePreferencesSerializer, 401: OpenApiTypes.OBJECT},
-    )
-    def get(self, request):
-        serializer = AthletePreferencesSerializer(self.get_object())
-        return Response(serializer.data)
-
-    @extend_schema(
-        summary="Update the authenticated athlete's preferences",
-        parameters=[CSRF_HEADER],
-        request=AthletePreferencesSerializer,
-        responses={
-            200: AthletePreferencesSerializer,
-            400: OpenApiTypes.OBJECT,
-            401: OpenApiTypes.OBJECT,
-            403: OpenApiTypes.OBJECT,
-        },
-    )
-    def patch(self, request):
-        requested_language = request.data.get("language")
-        if requested_language in AthleteProfile.Language.values:
-            translation.activate(requested_language)
-
-        serializer = AthletePreferencesSerializer(data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        profile, _created = AthleteProfile.objects.update_or_create(
-            user=request.user, defaults=serializer.validated_data
-        )
-        return Response(AthletePreferencesSerializer(profile).data)
