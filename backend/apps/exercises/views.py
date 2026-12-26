@@ -5,6 +5,8 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework.generics import ListAPIView
 
+from apps.profile.models import ExercisePreference
+
 from .models import Exercise
 from .serializers import ExerciseFiltersSerializer, ExerciseSerializer
 
@@ -34,6 +36,17 @@ class ExerciseListView(ListAPIView):
         context = super().get_serializer_context()
         if language := self.filters.get("language"):
             context["language"] = language
+        if self.request.user.is_authenticated:
+            exclusions = ExercisePreference.objects.filter(
+                owner=self.request.user,
+                preference_type=ExercisePreference.PreferenceType.EXCLUDED,
+            ).values_list("exercise_id", "movement_pattern")
+            context["excluded_exercise_ids"] = {
+                exercise_id for exercise_id, _pattern in exclusions if exercise_id is not None
+            }
+            context["excluded_movement_patterns"] = {
+                pattern for _exercise_id, pattern in exclusions if pattern is not None
+            }
         return context
 
     @extend_schema(
