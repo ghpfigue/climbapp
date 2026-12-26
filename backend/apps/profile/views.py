@@ -1,5 +1,6 @@
 from functools import cached_property
 
+from django.db.models import QuerySet
 from django.utils import translation
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -108,23 +109,18 @@ class HasHealthDataConsent(BasePermission):
         return has_consent(request.user, ConsentType.HEALTH_DATA)
 
 
-class InjuryViewMixin:
+class InjuryListView(ListCreateAPIView[Injury]):
     permission_classes = [IsAuthenticated, HasHealthDataConsent]
     serializer_class = InjurySerializer
 
-    def get_queryset(self):
-        return Injury.objects.filter(owner=self.request.user)
-
-
-class InjuryListView(InjuryViewMixin, ListCreateAPIView):
     @cached_property
     def filters(self):
         serializer = InjuryFiltersSerializer(data=self.request.query_params)
         serializer.is_valid(raise_exception=True)
         return serializer.validated_data
 
-    def get_queryset(self):
-        queryset = super().get_queryset()
+    def get_queryset(self) -> QuerySet[Injury]:
+        queryset = Injury.objects.filter(owner_id=self.request.user.pk)
         if status := self.filters.get("status"):
             queryset = queryset.filter(status=status)
         return queryset
@@ -160,8 +156,13 @@ class InjuryListView(InjuryViewMixin, ListCreateAPIView):
         return super().post(request, *args, **kwargs)
 
 
-class InjuryDetailView(InjuryViewMixin, RetrieveUpdateAPIView):
+class InjuryDetailView(RetrieveUpdateAPIView[Injury]):
+    permission_classes = [IsAuthenticated, HasHealthDataConsent]
+    serializer_class = InjurySerializer
     http_method_names = ["get", "patch", "head", "options"]
+
+    def get_queryset(self) -> QuerySet[Injury]:
+        return Injury.objects.filter(owner_id=self.request.user.pk)
 
     @extend_schema(
         summary="Get an injury from the authenticated athlete's history",

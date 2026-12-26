@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
@@ -51,6 +53,12 @@ def post_injury(client, data=None, **kwargs):
 
 def detail_url(injury):
     return f"{LIST_URL}/{injury.pk}"
+
+
+def parse_timestamp(value: str) -> datetime:
+    timestamp = parse_datetime(value)
+    assert timestamp is not None
+    return timestamp
 
 
 def test_health_consent_is_requested_before_saving_or_processing_injuries(client, athlete):
@@ -125,7 +133,7 @@ def test_resolution_keeps_injury_in_history_and_records_status_dates(client, ath
     recovering = response.json()
     assert recovering["status"] == "recovering"
     assert recovering["resolved_at"] is None
-    assert parse_datetime(recovering["status_changed_at"]) > original_status_changed_at
+    assert parse_timestamp(recovering["status_changed_at"]) > original_status_changed_at
 
     response = client.patch(
         detail_url(injury),
@@ -136,7 +144,7 @@ def test_resolution_keeps_injury_in_history_and_records_status_dates(client, ath
     resolved = response.json()
     assert resolved["status"] == "resolved"
     assert resolved["created_at"] == original_created_at.isoformat().replace("+00:00", "Z")
-    assert parse_datetime(resolved["status_changed_at"]) > parse_datetime(
+    assert parse_timestamp(resolved["status_changed_at"]) > parse_timestamp(
         recovering["status_changed_at"]
     )
     assert resolved["resolved_at"] == resolved["status_changed_at"]

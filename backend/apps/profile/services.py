@@ -16,7 +16,7 @@ def current_movement_restrictions(owner: AbstractBaseUser) -> list[dict]:
         raise HealthDataConsentRequired
 
     injuries = Injury.objects.filter(
-        owner=owner,
+        owner_id=owner.pk,
         status__in=[Injury.Status.ACTIVE, Injury.Status.RECOVERING],
     ).order_by("id")
     return [
