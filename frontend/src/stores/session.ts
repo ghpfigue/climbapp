@@ -14,6 +14,7 @@ export const useSessionStore = defineStore('session', () => {
   const csrfToken = ref('')
   const status = ref<SessionStatus>('unknown')
   let sessionRequest: Promise<boolean> | null = null
+  let csrfRequest: Promise<string> | null = null
 
   async function restoreSession(): Promise<boolean> {
     if (status.value === 'authenticated') {
@@ -49,6 +50,31 @@ export const useSessionStore = defineStore('session', () => {
       return await sessionRequest
     } finally {
       sessionRequest = null
+    }
+  }
+
+  async function getCsrfToken(): Promise<string> {
+    if (csrfToken.value) {
+      return csrfToken.value
+    }
+    if (csrfRequest) {
+      return csrfRequest
+    }
+
+    csrfRequest = (async () => {
+      try {
+        const { data } = await apiClient.GET('/api/auth/csrf')
+        csrfToken.value = data?.csrf_token ?? ''
+      } catch {
+        csrfToken.value = ''
+      }
+      return csrfToken.value
+    })()
+
+    try {
+      return await csrfRequest
+    } finally {
+      csrfRequest = null
     }
   }
 
@@ -94,6 +120,7 @@ export const useSessionStore = defineStore('session', () => {
     csrfToken,
     status,
     restoreSession,
+    getCsrfToken,
     login,
     expire,
   }

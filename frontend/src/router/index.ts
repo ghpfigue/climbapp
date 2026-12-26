@@ -35,6 +35,12 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/SettingsView.vue'),
         meta: { titleKey: 'settings.title' },
       },
+      {
+        path: 'settings/privacy',
+        name: 'privacy',
+        component: () => import('@/views/PrivacyView.vue'),
+        meta: { titleKey: 'privacy.title' },
+      },
     ],
   },
   {

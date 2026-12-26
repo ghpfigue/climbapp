@@ -71,6 +71,9 @@ async function submit(): Promise<void> {
       <p v-if="route.query.reason === 'expired'" class="form-notice" role="status">
         {{ t('login.sessionExpired') }}
       </p>
+      <p v-else-if="route.query.reason === 'deleted'" class="form-notice" role="status">
+        {{ t('login.accountDeleted') }}
+      </p>
 
       <form class="login__form" @submit.prevent="submit">
         <p v-if="error" id="login-error" class="form-error" role="alert">

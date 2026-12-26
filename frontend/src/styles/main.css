@@ -255,6 +255,25 @@ body {
   text-align: right;
 }
 
+.card--link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card--link:hover {
+  border-color: var(--color-brand);
+}
+
+.card__link-action,
+.back-link {
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+.back-link {
+  align-self: flex-start;
+}
+
 .button {
   align-self: flex-start;
   display: inline-flex;
@@ -273,6 +292,20 @@ body {
 .button:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.button--secondary {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button--danger {
+  background-color: #b42318;
+}
+
+.button--danger.button--secondary {
+  background-color: var(--color-surface);
 }
 
 /* Inicio de sesión */
@@ -326,7 +359,8 @@ body {
   font-weight: 600;
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
@@ -335,6 +369,130 @@ body {
   color: var(--color-text);
   font: inherit;
   font-weight: 400;
+}
+
+.form-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.checkbox-field input {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+}
+
+.consent-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.consent-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.consent-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.consent-card__title,
+.delete-account-form__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.consent-card__description,
+.consent-card__text,
+.consent-card__meta,
+.consent-card__limitations p,
+.export-status p,
+.delete-account-form__warning {
+  margin: 0;
+}
+
+.consent-card__description,
+.consent-card__meta {
+  color: var(--color-muted);
+}
+
+.consent-card__text {
+  white-space: pre-line;
+}
+
+.consent-card__meta {
+  font-size: 0.85rem;
+}
+
+.consent-card__limitations {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background-color: #fffaeb;
+  color: #93370d;
+}
+
+.status-badge {
+  padding: 2px var(--space-sm);
+  border-radius: 999px;
+  background-color: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status-badge--granted {
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.status-badge--outdated {
+  background-color: #fffaeb;
+  color: #93370d;
+}
+
+.export-status {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+}
+
+.danger-zone {
+  border-color: #fecdca;
+}
+
+.danger-zone > .card__title {
+  color: #b42318;
+}
+
+.delete-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid #fecdca;
 }
 
 .form-error,
