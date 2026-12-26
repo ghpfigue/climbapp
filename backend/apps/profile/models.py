@@ -9,6 +9,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.exercises.models import Exercise
+
 
 def validate_iana_time_zone(value):
     try:
@@ -111,6 +113,66 @@ class AthleteProfile(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class ExercisePreference(models.Model):
+    class PreferenceType(models.TextChoices):
+        PREFERRED = "preferred", _("Preferred")
+        EXCLUDED = "excluded", _("Excluded")
+
+    class ConstraintType(models.TextChoices):
+        SOFT = "soft", _("Soft")
+        HARD = "hard", _("Hard")
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="exercise_preferences",
+    )
+    exercise = models.ForeignKey(
+        Exercise,
+        on_delete=models.CASCADE,
+        related_name="athlete_preferences",
+        null=True,
+        blank=True,
+    )
+    movement_pattern = models.CharField(
+        max_length=24,
+        choices=Exercise.MovementPattern,
+        null=True,
+        blank=True,
+    )
+    preference_type = models.CharField(max_length=9, choices=PreferenceType)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(exercise__isnull=False, movement_pattern__isnull=True)
+                    | models.Q(exercise__isnull=True, movement_pattern__isnull=False)
+                ),
+                name="exercise_preference_one_target",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "exercise"],
+                condition=models.Q(exercise__isnull=False),
+                name="exercise_preference_unique_owner_exercise",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "movement_pattern"],
+                condition=models.Q(movement_pattern__isnull=False),
+                name="exercise_preference_unique_owner_pattern",
+            ),
+        ]
+
+    @property
+    def constraint_type(self):
+        if self.preference_type == self.PreferenceType.EXCLUDED:
+            return self.ConstraintType.HARD
+        return self.ConstraintType.SOFT
 
 
 class Injury(models.Model):

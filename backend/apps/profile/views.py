@@ -4,7 +4,11 @@ from django.db.models import QuerySet
 from django.utils import translation
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateAPIView
+from rest_framework.generics import (
+    ListCreateAPIView,
+    RetrieveUpdateAPIView,
+    RetrieveUpdateDestroyAPIView,
+)
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,14 +16,14 @@ from rest_framework.views import APIView
 from apps.consents.models import ConsentType
 from apps.consents.services import has_consent
 
-from .models import AthleteProfile, Injury
+from .models import AthleteProfile, ExercisePreference, Injury
 from .serializers import (
     AthletePreferencesSerializer,
     AthleteProfileSerializer,
+    ExercisePreferenceSerializer,
     InjuryFiltersSerializer,
     InjurySerializer,
 )
-
 
 CSRF_HEADER = OpenApiParameter(
     "X-CSRFToken",
@@ -96,6 +100,91 @@ class AthletePreferencesView(APIView):
             user=request.user, defaults=serializer.validated_data
         )
         return Response(AthletePreferencesSerializer(profile).data)
+
+class ExercisePreferenceListView(ListCreateAPIView):
+    serializer_class = ExercisePreferenceSerializer
+
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return ExercisePreference.objects.none()
+        return ExercisePreference.objects.filter(owner=self.request.user).select_related(
+            "exercise"
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+    @extend_schema(
+        summary="List the authenticated athlete's exercise preferences and exclusions",
+        responses={200: ExercisePreferenceSerializer(many=True), 401: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Mark an exercise or movement pattern as preferred or excluded",
+        parameters=[CSRF_HEADER],
+        request=ExercisePreferenceSerializer,
+        responses={
+            201: ExercisePreferenceSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
+
+
+class ExercisePreferenceDetailView(RetrieveUpdateDestroyAPIView):
+    serializer_class = ExercisePreferenceSerializer
+    http_method_names = ["get", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return ExercisePreference.objects.none()
+        return ExercisePreference.objects.filter(owner=self.request.user).select_related(
+            "exercise"
+        )
+
+    @extend_schema(
+        summary="Get an exercise preference or exclusion",
+        responses={
+            200: ExercisePreferenceSerializer,
+            401: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Change an exercise preference or exclusion",
+        parameters=[CSRF_HEADER],
+        request=ExercisePreferenceSerializer,
+        responses={
+            200: ExercisePreferenceSerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Remove an exercise preference or exclusion",
+        parameters=[CSRF_HEADER],
+        responses={
+            204: None,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def delete(self, request, *args, **kwargs):
+        return super().delete(request, *args, **kwargs)
 
 
 class HasHealthDataConsent(BasePermission):
