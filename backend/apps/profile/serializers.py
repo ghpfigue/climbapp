@@ -1,6 +1,9 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
-from .models import AthleteProfile
+from apps.exercises.models import Exercise
+
+from .models import AthleteProfile, ExercisePreference
 
 
 class AthleteProfileSerializer(serializers.ModelSerializer):
@@ -42,3 +45,61 @@ class AthletePreferencesSerializer(serializers.ModelSerializer):
             "boulder_grade_system",
             "sport_grade_system",
         ]
+
+
+class ExercisePreferenceSerializer(serializers.ModelSerializer):
+    exercise_id = serializers.PrimaryKeyRelatedField(
+        source="exercise",
+        queryset=Exercise.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    constraint_type = serializers.ChoiceField(
+        choices=ExercisePreference.ConstraintType.choices,
+        read_only=True,
+    )
+
+    class Meta:
+        model = ExercisePreference
+        fields = [
+            "id",
+            "exercise_id",
+            "movement_pattern",
+            "preference_type",
+            "constraint_type",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "constraint_type", "created_at", "updated_at"]
+        extra_kwargs = {
+            "movement_pattern": {"required": False, "allow_null": True},
+        }
+
+    def validate(self, attrs):
+        exercise = attrs.get(
+            "exercise", self.instance.exercise if self.instance else None
+        )
+        movement_pattern = attrs.get(
+            "movement_pattern", self.instance.movement_pattern if self.instance else None
+        )
+        if (exercise is None) == (movement_pattern is None):
+            raise serializers.ValidationError(
+                {
+                    "non_field_errors": [
+                        _("Select exactly one exercise or movement pattern.")
+                    ]
+                }
+            )
+
+        matches = ExercisePreference.objects.filter(owner=self.context["request"].user)
+        if exercise is not None:
+            matches = matches.filter(exercise=exercise)
+        else:
+            matches = matches.filter(movement_pattern=movement_pattern)
+        if self.instance is not None:
+            matches = matches.exclude(pk=self.instance.pk)
+        if matches.exists():
+            raise serializers.ValidationError(
+                {"non_field_errors": [_("This exercise preference already exists.")]}
+            )
+        return attrs

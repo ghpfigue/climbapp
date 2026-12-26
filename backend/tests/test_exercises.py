@@ -63,6 +63,7 @@ def test_lists_exercise_with_planning_metadata(client, athlete, exercise):
             "precautions": [
                 {"body_zone": "shoulder", "note": "Revisar las restricciones de hombro."},
             ],
+            "is_excluded": False,
         }
     ]
 
