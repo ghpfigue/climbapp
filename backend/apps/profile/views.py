@@ -98,6 +98,7 @@ class BodyMeasurementView(APIView):
                 profile=profile, **serializer.validated_data
             )
             latest = profile.body_measurements.order_by("-measured_on", "-pk").first()
+            assert latest is not None
             if profile.weight_kg != latest.weight_kg:
                 profile.weight_kg = latest.weight_kg
                 profile.save(update_fields=["weight_kg", "updated_at"])
