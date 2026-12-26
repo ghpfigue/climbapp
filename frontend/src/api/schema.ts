@@ -209,6 +209,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["locations_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["locations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["locations_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["locations_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["locations_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["locations_partial_update"];
+        trace?: never;
+    };
     "/api/privacy/exports": {
         parameters: {
             query?: never;
@@ -425,7 +463,7 @@ export interface components {
          */
         BoulderGradeSystemEnum: "fontainebleau" | "v_scale";
         ConsentState: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["Type482Enum"];
             current_version: number;
             text: string;
             status: components["schemas"]["ConsentStateStatusEnum"];
@@ -444,7 +482,7 @@ export interface components {
          */
         ConsentStateStatusEnum: "not_granted" | "granted" | "revoked" | "outdated";
         ConsentType: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["Type482Enum"];
         };
         /**
          * @description * `soft` - Soft
@@ -505,7 +543,7 @@ export interface components {
             readonly updated_at: string;
         };
         GrantConsent: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["Type482Enum"];
             version: number;
         };
         HealthResponse: {
@@ -533,6 +571,26 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "es" | "en";
+        Location: {
+            readonly id: number;
+            readonly owner: number;
+            name: string;
+            type: components["schemas"]["LocationTypeEnum"];
+            readonly is_archived: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `home` - Home
+         *     * `climbing_gym` - Climbing gym
+         *     * `gym` - Gym
+         *     * `outdoor` - Outdoor
+         *     * `other` - Other
+         * @enum {string}
+         */
+        LocationTypeEnum: "home" | "climbing_gym" | "gym" | "outdoor" | "other";
         LoginResponse: {
             csrf_token: string;
             user: components["schemas"]["SessionUser"];
@@ -628,6 +686,17 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
         };
+        PatchedLocation: {
+            readonly id?: number;
+            readonly owner?: number;
+            name?: string;
+            type?: components["schemas"]["LocationTypeEnum"];
+            readonly is_archived?: boolean;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PersonalExport: {
             /** Format: uuid */
             id: string;
@@ -672,7 +741,7 @@ export interface components {
          *     * `external_ai_sensitive_data` - External AI with sensitive data
          * @enum {string}
          */
-        TypeEnum: "health_data" | "external_ai" | "external_ai_sensitive_data";
+        Type482Enum: "health_data" | "external_ai" | "external_ai_sensitive_data";
         /**
          * @description * `metric` - Metric
          *     * `imperial` - Imperial
@@ -1187,6 +1256,149 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    locations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    locations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Location"];
+                "application/x-www-form-urlencoded": components["schemas"]["Location"];
+                "multipart/form-data": components["schemas"]["Location"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    locations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    locations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Location"];
+                "application/x-www-form-urlencoded": components["schemas"]["Location"];
+                "multipart/form-data": components["schemas"]["Location"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    locations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    locations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLocation"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLocation"];
+                "multipart/form-data": components["schemas"]["PatchedLocation"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
                 };
             };
         };
