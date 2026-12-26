@@ -1,11 +1,23 @@
+from functools import cached_property
+
 from django.utils import translation
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateAPIView
+from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import AthleteProfile
-from .serializers import AthletePreferencesSerializer, AthleteProfileSerializer
+from apps.consents.models import ConsentType
+from apps.consents.services import has_consent
+
+from .models import AthleteProfile, Injury
+from .serializers import (
+    AthletePreferencesSerializer,
+    AthleteProfileSerializer,
+    InjuryFiltersSerializer,
+    InjurySerializer,
+)
 
 
 CSRF_HEADER = OpenApiParameter(
@@ -83,3 +95,97 @@ class AthletePreferencesView(APIView):
             user=request.user, defaults=serializer.validated_data
         )
         return Response(AthletePreferencesSerializer(profile).data)
+
+
+class HasHealthDataConsent(BasePermission):
+    message = {
+        "detail": "Grant health data consent before managing injuries.",
+        "code": "health_data_consent_required",
+        "consent_type": ConsentType.HEALTH_DATA,
+    }
+
+    def has_permission(self, request, view):
+        return has_consent(request.user, ConsentType.HEALTH_DATA)
+
+
+class InjuryViewMixin:
+    permission_classes = [IsAuthenticated, HasHealthDataConsent]
+    serializer_class = InjurySerializer
+
+    def get_queryset(self):
+        return Injury.objects.filter(owner=self.request.user)
+
+
+class InjuryListView(InjuryViewMixin, ListCreateAPIView):
+    @cached_property
+    def filters(self):
+        serializer = InjuryFiltersSerializer(data=self.request.query_params)
+        serializer.is_valid(raise_exception=True)
+        return serializer.validated_data
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if status := self.filters.get("status"):
+            queryset = queryset.filter(status=status)
+        return queryset
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+    @extend_schema(
+        summary="List the authenticated athlete's injury history",
+        parameters=[InjuryFiltersSerializer],
+        responses={
+            200: InjurySerializer(many=True),
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Record an injury and its movement restrictions",
+        parameters=[CSRF_HEADER],
+        request=InjurySerializer,
+        responses={
+            201: InjurySerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+        },
+    )
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)
+
+
+class InjuryDetailView(InjuryViewMixin, RetrieveUpdateAPIView):
+    http_method_names = ["get", "patch", "head", "options"]
+
+    @extend_schema(
+        summary="Get an injury from the authenticated athlete's history",
+        responses={
+            200: InjurySerializer,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Update an injury or change its status",
+        parameters=[CSRF_HEADER],
+        request=InjurySerializer,
+        responses={
+            200: InjurySerializer,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)
