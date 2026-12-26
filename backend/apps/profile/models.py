@@ -17,7 +17,6 @@ from apps.exercises.models import Exercise
 from shared_kernel.measurements import Provenance
 
 METRIC_CODE_PATTERN = r"^[a-z][a-z0-9_]*$"
-from shared_kernel.measurements import Provenance
 
 
 def validate_iana_time_zone(value):

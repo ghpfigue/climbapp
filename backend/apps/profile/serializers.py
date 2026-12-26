@@ -1,6 +1,3 @@
-from datetime import date
-from decimal import Decimal
-
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import MaxValueValidator
 from django.utils import timezone
