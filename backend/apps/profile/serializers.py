@@ -1,6 +1,10 @@
+from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 from rest_framework import serializers
 
-from .models import AthleteProfile
+from apps.exercises.models import Exercise
+
+from .models import AthleteGoal, AthleteProfile, BodyMeasurement, ExercisePreference, Injury
 
 
 class AthleteProfileSerializer(serializers.ModelSerializer):
@@ -42,3 +46,187 @@ class AthletePreferencesSerializer(serializers.ModelSerializer):
             "boulder_grade_system",
             "sport_grade_system",
         ]
+
+
+class ExercisePreferenceSerializer(serializers.ModelSerializer):
+    exercise_id = serializers.PrimaryKeyRelatedField(
+        source="exercise",
+        queryset=Exercise.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    constraint_type = serializers.ChoiceField(
+        choices=ExercisePreference.ConstraintType.choices,
+        read_only=True,
+    )
+
+    class Meta:
+        model = ExercisePreference
+        fields = [
+            "id",
+            "exercise_id",
+            "movement_pattern",
+            "preference_type",
+            "constraint_type",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "constraint_type", "created_at", "updated_at"]
+        extra_kwargs = {
+            "movement_pattern": {"required": False, "allow_null": True},
+        }
+
+    def validate(self, attrs):
+        exercise = attrs.get(
+            "exercise", self.instance.exercise if self.instance else None
+        )
+        movement_pattern = attrs.get(
+            "movement_pattern", self.instance.movement_pattern if self.instance else None
+        )
+        if (exercise is None) == (movement_pattern is None):
+            raise serializers.ValidationError(
+                {
+                    "non_field_errors": [
+                        _("Select exactly one exercise or movement pattern.")
+                    ]
+                }
+            )
+
+        matches = ExercisePreference.objects.filter(owner=self.context["request"].user)
+        if exercise is not None:
+            matches = matches.filter(exercise=exercise)
+        else:
+            matches = matches.filter(movement_pattern=movement_pattern)
+        if self.instance is not None:
+            matches = matches.exclude(pk=self.instance.pk)
+        if matches.exists():
+            raise serializers.ValidationError(
+                {"non_field_errors": [_("This exercise preference already exists.")]}
+            )
+        return attrs
+
+
+class BodyMeasurementSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BodyMeasurement
+        fields = ["id", "measured_on", "weight_kg", "provenance", "created_at"]
+        read_only_fields = ["id", "created_at"]
+        extra_kwargs = {
+            "measured_on": {"help_text": "Civil date on which the weight was measured."},
+            "weight_kg": {"help_text": "Body mass in kilograms."},
+            "provenance": {"help_text": "How the body weight measurement was obtained."},
+        }
+
+
+class BodyMeasurementFiltersSerializer(serializers.Serializer):
+    date_from = serializers.DateField(
+        required=False, help_text="Include measurements on or after this date."
+    )
+    date_to = serializers.DateField(
+        required=False, help_text="Include measurements on or before this date."
+    )
+
+    def validate(self, attrs):
+        if (
+            attrs.get("date_from")
+            and attrs.get("date_to")
+            and attrs["date_from"] > attrs["date_to"]
+        ):
+            raise serializers.ValidationError(
+                {"date_to": "Must be on or after date_from."}
+            )
+        return attrs
+
+
+class AthleteGoalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AthleteGoal
+        fields = [
+            "id",
+            "type",
+            "description",
+            "target_metric",
+            "priority",
+            "target_date",
+            "status",
+            "status_changed_at",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["status", "status_changed_at", "created_at", "updated_at"]
+        extra_kwargs = {
+            "type": {
+                "allow_blank": False,
+                "help_text": "Category chosen by the athlete.",
+            },
+            "description": {"allow_blank": False},
+            "target_metric": {
+                "help_text": "Optional observable success metric represented as JSON.",
+            },
+            "target_date": {"help_text": "Optional target date in YYYY-MM-DD format."},
+        }
+
+
+class AthleteGoalUpdateSerializer(AthleteGoalSerializer):
+    status = serializers.ChoiceField(
+        choices=AthleteGoal.Status.choices,
+        required=False,
+    )
+
+
+class AthleteGoalFiltersSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(
+        choices=AthleteGoal.Status.choices,
+        required=False,
+    )
+
+
+class AthleteGoalConflictSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+    code = serializers.CharField()
+    limit = serializers.IntegerField(min_value=1)
+
+
+class InjuryFiltersSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=Injury.Status.choices, required=False)
+
+
+class InjurySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Injury
+        fields = [
+            "id",
+            "description",
+            "body_zone",
+            "severity",
+            "status",
+            "restricted_movement_patterns",
+            "created_at",
+            "updated_at",
+            "status_changed_at",
+            "resolved_at",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+            "status_changed_at",
+            "resolved_at",
+        ]
+
+    def create(self, validated_data):
+        now = timezone.now()
+        validated_data["status_changed_at"] = now
+        if validated_data.get("status", Injury.Status.ACTIVE) == Injury.Status.RESOLVED:
+            validated_data["resolved_at"] = now
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        new_status = validated_data.get("status")
+        if new_status is not None and new_status != instance.status:
+            now = timezone.now()
+            validated_data["status_changed_at"] = now
+            validated_data["resolved_at"] = (
+                now if new_status == Injury.Status.RESOLVED else None
+            )
+        return super().update(instance, validated_data)

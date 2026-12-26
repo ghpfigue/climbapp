@@ -743,6 +743,253 @@
         }
       }
     },
+    "/api/locations": {
+      "get": {
+        "operationId": "locations_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "locations"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Location"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "locations_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "locations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/locations/{id}": {
+      "get": {
+        "operationId": "locations_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "locations_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Location"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "locations_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedLocation"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedLocation"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedLocation"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "locations_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este location.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "locations"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/privacy/exports": {
       "post": {
         "operationId": "privacy_exports_create",
@@ -1072,6 +1319,1153 @@
         }
       }
     },
+    "/api/profile/exercise-preferences": {
+      "get": {
+        "operationId": "profile_exercise_preferences_list",
+        "summary": "List the authenticated athlete's exercise preferences and exclusions",
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExercisePreference"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_exercise_preferences_create",
+        "summary": "Mark an exercise or movement pattern as preferred or excluded",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisePreference"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisePreference"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisePreference"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExercisePreference"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/exercise-preferences/{id}": {
+      "get": {
+        "operationId": "profile_exercise_preferences_retrieve",
+        "summary": "Get an exercise preference or exclusion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExercisePreference"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_exercise_preferences_partial_update",
+        "summary": "Change an exercise preference or exclusion",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedExercisePreference"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedExercisePreference"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedExercisePreference"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExercisePreference"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "profile_exercise_preferences_destroy",
+        "summary": "Remove an exercise preference or exclusion",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/goals": {
+      "get": {
+        "operationId": "profile_goals_list",
+        "summary": "List the authenticated athlete's goals and history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "active",
+                "achieved",
+                "abandoned"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `active` - Active\n* `achieved` - Achieved\n* `abandoned` - Abandoned"
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AthleteGoal"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_goals_create",
+        "summary": "Create an active athletic goal",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteGoal"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteGoal"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AthleteGoal"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoal"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoalConflict"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/goals/{id}": {
+      "patch": {
+        "operationId": "profile_goals_partial_update",
+        "description": "Omitted fields retain their values. Closed goals remain in history.",
+        "summary": "Update an athletic goal or change its status",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteGoalUpdate"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteGoalUpdate"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAthleteGoalUpdate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoal"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AthleteGoalConflict"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/injuries": {
+      "get": {
+        "operationId": "profile_injuries_list",
+        "summary": "List the authenticated athlete's injury history",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "active",
+                "recovering",
+                "resolved"
+              ],
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "* `active` - Active\n* `recovering` - Recovering\n* `resolved` - Resolved"
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Injury"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_injuries_create",
+        "summary": "Record an injury and its movement restrictions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Injury"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Injury"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Injury"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Injury"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/injuries/{id}": {
+      "get": {
+        "operationId": "profile_injuries_retrieve",
+        "summary": "Get an injury from the authenticated athlete's history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Injury"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "profile_injuries_partial_update",
+        "summary": "Update an injury or change its status",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInjury"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInjury"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedInjury"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Injury"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/profile/measurements": {
+      "get": {
+        "operationId": "profile_measurements_list",
+        "description": "Results are chronological. Date range bounds are inclusive.",
+        "summary": "List the authenticated athlete's body measurements",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Include measurements on or after this date."
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Include measurements on or before this date."
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BodyMeasurement"
+                  }
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "profile_measurements_create",
+        "description": "Send canonical units. Existing measurements are never overwritten.",
+        "summary": "Record a body weight measurement",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRFToken",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from GET /api/auth/csrf or the latest successful login.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyMeasurement"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyMeasurement"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyMeasurement"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BodyMeasurement"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/profile/preferences": {
       "get": {
         "operationId": "profile_preferences_retrieve",
@@ -1222,6 +2616,89 @@
         "type": "string",
         "description": "* `consent.change` - Consent changed\n* `data.export` - Data exported\n* `data.deletion` - Data deleted\n* `ai_proposal.approval` - AI proposal approved"
       },
+      "AthleteGoal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "type": "string",
+            "description": "Category chosen by the athlete.",
+            "maxLength": 50
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "target_metric": {
+            "nullable": true,
+            "description": "Optional observable success metric represented as JSON."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityEnum"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Optional target date in YYYY-MM-DD format."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusD7aEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "description",
+          "id",
+          "status",
+          "status_changed_at",
+          "type",
+          "updated_at"
+        ]
+      },
+      "AthleteGoalConflict": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "limit"
+        ]
+      },
       "AthletePreferences": {
         "type": "object",
         "properties": {
@@ -1362,6 +2839,51 @@
           "result"
         ]
       },
+      "BlankEnum": {
+        "enum": [
+          ""
+        ]
+      },
+      "BodyMeasurement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "measured_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date on which the weight was measured."
+          },
+          "weight_kg": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "description": "Body mass in kilograms."
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceEnum"
+              }
+            ],
+            "description": "How the body weight measurement was obtained.\n\n* `self_reported` - SELF_REPORTED\n* `measured` - MEASURED\n* `estimated` - ESTIMATED\n* `imported` - IMPORTED\n* `calculated` - CALCULATED\n* `ai_inferred` - AI_INFERRED\n* `unknown` - UNKNOWN"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "measured_on",
+          "provenance",
+          "weight_kg"
+        ]
+      },
       "BodyZoneEnum": {
         "enum": [
           "neck",
@@ -1391,7 +2913,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/TypeEnum"
+            "$ref": "#/components/schemas/Type482Enum"
           },
           "current_version": {
             "type": "integer",
@@ -1443,12 +2965,20 @@
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/TypeEnum"
+            "$ref": "#/components/schemas/Type482Enum"
           }
         },
         "required": [
           "type"
         ]
+      },
+      "ConstraintTypeEnum": {
+        "enum": [
+          "soft",
+          "hard"
+        ],
+        "type": "string",
+        "description": "* `soft` - Soft\n* `hard` - Hard"
       },
       "Credentials": {
         "type": "object",
@@ -1536,7 +3066,7 @@
           "movement_patterns": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MovementPatternsEnum"
+              "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
             },
             "readOnly": true
           },
@@ -1566,6 +3096,10 @@
               "$ref": "#/components/schemas/ExercisePrecaution"
             },
             "readOnly": true
+          },
+          "is_excluded": {
+            "type": "boolean",
+            "readOnly": true
           }
         },
         "required": [
@@ -1574,6 +3108,7 @@
           "id",
           "intensity",
           "intensity_notes",
+          "is_excluded",
           "minimum_experience",
           "movement_patterns",
           "name",
@@ -1618,11 +3153,66 @@
           "note"
         ]
       },
+      "ExercisePreference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "exercise_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "movement_pattern": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "preference_type": {
+            "$ref": "#/components/schemas/PreferenceTypeEnum"
+          },
+          "constraint_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintTypeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "constraint_type",
+          "created_at",
+          "id",
+          "preference_type",
+          "updated_at"
+        ]
+      },
       "GrantConsent": {
         "type": "object",
         "properties": {
           "type": {
-            "$ref": "#/components/schemas/TypeEnum"
+            "$ref": "#/components/schemas/Type482Enum"
           },
           "version": {
             "type": "integer",
@@ -1661,6 +3251,73 @@
         "type": "string",
         "description": "* `ok` - ok\n* `unavailable` - unavailable"
       },
+      "Injury": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "body_zone": {
+            "$ref": "#/components/schemas/BodyZoneEnum"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/SeverityEnum"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InjuryStatusEnum"
+          },
+          "restricted_movement_patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "resolved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          }
+        },
+        "required": [
+          "body_zone",
+          "created_at",
+          "description",
+          "id",
+          "resolved_at",
+          "severity",
+          "status_changed_at",
+          "updated_at"
+        ]
+      },
+      "InjuryStatusEnum": {
+        "enum": [
+          "active",
+          "recovering",
+          "resolved"
+        ],
+        "type": "string",
+        "description": "* `active` - Active\n* `recovering` - Recovering\n* `resolved` - Resolved"
+      },
       "IntensityEnum": {
         "enum": [
           "low",
@@ -1678,6 +3335,60 @@
         ],
         "type": "string",
         "description": "* `es` - Español\n* `en` - Inglés"
+      },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "type": {
+            "$ref": "#/components/schemas/LocationTypeEnum"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "is_archived",
+          "name",
+          "owner",
+          "type",
+          "updated_at"
+        ]
+      },
+      "LocationTypeEnum": {
+        "enum": [
+          "home",
+          "climbing_gym",
+          "gym",
+          "outdoor",
+          "other"
+        ],
+        "type": "string",
+        "description": "* `home` - Home\n* `climbing_gym` - Climbing gym\n* `gym` - Gym\n* `outdoor` - Outdoor\n* `other` - Other"
       },
       "LoginResponse": {
         "type": "object",
@@ -1703,28 +3414,59 @@
         "type": "string",
         "description": "* `beginner` - Beginner\n* `intermediate` - Intermediate\n* `advanced` - Advanced"
       },
-      "MovementPatternsEnum": {
-        "enum": [
-          "pull",
-          "push",
-          "squat",
-          "hinge",
-          "lunge",
-          "rotation",
-          "anti_rotation",
-          "carry",
-          "locomotion",
-          "hang",
-          "grip",
-          "footwork"
-        ],
-        "type": "string",
-        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
-      },
       "NullEnum": {
         "enum": [
           null
         ]
+      },
+      "PatchedAthleteGoalUpdate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "type": "string",
+            "description": "Category chosen by the athlete.",
+            "maxLength": 50
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "target_metric": {
+            "nullable": true,
+            "description": "Optional observable success metric represented as JSON."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityEnum"
+          },
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Optional target date in YYYY-MM-DD format."
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusD7aEnum"
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
       },
       "PatchedAthletePreferences": {
         "type": "object",
@@ -1809,6 +3551,136 @@
           }
         }
       },
+      "PatchedExercisePreference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "exercise_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "movement_pattern": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "preference_type": {
+            "$ref": "#/components/schemas/PreferenceTypeEnum"
+          },
+          "constraint_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintTypeEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedInjury": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "body_zone": {
+            "$ref": "#/components/schemas/BodyZoneEnum"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/SeverityEnum"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InjuryStatusEnum"
+          },
+          "restricted_movement_patterns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestrictedMovementPatternsEnum"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "resolved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          }
+        }
+      },
+      "PatchedLocation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "type": {
+            "$ref": "#/components/schemas/LocationTypeEnum"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "PersonalExport": {
         "type": "object",
         "properties": {
@@ -1840,6 +3712,53 @@
         "type": "string",
         "description": "* `pending` - Pending\n* `ready` - Ready\n* `failed` - Failed"
       },
+      "PreferenceTypeEnum": {
+        "enum": [
+          "preferred",
+          "excluded"
+        ],
+        "type": "string",
+        "description": "* `preferred` - Preferred\n* `excluded` - Excluded"
+      },
+      "PriorityEnum": {
+        "enum": [
+          "primary",
+          "secondary"
+        ],
+        "type": "string",
+        "description": "* `primary` - Primary\n* `secondary` - Secondary"
+      },
+      "ProvenanceEnum": {
+        "enum": [
+          "self_reported",
+          "measured",
+          "estimated",
+          "imported",
+          "calculated",
+          "ai_inferred",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "* `self_reported` - SELF_REPORTED\n* `measured` - MEASURED\n* `estimated` - ESTIMATED\n* `imported` - IMPORTED\n* `calculated` - CALCULATED\n* `ai_inferred` - AI_INFERRED\n* `unknown` - UNKNOWN"
+      },
+      "RestrictedMovementPatternsEnum": {
+        "enum": [
+          "pull",
+          "push",
+          "squat",
+          "hinge",
+          "lunge",
+          "rotation",
+          "anti_rotation",
+          "carry",
+          "locomotion",
+          "hang",
+          "grip",
+          "footwork"
+        ],
+        "type": "string",
+        "description": "* `pull` - Pull\n* `push` - Push\n* `squat` - Squat\n* `hinge` - Hinge\n* `lunge` - Lunge\n* `rotation` - Rotation\n* `anti_rotation` - Anti-rotation\n* `carry` - Carry\n* `locomotion` - Locomotion\n* `hang` - Hang\n* `grip` - Grip\n* `footwork` - Footwork"
+      },
       "ResultEnum": {
         "enum": [
           "success",
@@ -1864,6 +3783,15 @@
           "username"
         ]
       },
+      "SeverityEnum": {
+        "enum": [
+          "mild",
+          "moderate",
+          "severe"
+        ],
+        "type": "string",
+        "description": "* `mild` - Mild\n* `moderate` - Moderate\n* `severe` - Severe"
+      },
       "SportGradeSystemEnum": {
         "enum": [
           "french",
@@ -1873,7 +3801,16 @@
         "type": "string",
         "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
       },
-      "TypeEnum": {
+      "StatusD7aEnum": {
+        "enum": [
+          "active",
+          "achieved",
+          "abandoned"
+        ],
+        "type": "string",
+        "description": "* `active` - Active\n* `achieved` - Achieved\n* `abandoned` - Abandoned"
+      },
+      "Type482Enum": {
         "enum": [
           "health_data",
           "external_ai",
