@@ -24,3 +24,9 @@ Los esquemas definen los atributos admitidos, sus tipos, los campos obligatorios
 - Agregar atributos o tipos puede requerir cambios de esquema sin modificar las tablas. Si un tipo interviene en una regla, esa regla debe incorporar su significado.
 - Los registros existentes conservan su esquema. Adoptar una versión incompatible requiere una migración explícita con validación de los registros convertidos.
 - Las consultas frecuentes sobre atributos específicos pueden necesitar índices o promover esos atributos a campos relacionales.
+
+## Uso en el backend
+
+`EquipmentType` guarda los tipos comunes, cuyo titular es el catálogo, y los propios de cada atleta. Cada versión de su esquema es una fila inmutable de `EquipmentTypeSchemaVersion`, numerada desde 1. La versión vigente valida los registros nuevos y cada registro conserva la versión con la que se validó. `apps.resources.catalog` define los tipos comunes como datos y una migración de datos los carga; registrar un tipo nuevo o publicar otra versión de su esquema no requiere migraciones.
+
+Los esquemas son JSON Schema con un objeto en la raíz y `additionalProperties: false`. Las propiedades numéricas llevan la extensión `x-unit` con una unidad canónica del kernel, como `kg`, `m` o `°`. Un `type: number` exige esa unidad, mientras que un entero sin unidad representa un conteo. Django rechaza los esquemas que no cumplen estas reglas al registrarlos y valida las propiedades de cada registro contra la versión correspondiente, devolviendo un error por cada campo que falla.

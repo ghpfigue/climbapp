@@ -64,6 +64,11 @@ def _canonical_unit(unit: str) -> Unit:
     return resolved
 
 
+def canonical_unit(unit: str) -> Unit:
+    """Resolve a unit that stores as-is, such as kg, s or m."""
+    return _canonical_unit(unit)
+
+
 def _convert(value: Decimal, source: Unit, target: Unit, decimal_places: int) -> Decimal:
     source_base, source_factor = _UNIT_CONVERSIONS[source]
     target_base, target_factor = _UNIT_CONVERSIONS[target]

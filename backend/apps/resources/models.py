@@ -1,7 +1,10 @@
+from django.conf import settings
 from django.db import models
 from django.db.models.deletion import ProtectedError
 
 from apps.identity.models import OwnedModel
+
+from .schemas import validate_equipment_schema
 
 
 class Location(OwnedModel):
@@ -32,3 +35,56 @@ class Location(OwnedModel):
         except ProtectedError:
             self.archive(using=using)
             return 0, {}
+
+
+class EquipmentType(models.Model):
+    """A kind of equipment, owned by the catalog when `owner` is null."""
+
+    slug = models.SlugField(max_length=64, unique=True)
+    name = models.CharField(max_length=120)
+    name_en = models.CharField(max_length=120, blank=True)
+    description = models.TextField(blank=True)
+    description_en = models.TextField(blank=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    current_schema = models.ForeignKey(
+        "EquipmentTypeSchemaVersion",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["id"]
+
+
+class EquipmentTypeSchemaVersion(models.Model):
+    """An immutable JSON Schema of the properties that a type admits."""
+
+    equipment_type = models.ForeignKey(EquipmentType, on_delete=models.CASCADE, related_name="schema_versions")
+    number = models.PositiveIntegerField()
+    schema = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["equipment_type", "number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["equipment_type", "number"],
+                name="equipment_type_unique_schema_number",
+            )
+        ]
+
+    def clean(self):
+        validate_equipment_schema(self.schema)
+
+    def __str__(self):
+        return f"{self.equipment_type.slug} v{self.number}"
