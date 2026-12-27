@@ -201,7 +201,7 @@ def test_properties_outside_the_schema_are_rejected_by_field(properties, expecte
             "Invalid JSON Schema",
         ),
         ({"type": "object", "properties": {"load": {"type": "number", "x-unit": "lb"}}}, "not a canonical"),
-        ({"type": "object", "properties": {"load": {"type": "number", "x-unit": "mm"}}}, "Unsupported unit"),
+        ({"type": "object", "properties": {"load": {"type": "number", "x-unit": "stone"}}}, "Unsupported unit"),
         (
             {
                 "type": "object",
