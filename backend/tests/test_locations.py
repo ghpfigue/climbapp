@@ -1,24 +1,13 @@
 import pytest
 from django.contrib.auth import get_user_model
-from django.db import connection, models
 from rest_framework.test import APIClient
 
+from apps.climbing.models import ClimbingSession
 from apps.resources.models import Location
 
 
 LOCATIONS_URL = "/api/locations"
 pytestmark = pytest.mark.django_db(transaction=True)
-
-
-class ActivityReference(models.Model):
-    location = models.ForeignKey(
-        Location,
-        on_delete=models.PROTECT,
-        related_name="activities",
-    )
-
-    class Meta:
-        app_label = "activity"
 
 
 @pytest.fixture
@@ -33,17 +22,6 @@ def athlete_client(athlete):
     client = APIClient()
     client.force_login(athlete)
     return client
-
-
-@pytest.fixture(autouse=True)
-def activity_references():
-    with connection.schema_editor() as editor:
-        editor.create_model(ActivityReference)
-    try:
-        yield ActivityReference
-    finally:
-        with connection.schema_editor() as editor:
-            editor.delete_model(ActivityReference)
 
 
 def location_url(location):
@@ -80,22 +58,25 @@ def test_deletes_location_without_activity_references(athlete, athlete_client):
     assert not Location.objects.filter(pk=location.pk).exists()
 
 
-def test_archives_location_referenced_by_activities(
-    athlete, athlete_client, activity_references
-):
+def test_archives_location_referenced_by_climbing_sessions(athlete, athlete_client):
     location = Location.objects.create(
         owner=athlete, name="Rocódromo", type=Location.Type.CLIMBING_GYM
     )
-    activity = activity_references.objects.create(location=location)
+    session = ClimbingSession.objects.create(
+        owner=athlete,
+        location=location,
+        date="2026-12-20",
+        environment=ClimbingSession.Environment.INDOOR,
+        disciplines=[ClimbingSession.Discipline.BOULDER],
+        duration_s=3600,
+    )
 
     response = athlete_client.delete(location_url(location))
 
     assert response.status_code == 204
     location.refresh_from_db()
     assert location.is_archived is True
-    assert activity_references.objects.filter(
-        pk=activity.pk, location=location
-    ).exists()
+    assert ClimbingSession.objects.filter(pk=session.pk, location=location).exists()
     assert athlete_client.get(location_url(location)).json()["is_archived"] is True
 
 
