@@ -12,7 +12,7 @@ from .serializers import ExerciseFiltersSerializer, ExerciseSerializer
 
 
 class ExerciseListView(ListAPIView):
-    queryset = Exercise.objects.prefetch_related("precautions")
+    queryset = Exercise.objects.prefetch_related("precautions", "parameters")
     serializer_class = ExerciseSerializer
 
     @cached_property

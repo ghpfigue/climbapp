@@ -21,6 +21,7 @@ from shared_kernel.measurements import (
         ("150.125", "lb", Unit.KILOGRAM, "68.095555"),
         ("2.345", "min", Unit.SECOND, "140.700000"),
         ("123.456", "kJ", Unit.KILOCALORIE, "29.506692"),
+        ("20", "mm", Unit.MILLIMETER, "20.000000"),
     ],
 )
 def test_normalizes_and_converts_back(amount, source, canonical, expected):
