@@ -209,6 +209,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["locations_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["locations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["locations_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["locations_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["locations_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["locations_partial_update"];
+        trace?: never;
+    };
     "/api/privacy/exports": {
         parameters: {
             query?: never;
@@ -281,6 +319,141 @@ export interface paths {
         patch: operations["profile_partial_update"];
         trace?: never;
     };
+    "/api/profile/exercise-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated athlete's exercise preferences and exclusions */
+        get: operations["profile_exercise_preferences_list"];
+        put?: never;
+        /** Mark an exercise or movement pattern as preferred or excluded */
+        post: operations["profile_exercise_preferences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/exercise-preferences/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an exercise preference or exclusion */
+        get: operations["profile_exercise_preferences_retrieve"];
+        put?: never;
+        post?: never;
+        /** Remove an exercise preference or exclusion */
+        delete: operations["profile_exercise_preferences_destroy"];
+        options?: never;
+        head?: never;
+        /** Change an exercise preference or exclusion */
+        patch: operations["profile_exercise_preferences_partial_update"];
+        trace?: never;
+    };
+    "/api/profile/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated athlete's goals and history */
+        get: operations["profile_goals_list"];
+        put?: never;
+        /** Create an active athletic goal */
+        post: operations["profile_goals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update an athletic goal or change its status
+         * @description Omitted fields retain their values. Closed goals remain in history.
+         */
+        patch: operations["profile_goals_partial_update"];
+        trace?: never;
+    };
+    "/api/profile/injuries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated athlete's injury history */
+        get: operations["profile_injuries_list"];
+        put?: never;
+        /** Record an injury and its movement restrictions */
+        post: operations["profile_injuries_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/injuries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an injury from the authenticated athlete's history */
+        get: operations["profile_injuries_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update an injury or change its status */
+        patch: operations["profile_injuries_partial_update"];
+        trace?: never;
+    };
+    "/api/profile/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the authenticated athlete's body measurements
+         * @description Results are chronological. Date range bounds are inclusive.
+         */
+        get: operations["profile_measurements_list"];
+        put?: never;
+        /**
+         * Record a body weight measurement
+         * @description Send canonical units. Existing measurements are never overwritten.
+         */
+        post: operations["profile_measurements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profile/preferences": {
         parameters: {
             query?: never;
@@ -314,6 +487,32 @@ export interface components {
          * @enum {string}
          */
         ActionEnum: "consent.change" | "data.export" | "data.deletion" | "ai_proposal.approval";
+        AthleteGoal: {
+            readonly id: number;
+            /** @description Category chosen by the athlete. */
+            type: string;
+            description: string;
+            /** @description Optional observable success metric represented as JSON. */
+            target_metric?: unknown;
+            priority?: components["schemas"]["PriorityEnum"];
+            /**
+             * Format: date
+             * @description Optional target date in YYYY-MM-DD format.
+             */
+            target_date?: string | null;
+            readonly status: components["schemas"]["StatusD7aEnum"];
+            /** Format: date-time */
+            readonly status_changed_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        AthleteGoalConflict: {
+            detail: string;
+            code: string;
+            limit: number;
+        };
         AthletePreferences: {
             language?: components["schemas"]["LanguageEnum"];
             time_zone?: string;
@@ -364,6 +563,35 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /** @enum {unknown} */
+        BlankEnum: "";
+        BodyMeasurement: {
+            readonly id: number;
+            /**
+             * Format: date
+             * @description Civil date on which the weight was measured.
+             */
+            measured_on: string;
+            /**
+             * Format: decimal
+             * @description Body mass in kilograms.
+             */
+            weight_kg: string;
+            /**
+             * @description How the body weight measurement was obtained.
+             *
+             *     * `self_reported` - SELF_REPORTED
+             *     * `measured` - MEASURED
+             *     * `estimated` - ESTIMATED
+             *     * `imported` - IMPORTED
+             *     * `calculated` - CALCULATED
+             *     * `ai_inferred` - AI_INFERRED
+             *     * `unknown` - UNKNOWN
+             */
+            provenance: components["schemas"]["ProvenanceEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
          * @description * `neck` - Neck
          *     * `shoulder` - Shoulder
@@ -386,7 +614,7 @@ export interface components {
          */
         BoulderGradeSystemEnum: "fontainebleau" | "v_scale";
         ConsentState: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["Type482Enum"];
             current_version: number;
             text: string;
             status: components["schemas"]["ConsentStateStatusEnum"];
@@ -405,8 +633,14 @@ export interface components {
          */
         ConsentStateStatusEnum: "not_granted" | "granted" | "revoked" | "outdated";
         ConsentType: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["Type482Enum"];
         };
+        /**
+         * @description * `soft` - Soft
+         *     * `hard` - Hard
+         * @enum {string}
+         */
+        ConstraintTypeEnum: "soft" | "hard";
         Credentials: {
             username: string;
             password: string;
@@ -425,11 +659,12 @@ export interface components {
             readonly objectives: string[];
             readonly primary_capacities: components["schemas"]["ExerciseCapacityEnum"][];
             readonly secondary_capacities: components["schemas"]["ExerciseCapacityEnum"][];
-            readonly movement_patterns: components["schemas"]["MovementPatternsEnum"][];
+            readonly movement_patterns: components["schemas"]["RestrictedMovementPatternsEnum"][];
             readonly minimum_experience: components["schemas"]["MinimumExperienceEnum"];
             readonly intensity: components["schemas"]["IntensityEnum"];
             readonly intensity_notes: string;
             readonly precautions: components["schemas"]["ExercisePrecaution"][];
+            readonly is_excluded: boolean;
         };
         /**
          * @description * `strength` - Strength
@@ -447,8 +682,19 @@ export interface components {
             readonly body_zone: components["schemas"]["BodyZoneEnum"];
             readonly note: string;
         };
+        ExercisePreference: {
+            readonly id: number;
+            exercise_id?: number | null;
+            movement_pattern?: (components["schemas"]["RestrictedMovementPatternsEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            preference_type: components["schemas"]["PreferenceTypeEnum"];
+            readonly constraint_type: components["schemas"]["ConstraintTypeEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         GrantConsent: {
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["Type482Enum"];
             version: number;
         };
         HealthResponse: {
@@ -462,6 +708,29 @@ export interface components {
          * @enum {string}
          */
         HealthStatus: "ok" | "unavailable";
+        Injury: {
+            readonly id: number;
+            description: string;
+            body_zone: components["schemas"]["BodyZoneEnum"];
+            severity: components["schemas"]["SeverityEnum"];
+            status?: components["schemas"]["InjuryStatusEnum"];
+            restricted_movement_patterns?: components["schemas"]["RestrictedMovementPatternsEnum"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            /** Format: date-time */
+            readonly status_changed_at: string;
+            /** Format: date-time */
+            readonly resolved_at: string | null;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `recovering` - Recovering
+         *     * `resolved` - Resolved
+         * @enum {string}
+         */
+        InjuryStatusEnum: "active" | "recovering" | "resolved";
         /**
          * @description * `low` - Low
          *     * `moderate` - Moderate
@@ -476,6 +745,26 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "es" | "en";
+        Location: {
+            readonly id: number;
+            readonly owner: number;
+            name: string;
+            type: components["schemas"]["LocationTypeEnum"];
+            readonly is_archived: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `home` - Home
+         *     * `climbing_gym` - Climbing gym
+         *     * `gym` - Gym
+         *     * `outdoor` - Outdoor
+         *     * `other` - Other
+         * @enum {string}
+         */
+        LocationTypeEnum: "home" | "climbing_gym" | "gym" | "outdoor" | "other";
         LoginResponse: {
             csrf_token: string;
             user: components["schemas"]["SessionUser"];
@@ -487,24 +776,29 @@ export interface components {
          * @enum {string}
          */
         MinimumExperienceEnum: "beginner" | "intermediate" | "advanced";
-        /**
-         * @description * `pull` - Pull
-         *     * `push` - Push
-         *     * `squat` - Squat
-         *     * `hinge` - Hinge
-         *     * `lunge` - Lunge
-         *     * `rotation` - Rotation
-         *     * `anti_rotation` - Anti-rotation
-         *     * `carry` - Carry
-         *     * `locomotion` - Locomotion
-         *     * `hang` - Hang
-         *     * `grip` - Grip
-         *     * `footwork` - Footwork
-         * @enum {string}
-         */
-        MovementPatternsEnum: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
         /** @enum {unknown} */
         NullEnum: null;
+        PatchedAthleteGoalUpdate: {
+            readonly id?: number;
+            /** @description Category chosen by the athlete. */
+            type?: string;
+            description?: string;
+            /** @description Optional observable success metric represented as JSON. */
+            target_metric?: unknown;
+            priority?: components["schemas"]["PriorityEnum"];
+            /**
+             * Format: date
+             * @description Optional target date in YYYY-MM-DD format.
+             */
+            target_date?: string | null;
+            status?: components["schemas"]["StatusD7aEnum"];
+            /** Format: date-time */
+            readonly status_changed_at?: string;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedAthletePreferences: {
             language?: components["schemas"]["LanguageEnum"];
             time_zone?: string;
@@ -544,6 +838,44 @@ export interface components {
              */
             weekly_training_intensity?: (components["schemas"]["WeeklyTrainingIntensityEnum"] | components["schemas"]["NullEnum"]) | null;
         };
+        PatchedExercisePreference: {
+            readonly id?: number;
+            exercise_id?: number | null;
+            movement_pattern?: (components["schemas"]["RestrictedMovementPatternsEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
+            preference_type?: components["schemas"]["PreferenceTypeEnum"];
+            readonly constraint_type?: components["schemas"]["ConstraintTypeEnum"];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedInjury: {
+            readonly id?: number;
+            description?: string;
+            body_zone?: components["schemas"]["BodyZoneEnum"];
+            severity?: components["schemas"]["SeverityEnum"];
+            status?: components["schemas"]["InjuryStatusEnum"];
+            restricted_movement_patterns?: components["schemas"]["RestrictedMovementPatternsEnum"][];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+            /** Format: date-time */
+            readonly status_changed_at?: string;
+            /** Format: date-time */
+            readonly resolved_at?: string | null;
+        };
+        PatchedLocation: {
+            readonly id?: number;
+            readonly owner?: number;
+            name?: string;
+            type?: components["schemas"]["LocationTypeEnum"];
+            readonly is_archived?: boolean;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PersonalExport: {
             /** Format: uuid */
             id: string;
@@ -559,6 +891,45 @@ export interface components {
          */
         PersonalExportStatusEnum: "pending" | "ready" | "failed";
         /**
+         * @description * `preferred` - Preferred
+         *     * `excluded` - Excluded
+         * @enum {string}
+         */
+        PreferenceTypeEnum: "preferred" | "excluded";
+        /**
+         * @description * `primary` - Primary
+         *     * `secondary` - Secondary
+         * @enum {string}
+         */
+        PriorityEnum: "primary" | "secondary";
+        /**
+         * @description * `self_reported` - SELF_REPORTED
+         *     * `measured` - MEASURED
+         *     * `estimated` - ESTIMATED
+         *     * `imported` - IMPORTED
+         *     * `calculated` - CALCULATED
+         *     * `ai_inferred` - AI_INFERRED
+         *     * `unknown` - UNKNOWN
+         * @enum {string}
+         */
+        ProvenanceEnum: "self_reported" | "measured" | "estimated" | "imported" | "calculated" | "ai_inferred" | "unknown";
+        /**
+         * @description * `pull` - Pull
+         *     * `push` - Push
+         *     * `squat` - Squat
+         *     * `hinge` - Hinge
+         *     * `lunge` - Lunge
+         *     * `rotation` - Rotation
+         *     * `anti_rotation` - Anti-rotation
+         *     * `carry` - Carry
+         *     * `locomotion` - Locomotion
+         *     * `hang` - Hang
+         *     * `grip` - Grip
+         *     * `footwork` - Footwork
+         * @enum {string}
+         */
+        RestrictedMovementPatternsEnum: "pull" | "push" | "squat" | "hinge" | "lunge" | "rotation" | "anti_rotation" | "carry" | "locomotion" | "hang" | "grip" | "footwork";
+        /**
          * @description * `success` - Success
          *     * `failure` - Failure
          *     * `denied` - Denied
@@ -570,6 +941,13 @@ export interface components {
             username: string;
         };
         /**
+         * @description * `mild` - Mild
+         *     * `moderate` - Moderate
+         *     * `severe` - Severe
+         * @enum {string}
+         */
+        SeverityEnum: "mild" | "moderate" | "severe";
+        /**
          * @description * `french` - Francés
          *     * `uiaa` - UIAA
          *     * `yds` - YDS
@@ -577,12 +955,19 @@ export interface components {
          */
         SportGradeSystemEnum: "french" | "uiaa" | "yds";
         /**
+         * @description * `active` - Active
+         *     * `achieved` - Achieved
+         *     * `abandoned` - Abandoned
+         * @enum {string}
+         */
+        StatusD7aEnum: "active" | "achieved" | "abandoned";
+        /**
          * @description * `health_data` - Health data
          *     * `external_ai` - External AI
          *     * `external_ai_sensitive_data` - External AI with sensitive data
          * @enum {string}
          */
-        TypeEnum: "health_data" | "external_ai" | "external_ai_sensitive_data";
+        Type482Enum: "health_data" | "external_ai" | "external_ai_sensitive_data";
         /**
          * @description * `metric` - Metric
          *     * `imperial` - Imperial
@@ -1101,6 +1486,149 @@ export interface operations {
             };
         };
     };
+    locations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"][];
+                };
+            };
+        };
+    };
+    locations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Location"];
+                "application/x-www-form-urlencoded": components["schemas"]["Location"];
+                "multipart/form-data": components["schemas"]["Location"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    locations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    locations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Location"];
+                "application/x-www-form-urlencoded": components["schemas"]["Location"];
+                "multipart/form-data": components["schemas"]["Location"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
+    locations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    locations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este location. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLocation"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedLocation"];
+                "multipart/form-data": components["schemas"]["PatchedLocation"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+        };
+    };
     privacy_exports_create: {
         parameters: {
             query?: never;
@@ -1278,6 +1806,784 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AthleteProfile"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_exercise_preferences_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExercisePreference"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_exercise_preferences_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExercisePreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExercisePreference"];
+                "multipart/form-data": components["schemas"]["ExercisePreference"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExercisePreference"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_exercise_preferences_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExercisePreference"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_exercise_preferences_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_exercise_preferences_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExercisePreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExercisePreference"];
+                "multipart/form-data": components["schemas"]["PatchedExercisePreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExercisePreference"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_goals_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `active` - Active
+                 *     * `achieved` - Achieved
+                 *     * `abandoned` - Abandoned
+                 */
+                status?: "active" | "achieved" | "abandoned";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoal"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_goals_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AthleteGoal"];
+                "application/x-www-form-urlencoded": components["schemas"]["AthleteGoal"];
+                "multipart/form-data": components["schemas"]["AthleteGoal"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoalConflict"];
+                };
+            };
+        };
+    };
+    profile_goals_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAthleteGoalUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAthleteGoalUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedAthleteGoalUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AthleteGoalConflict"];
+                };
+            };
+        };
+    };
+    profile_injuries_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `active` - Active
+                 *     * `recovering` - Recovering
+                 *     * `resolved` - Resolved
+                 */
+                status?: "active" | "recovering" | "resolved";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_injuries_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Injury"];
+                "application/x-www-form-urlencoded": components["schemas"]["Injury"];
+                "multipart/form-data": components["schemas"]["Injury"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_injuries_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_injuries_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInjury"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInjury"];
+                "multipart/form-data": components["schemas"]["PatchedInjury"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Injury"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_measurements_list: {
+        parameters: {
+            query?: {
+                /** @description Include measurements on or after this date. */
+                date_from?: string;
+                /** @description Include measurements on or before this date. */
+                date_to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BodyMeasurement"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    profile_measurements_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Token from GET /api/auth/csrf or the latest successful login. */
+                "X-CSRFToken": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BodyMeasurement"];
+                "application/x-www-form-urlencoded": components["schemas"]["BodyMeasurement"];
+                "multipart/form-data": components["schemas"]["BodyMeasurement"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BodyMeasurement"];
                 };
             };
             400: {
