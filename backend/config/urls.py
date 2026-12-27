@@ -8,6 +8,7 @@ from .health import health
 urlpatterns = [
     path("api/auth/", include("apps.identity.urls")),
     path("api/audit/", include("apps.identity.audit_urls")),
+    path("api/climbing/", include("apps.climbing.urls")),
     path("api/", include("apps.consents.urls")),
     path("api/", include("apps.exercises.urls")),
     path("api/", include("apps.profile.urls")),
