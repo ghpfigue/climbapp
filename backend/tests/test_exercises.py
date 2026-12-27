@@ -2,7 +2,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 
-from apps.exercises.models import Exercise, ExercisePrecaution
+from apps.exercises.models import Exercise, ExerciseParameter, ExercisePrecaution
 from apps.profile.models import AthleteProfile
 
 
@@ -40,6 +40,15 @@ def exercise():
         body_zone=ExercisePrecaution.BodyZone.SHOULDER,
         note="Revisar las restricciones de hombro.",
     )
+    ExerciseParameter.objects.create(
+        exercise=exercise, code=ExerciseParameter.Code.SETS, required=True
+    )
+    ExerciseParameter.objects.create(
+        exercise=exercise,
+        code=ExerciseParameter.Code.DURATION,
+        required=True,
+        max_value=60,
+    )
     return exercise
 
 
@@ -60,6 +69,28 @@ def test_lists_exercise_with_planning_metadata(client, athlete, exercise):
             "minimum_experience": "intermediate",
             "intensity": "high",
             "intensity_notes": "Esfuerzo sostenido.",
+            "parameters": [
+                {
+                    "code": "sets",
+                    "type": "integer",
+                    "unit": None,
+                    "min": "1.000",
+                    "max": "100.000",
+                    "choices": [],
+                    "pattern": None,
+                    "required": True,
+                },
+                {
+                    "code": "duration",
+                    "type": "decimal",
+                    "unit": "s",
+                    "min": "1.000",
+                    "max": "60.000",
+                    "choices": [],
+                    "pattern": None,
+                    "required": True,
+                },
+            ],
             "precautions": [
                 {"body_zone": "shoulder", "note": "Revisar las restricciones de hombro."},
             ],

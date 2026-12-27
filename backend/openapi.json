@@ -848,6 +848,72 @@
         }
       }
     },
+    "/api/equipment-types": {
+      "get": {
+        "operationId": "equipment_types_list",
+        "description": "Expose the catalog types and the authenticated athlete's own types.",
+        "tags": [
+          "equipment-types"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EquipmentType"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/equipment-types/{id}": {
+      "get": {
+        "operationId": "equipment_types_retrieve",
+        "description": "Expose the catalog types and the authenticated athlete's own types.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment type.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-types"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/exercises": {
       "get": {
         "operationId": "exercises_list",
@@ -3716,6 +3782,65 @@
         "type": "string",
         "description": "* `indoor` - Indoor\n* `outdoor` - Outdoor"
       },
+      "EquipmentType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "slug": {
+            "type": "string",
+            "readOnly": true,
+            "pattern": "^[-a-zA-Z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "description": {
+            "type": "string",
+            "readOnly": true
+          },
+          "schema_version": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Version of the properties schema that new equipment of this type validates against."
+          },
+          "properties_schema": {
+            "readOnly": true,
+            "nullable": true,
+            "description": "JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "description",
+          "id",
+          "name",
+          "owner",
+          "properties_schema",
+          "schema_version",
+          "slug",
+          "updated_at"
+        ]
+      },
       "ErrorDetail": {
         "type": "object",
         "properties": {
@@ -3797,6 +3922,13 @@
             "type": "string",
             "readOnly": true
           },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseParameter"
+            },
+            "readOnly": true
+          },
           "precautions": {
             "type": "array",
             "items": {
@@ -3820,6 +3952,7 @@
           "movement_patterns",
           "name",
           "objectives",
+          "parameters",
           "precautions",
           "primary_capacities",
           "secondary_capacities"
@@ -3838,6 +3971,112 @@
         ],
         "type": "string",
         "description": "* `strength` - Strength\n* `finger_strength` - Finger strength\n* `power` - Power\n* `endurance` - Endurance\n* `power_endurance` - Power endurance\n* `mobility` - Mobility\n* `stability` - Stability\n* `technique` - Technique"
+      },
+      "ExerciseParameter": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ExerciseParameterCodeEnum"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseParameterTypeEnum"
+              }
+            ],
+            "description": "How a value is written: an integer, a decimal number, a choice or text.\n\n* `integer` - Integer\n* `decimal` - Decimal\n* `choice` - Choice\n* `text` - Text"
+          },
+          "unit": {
+            "nullable": true,
+            "description": "Canonical unit of the values, or null for counts, scales and labels.\n\n* `kg` - kg\n* `mm` - mm\n* `reps` - reps\n* `s` - s",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseParameterUnitEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "min": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,3})?$",
+            "nullable": true,
+            "description": "Lowest accepted value, or null when the parameter has no numeric range."
+          },
+          "max": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,5}(?:\\.\\d{0,3})?$",
+            "nullable": true,
+            "description": "Highest accepted value, or null when the parameter has no numeric range."
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Accepted labels of a choice parameter; empty otherwise."
+          },
+          "pattern": {
+            "type": "string",
+            "nullable": true,
+            "description": "Regular expression a text value must match, or null."
+          },
+          "required": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "True when a prescription or a logged result of the exercise is incomplete without this parameter."
+          }
+        },
+        "required": [
+          "choices",
+          "code",
+          "max",
+          "min",
+          "pattern",
+          "required",
+          "type",
+          "unit"
+        ]
+      },
+      "ExerciseParameterCodeEnum": {
+        "enum": [
+          "sets",
+          "reps",
+          "load",
+          "assistance",
+          "duration",
+          "rest",
+          "rpe",
+          "rir",
+          "tempo",
+          "grip",
+          "edge"
+        ],
+        "type": "string",
+        "description": "* `sets` - Sets\n* `reps` - Repetitions\n* `load` - Load\n* `assistance` - Assistance\n* `duration` - Duration\n* `rest` - Rest\n* `rpe` - RPE\n* `rir` - RIR\n* `tempo` - Tempo\n* `grip` - Grip\n* `edge` - Edge"
+      },
+      "ExerciseParameterTypeEnum": {
+        "enum": [
+          "integer",
+          "decimal",
+          "choice",
+          "text"
+        ],
+        "type": "string",
+        "description": "* `integer` - Integer\n* `decimal` - Decimal\n* `choice` - Choice\n* `text` - Text"
+      },
+      "ExerciseParameterUnitEnum": {
+        "enum": [
+          "kg",
+          "mm",
+          "reps",
+          "s"
+        ],
+        "type": "string",
+        "description": "* `kg` - kg\n* `mm` - mm\n* `reps` - reps\n* `s` - s"
       },
       "ExercisePrecaution": {
         "type": "object",

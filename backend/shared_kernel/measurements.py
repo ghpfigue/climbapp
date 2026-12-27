@@ -14,6 +14,7 @@ class Unit(StrEnum):
     KILOCALORIE = "kcal"
     KILOJOULE = "kJ"
     METER = "m"
+    MILLIMETER = "mm"
     MILLILITER = "mL"
     NEWTON = "N"
     DEGREE = "°"
@@ -40,6 +41,7 @@ _UNIT_CONVERSIONS: dict[Unit, tuple[Unit, Fraction]] = {
     Unit.KILOCALORIE: (Unit.KILOCALORIE, Fraction(1)),
     Unit.KILOJOULE: (Unit.KILOCALORIE, Fraction(1) / Fraction("4.184")),
     Unit.METER: (Unit.METER, Fraction(1)),
+    Unit.MILLIMETER: (Unit.MILLIMETER, Fraction(1)),
     Unit.MILLILITER: (Unit.MILLILITER, Fraction(1)),
     Unit.NEWTON: (Unit.NEWTON, Fraction(1)),
     Unit.DEGREE: (Unit.DEGREE, Fraction(1)),
@@ -62,6 +64,11 @@ def _canonical_unit(unit: str) -> Unit:
     if resolved not in _CANONICAL_UNITS:
         raise UnsupportedUnitError(f"Unit {unit!r} is not a canonical storage unit")
     return resolved
+
+
+def canonical_unit(unit: str) -> Unit:
+    """Resolve a unit that stores as-is, such as kg, s or m."""
+    return _canonical_unit(unit)
 
 
 def _convert(value: Decimal, source: Unit, target: Unit, decimal_places: int) -> Decimal:

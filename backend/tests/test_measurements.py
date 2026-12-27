@@ -12,7 +12,18 @@ from shared_kernel.measurements import (
     Quantity,
     Unit,
     UnsupportedUnitError,
+    canonical_unit,
 )
+
+
+def test_resolves_only_units_that_store_as_is():
+    assert canonical_unit("kg") is Unit.KILOGRAM
+    assert canonical_unit("m") is Unit.METER
+    assert canonical_unit("°") is Unit.DEGREE
+    with pytest.raises(UnsupportedUnitError, match="not a canonical storage unit"):
+        canonical_unit("lb")
+    with pytest.raises(UnsupportedUnitError, match="Unsupported unit"):
+        canonical_unit("stone")
 
 
 @pytest.mark.parametrize(
@@ -21,6 +32,7 @@ from shared_kernel.measurements import (
         ("150.125", "lb", Unit.KILOGRAM, "68.095555"),
         ("2.345", "min", Unit.SECOND, "140.700000"),
         ("123.456", "kJ", Unit.KILOCALORIE, "29.506692"),
+        ("20", "mm", Unit.MILLIMETER, "20.000000"),
     ],
 )
 def test_normalizes_and_converts_back(amount, source, canonical, expected):

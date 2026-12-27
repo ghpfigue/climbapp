@@ -88,6 +88,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "HealthStatus": "config.health.HEALTH_STATES",
         "ExerciseCapacityEnum": "apps.exercises.models.Exercise.Capacity",
+        "ExerciseParameterCodeEnum": "apps.exercises.models.ExerciseParameter.Code",
         "CapabilityDimensionEnum": "apps.profile.models.CapabilityMeasurement.Dimension",
         "CapabilityUnitEnum": "apps.profile.models.CapabilityMeasurement.Unit",
         "CapabilityConfidenceEnum": "apps.profile.models.CapabilityMeasurement.Confidence",
