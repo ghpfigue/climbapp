@@ -7,7 +7,7 @@ import type { components } from '@/api'
 import { useSessionStore } from '@/stores/session'
 
 type ConsentState = components['schemas']['ConsentState']
-type ConsentType = components['schemas']['TypeEnum']
+type ConsentType = ConsentState['type']
 type ConsentAction = 'grant' | 'revoke'
 type ActionFeedback = 'granted' | 'revoked' | 'versionChanged' | 'error'
 

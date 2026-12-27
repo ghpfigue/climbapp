@@ -12,7 +12,7 @@ import SettingsView from '@/views/SettingsView.vue'
 
 type AthletePreferences = components['schemas']['AthletePreferences']
 type ConsentState = components['schemas']['ConsentState']
-type ConsentType = components['schemas']['TypeEnum']
+type ConsentType = ConsentState['type']
 
 const DEFAULT_PREFERENCES: Required<AthletePreferences> = {
   language: 'es',
