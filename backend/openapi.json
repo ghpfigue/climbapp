@@ -376,6 +376,253 @@
         }
       }
     },
+    "/api/climbing/sessions": {
+      "get": {
+        "operationId": "climbing_sessions_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "climbing"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClimbingSession"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "climbing_sessions_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "climbing"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClimbingSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClimbingSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ClimbingSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimbingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/climbing/sessions/{id}": {
+      "get": {
+        "operationId": "climbing_sessions_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este climbing session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "climbing"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimbingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "climbing_sessions_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este climbing session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "climbing"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClimbingSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClimbingSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ClimbingSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimbingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "climbing_sessions_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este climbing session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "climbing"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedClimbingSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedClimbingSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedClimbingSession"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClimbingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "climbing_sessions_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este climbing session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "climbing"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/consents": {
       "get": {
         "operationId": "consents_list",
@@ -3276,6 +3523,81 @@
         "type": "string",
         "description": "* `kg` - Kilograms\n* `lb` - Pounds\n* `s` - Seconds\n* `min` - Minutes\n* `m` - Meters\n* `N` - Newtons\n* `°` - Degrees\n* `reps` - Repetitions\n* `points` - Points"
       },
+      "ClimbingSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date of the climbing session."
+          },
+          "location": {
+            "type": "integer"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/EnvironmentEnum"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisciplinesEnum"
+            }
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "description": "Session duration in seconds."
+          },
+          "rpe": {
+            "type": "integer",
+            "maximum": 10,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Session rating of perceived exertion, from 1 to 10."
+          },
+          "source": {
+            "type": "string",
+            "default": "manual",
+            "maxLength": 64
+          },
+          "external_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "External identifier used with source to deduplicate imports.",
+            "maxLength": 255
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "date",
+          "disciplines",
+          "duration_s",
+          "environment",
+          "id",
+          "location",
+          "owner",
+          "updated_at"
+        ]
+      },
       "ConsentState": {
         "type": "object",
         "properties": {
@@ -3375,6 +3697,24 @@
         "required": [
           "csrf_token"
         ]
+      },
+      "DisciplinesEnum": {
+        "enum": [
+          "boulder",
+          "sport",
+          "trad",
+          "speed"
+        ],
+        "type": "string",
+        "description": "* `boulder` - Boulder\n* `sport` - Sport\n* `trad` - Traditional\n* `speed` - Speed"
+      },
+      "EnvironmentEnum": {
+        "enum": [
+          "indoor",
+          "outdoor"
+        ],
+        "type": "string",
+        "description": "* `indoor` - Indoor\n* `outdoor` - Outdoor"
       },
       "ErrorDetail": {
         "type": "object",
@@ -3915,6 +4255,70 @@
                 "$ref": "#/components/schemas/NullEnum"
               }
             ]
+          }
+        }
+      },
+      "PatchedClimbingSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date of the climbing session."
+          },
+          "location": {
+            "type": "integer"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/EnvironmentEnum"
+          },
+          "disciplines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisciplinesEnum"
+            }
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 0,
+            "description": "Session duration in seconds."
+          },
+          "rpe": {
+            "type": "integer",
+            "maximum": 10,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Session rating of perceived exertion, from 1 to 10."
+          },
+          "source": {
+            "type": "string",
+            "default": "manual",
+            "maxLength": 64
+          },
+          "external_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "External identifier used with source to deduplicate imports.",
+            "maxLength": 255
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
           }
         }
       },
