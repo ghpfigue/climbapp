@@ -1,10 +1,12 @@
 from collections import defaultdict
 
+from django.db import transaction
 from django.utils.translation import get_language
 from rest_framework import serializers
 
+from .catalog import add_schema_version, create_custom_type
 from .models import EquipmentItem, EquipmentType, Location
-from .schemas import clean_equipment_properties
+from .schemas import EquipmentSchemaError, clean_custom_schema, clean_equipment_properties
 
 
 class LocationSerializer(serializers.ModelSerializer):
@@ -43,8 +45,6 @@ class VisibleEquipmentTypeField(serializers.PrimaryKeyRelatedField):
 
 
 class EquipmentTypeSerializer(serializers.ModelSerializer):
-    name = serializers.SerializerMethodField()
-    description = serializers.SerializerMethodField()
     schema_version = serializers.IntegerField(
         source="current_schema.number",
         read_only=True,
@@ -53,9 +53,13 @@ class EquipmentTypeSerializer(serializers.ModelSerializer):
     )
     properties_schema = serializers.JSONField(
         source="current_schema.schema",
-        read_only=True,
+        required=False,
         allow_null=True,
-        help_text="JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit.",
+        help_text=(
+            "JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit in "
+            "x-unit. Custom types accept string, number, integer, boolean and array properties without references or "
+            "patterns, and default to no properties. Changing it publishes a new version."
+        ),
     )
 
     class Meta:
@@ -71,18 +75,32 @@ class EquipmentTypeSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = fields
+        read_only_fields = ["id", "owner", "slug", "created_at", "updated_at"]
 
-    def get_name(self, equipment_type: EquipmentType) -> str:
-        return self.localized(equipment_type.name, equipment_type.name_en)
+    def validate_properties_schema(self, schema):
+        try:
+            return clean_custom_schema(schema)
+        except EquipmentSchemaError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
 
-    def get_description(self, equipment_type: EquipmentType) -> str:
-        return self.localized(equipment_type.description, equipment_type.description_en)
+    def create(self, validated_data):
+        schema = validated_data.pop("current_schema", {}).get("schema")
+        return create_custom_type(schema=clean_custom_schema({}) if schema is None else schema, **validated_data)
 
-    def localized[T](self, spanish: T, english: T) -> T:
-        if self.context.get("language", get_language()) == "en" and english:
-            return english
-        return spanish
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        schema = validated_data.pop("current_schema", {}).get("schema")
+        equipment_type = super().update(instance, validated_data)
+        if schema is not None and schema != equipment_type.current_schema.schema:
+            add_schema_version(equipment_type, schema)
+        return equipment_type
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if self.context.get("language", get_language()) == "en":
+            data["name"] = instance.name_en or data["name"]
+            data["description"] = instance.description_en or data["description"]
+        return data
 
 
 class EquipmentItemFiltersSerializer(serializers.Serializer):
