@@ -213,6 +213,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/equipment-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        get: operations["equipment_items_list"];
+        put?: never;
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        post: operations["equipment_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipment-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        get: operations["equipment_items_retrieve"];
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        put: operations["equipment_items_update"];
+        post?: never;
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        delete: operations["equipment_items_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        patch: operations["equipment_items_partial_update"];
+        trace?: never;
+    };
     "/api/equipment-types": {
         parameters: {
             query?: never;
@@ -914,6 +952,26 @@ export interface components {
          * @enum {string}
          */
         EnvironmentEnum: "indoor" | "outdoor";
+        EquipmentItem: {
+            readonly id: number;
+            readonly owner: number;
+            location: number;
+            equipment_type: number;
+            /** @description Optional label to tell similar pieces apart. */
+            name?: string;
+            /** @description Properties that the equipment type admits. Quantities are returned as numbers in the canonical unit declared by properties_schema. They are accepted in that form or as {"value": 10, "unit": "mm"}. */
+            properties?: {
+                [key: string]: unknown;
+            };
+            /** @description Version of the type's properties schema that the properties were validated against. */
+            readonly schema_version: number;
+            /** @description JSON Schema of that version, with the canonical unit of each numeric property. */
+            readonly properties_schema: unknown;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         EquipmentType: {
             readonly id: number;
             readonly owner: number | null;
@@ -1207,6 +1265,26 @@ export interface components {
             source: string;
             /** @description External identifier used with source to deduplicate imports. */
             external_id?: string | null;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedEquipmentItem: {
+            readonly id?: number;
+            readonly owner?: number;
+            location?: number;
+            equipment_type?: number;
+            /** @description Optional label to tell similar pieces apart. */
+            name?: string;
+            /** @description Properties that the equipment type admits. Quantities are returned as numbers in the canonical unit declared by properties_schema. They are accepted in that form or as {"value": 10, "unit": "mm"}. */
+            properties?: {
+                [key: string]: unknown;
+            };
+            /** @description Version of the type's properties schema that the properties were validated against. */
+            readonly schema_version?: number;
+            /** @description JSON Schema of that version, with the canonical unit of each numeric property. */
+            readonly properties_schema?: unknown;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -1895,6 +1973,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    equipment_items_list: {
+        parameters: {
+            query?: {
+                /** @description Include only the equipment at this location. */
+                location?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"][];
+                };
+            };
+        };
+    };
+    equipment_items_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentItem"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentItem"];
+                "multipart/form-data": components["schemas"]["EquipmentItem"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
+                };
+            };
+        };
+    };
+    equipment_items_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
+                };
+            };
+        };
+    };
+    equipment_items_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentItem"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentItem"];
+                "multipart/form-data": components["schemas"]["EquipmentItem"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
+                };
+            };
+        };
+    };
+    equipment_items_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    equipment_items_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEquipmentItem"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEquipmentItem"];
+                "multipart/form-data": components["schemas"]["PatchedEquipmentItem"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
                 };
             };
         };

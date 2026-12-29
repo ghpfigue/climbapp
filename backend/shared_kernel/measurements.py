@@ -31,7 +31,7 @@ class FractionalCountError(ValueError):
     """A count is not a whole number."""
 
 
-# Each entry gives the default canonical unit and the factor to convert to it.
+# Each entry gives the base unit of the magnitude and the factor to convert to it.
 _UNIT_CONVERSIONS: dict[Unit, tuple[Unit, Fraction]] = {
     Unit.KILOGRAM: (Unit.KILOGRAM, Fraction(1)),
     Unit.GRAM: (Unit.KILOGRAM, Fraction(1, 1000)),
@@ -41,7 +41,7 @@ _UNIT_CONVERSIONS: dict[Unit, tuple[Unit, Fraction]] = {
     Unit.KILOCALORIE: (Unit.KILOCALORIE, Fraction(1)),
     Unit.KILOJOULE: (Unit.KILOCALORIE, Fraction(1) / Fraction("4.184")),
     Unit.METER: (Unit.METER, Fraction(1)),
-    Unit.MILLIMETER: (Unit.MILLIMETER, Fraction(1)),
+    Unit.MILLIMETER: (Unit.METER, Fraction(1, 1000)),
     Unit.MILLILITER: (Unit.MILLILITER, Fraction(1)),
     Unit.NEWTON: (Unit.NEWTON, Fraction(1)),
     Unit.DEGREE: (Unit.DEGREE, Fraction(1)),
@@ -49,7 +49,9 @@ _UNIT_CONVERSIONS: dict[Unit, tuple[Unit, Fraction]] = {
     Unit.REPETITION: (Unit.REPETITION, Fraction(1)),
     Unit.POINT: (Unit.POINT, Fraction(1)),
 }
-_CANONICAL_UNITS = {unit for unit, _ in _UNIT_CONVERSIONS.values()} | {Unit.GRAM}
+_CANONICAL_UNITS = {unit for unit, _ in _UNIT_CONVERSIONS.values()} | {Unit.GRAM, Unit.MILLIMETER}
+# Units that stay as entered, instead of in their base unit, unless a field says otherwise.
+_DEFAULT_CANONICAL_UNITS = {Unit.MILLIMETER: Unit.MILLIMETER}
 
 
 def _resolve_unit(unit: str) -> Unit:
@@ -111,7 +113,7 @@ class Quantity:
         """Normalize an input at the storage precision defined by its field."""
         source = _resolve_unit(unit)
         target = (
-            _UNIT_CONVERSIONS[source][0]
+            _DEFAULT_CANONICAL_UNITS.get(source, _UNIT_CONVERSIONS[source][0])
             if canonical_unit is None
             else _canonical_unit(canonical_unit)
         )
