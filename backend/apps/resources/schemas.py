@@ -3,15 +3,17 @@
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, cast
 
 from jsonschema.exceptions import SchemaError, ValidationError
 from jsonschema.validators import Draft202012Validator, validator_for
 
-from shared_kernel.measurements import UnsupportedUnitError, canonical_unit
+from shared_kernel.measurements import FractionalCountError, Quantity, UnsupportedUnitError, canonical_unit
 
 
 UNIT_KEYWORD = "x-unit"
+STORAGE_DECIMAL_PLACES = 6
 
 _SUBSCHEMA_MAPS = frozenset({"$defs", "definitions", "dependentSchemas", "patternProperties", "properties"})
 _SUBSCHEMA_LISTS = frozenset({"allOf", "anyOf", "oneOf", "prefixItems"})
@@ -65,6 +67,72 @@ def validate_equipment_properties(schema: dict, properties: dict[str, Any]) -> l
         fields = [str(failure.path[0])] if failure.path else _fields(schema, failure)
         errors.extend(PropertyError(field, str(failure.validator), failure.message) for field in fields)
     return list(dict.fromkeys(errors))
+
+
+def clean_equipment_properties(
+    schema: dict, properties: dict[str, Any]
+) -> tuple[dict[str, Any], list[PropertyError]]:
+    """Normalize a properties object and validate the result against its type schema.
+
+    A quantity may arrive as {"value": ..., "unit": ...}; a bare number is already
+    in the canonical unit that the schema declares for it.
+    """
+    normalized: dict[str, Any] = {}
+    errors: list[PropertyError] = []
+    for name, value in properties.items():
+        try:
+            normalized[name] = _normalize(schema.get("properties", {}).get(name), value)
+        except _QuantityError as exc:
+            normalized[name] = value
+            errors.append(PropertyError(name, "quantity", str(exc)))
+    unreadable = {error.field for error in errors}
+    errors += [error for error in validate_equipment_properties(schema, normalized) if error.field not in unreadable]
+    return normalized, errors
+
+
+class _QuantityError(ValueError):
+    """A quantity cannot be converted to the unit that its schema declares."""
+
+
+def _normalize(schema: object, value: Any) -> Any:
+    """Convert the quantities found under `properties` and `items`; leave the rest to the validator."""
+    if not isinstance(schema, dict):
+        return value
+    if UNIT_KEYWORD in schema:
+        return _normalize_quantity(schema[UNIT_KEYWORD], value)
+    if isinstance(value, list):
+        return [_normalize(schema.get("items"), item) for item in value]
+    if isinstance(value, dict):
+        subschemas = schema.get("properties", {})
+        return {name: _normalize(subschemas.get(name), item) for name, item in value.items()}
+    return value
+
+
+def _normalize_quantity(canonical: str, value: Any) -> Any:
+    amount: Any = value
+    unit: Any = canonical
+    if isinstance(value, dict):
+        amount, unit = value.get("value"), value.get("unit")
+        if set(value) != {"value", "unit"} or not _is_number(amount) or not isinstance(unit, str):
+            raise _QuantityError("Enter a quantity with a numeric value and a unit.")
+    elif not _is_number(value):
+        return value
+    try:
+        quantity = Quantity.from_value(
+            Decimal(str(amount)), unit, canonical_unit=canonical, decimal_places=STORAGE_DECIMAL_PLACES
+        )
+    except UnsupportedUnitError as exc:
+        raise _QuantityError(f"Unit {unit!r} cannot be converted to {canonical!r}.") from exc
+    except FractionalCountError as exc:
+        raise _QuantityError("Enter a whole number.") from exc
+    except ValueError as exc:
+        raise _QuantityError("Enter a finite number.") from exc
+    stored = quantity.value
+    return int(stored) if stored == stored.to_integral_value() else float(stored)
+
+
+def _is_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _walk(schema: dict, path: str = "") -> Iterator[tuple[str, dict]]:
