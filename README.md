@@ -44,6 +44,18 @@ Compose usa los valores de desarrollo de forma predeterminada. Si necesitás per
 
 Ejecutá `AI_SERVICE_PORT=8001 docker compose up -d --build --wait ai-service` para levantar el servicio de IA por separado. Podés configurar `AI_SERVICE_NAME` para cambiar el título de la API.
 
+Cada proveedor de modelos se habilita al definir su variable. Sin ninguna, el servicio arranca igual.
+
+| Variable | Uso |
+| --- | --- |
+| `AI_SERVICE_OPENAI_API_KEY` | Clave de OpenAI |
+| `AI_SERVICE_ANTHROPIC_API_KEY` | Clave de Anthropic |
+| `AI_SERVICE_OLLAMA_BASE_URL` | Dirección de Ollama accesible desde el contenedor, como `http://servidor:11434` |
+| `AI_SERVICE_LLM_TIMEOUT_SECONDS` | Tiempo máximo por intento, 300 segundos por defecto |
+| `AI_SERVICE_LLM_MAX_RETRIES` | Reintentos ante fallos transitorios de OpenAI y Anthropic, 2 por defecto |
+
+La interfaz común y el manejo de capacidades están en [Arquitectura de IA](docs/ai-architecture.md#abstracción-de-proveedores).
+
 Para ejecutar las pruebas con Python 3.12, corré estos comandos desde la raíz del repositorio.
 
 ```sh

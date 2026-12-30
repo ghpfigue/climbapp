@@ -41,6 +41,22 @@ Cada herramienta tiene un esquema de entrada y salida, límites de volumen y tie
 3. Al aprobar, la API vuelve a comprobar identidad, propiedad, permisos, vigencia de la propuesta y versión del plan. Si el plan cambió, la propuesta queda invalidada y el usuario puede pedir una nueva vista previa.
 4. Con una única transacción, la API aplica el cambio y registra la aprobación efectiva y el resultado. La operación es idempotente por propuesta y versión. Reintentos o aprobaciones simultáneas devuelven el resultado ya registrado sin repetir el cambio. El rechazo y el vencimiento cierran la propuesta pendiente sin aplicarla.
 
+## Abstracción de proveedores
+
+`ai-service/app/llm/` implementa la [ADR 0007](adr/0007-abstraccion-de-proveedores-llm.md). `create_provider` recibe un `ModelSpec` (proveedor, modelo y capacidades) y devuelve un `LLMProvider` con dos operaciones: `generate`, para texto y pedidos de herramientas, y `generate_structured`, que devuelve una instancia validada del esquema Pydantic o lanza un `LLMError`.
+
+Las capacidades se declaran por modelo: herramientas, salida estructurada, ventana de contexto y máximo de tokens de salida. Pedir una capacidad ausente produce `UnsupportedCapabilityError` antes de llamar al proveedor.
+
+| `structured_output` | Comportamiento |
+| --- | --- |
+| `native` | El proveedor restringe la generación al esquema. OpenAI y Anthropic no admiten objetos con claves libres (`dict[str, int]`), que se informan con `UnsupportedCapabilityError`. |
+| `prompt` | Fallback para modelos sin soporte nativo. El esquema se agrega a las instrucciones y se acepta JSON solo o dentro de un bloque de código. |
+| `unsupported` | Se informa la incapacidad con `UnsupportedCapabilityError`. |
+
+La salida se valida con Pydantic en todos los modos. Una salida inválida produce `InvalidOutputError` sin reintento automático, porque cada intento consume presupuesto. Los errores indican si conviene reintentar (`retryable`), incluyen el consumo informado y excluyen el contenido generado. Los SDK de OpenAI y Anthropic sí reintentan fallos de red, límites de uso y errores del servidor, hasta `AI_SERVICE_LLM_MAX_RETRIES` veces.
+
+`FakeProvider`, en `app/llm/fake.py`, devuelve un guion fijo sin usar la red. Las pruebas del servicio bloquean toda conexión saliente.
+
 ## Ruteo y costos
 
 - Resolver validaciones, reglas y cálculos con código de aplicación. Usar un modelo económico para clasificación o respuestas simples cuando supere sus evaluaciones, y escalar a un modelo más capaz para planes complejos o salidas estructuradas que el primero no pueda resolver con fiabilidad.

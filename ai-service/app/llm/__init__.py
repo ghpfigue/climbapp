@@ -1,0 +1,63 @@
+"""Interfaz común para los proveedores LLM. Ver docs/ai-architecture.md."""
+
+from .errors import (
+    InvalidOutputError,
+    LLMError,
+    ModelRefusalError,
+    OutputTruncatedError,
+    ProviderAuthenticationError,
+    ProviderConfigurationError,
+    ProviderRateLimitError,
+    ProviderRequestError,
+    ProviderTimeoutError,
+    ProviderUnavailableError,
+    UnsupportedCapabilityError,
+)
+from .factory import create_provider
+from .provider import LLMProvider
+from .types import (
+    AssistantMessage,
+    Capabilities,
+    FinishReason,
+    GenerationRequest,
+    GenerationResult,
+    ModelSpec,
+    ProviderName,
+    StructuredOutput,
+    StructuredResult,
+    ToolCall,
+    ToolDefinition,
+    ToolResultMessage,
+    Usage,
+    UserMessage,
+)
+
+__all__ = [
+    "AssistantMessage",
+    "Capabilities",
+    "FinishReason",
+    "GenerationRequest",
+    "GenerationResult",
+    "InvalidOutputError",
+    "LLMError",
+    "LLMProvider",
+    "ModelRefusalError",
+    "ModelSpec",
+    "OutputTruncatedError",
+    "ProviderAuthenticationError",
+    "ProviderConfigurationError",
+    "ProviderName",
+    "ProviderRateLimitError",
+    "ProviderRequestError",
+    "ProviderTimeoutError",
+    "ProviderUnavailableError",
+    "StructuredOutput",
+    "StructuredResult",
+    "ToolCall",
+    "ToolDefinition",
+    "ToolResultMessage",
+    "UnsupportedCapabilityError",
+    "Usage",
+    "UserMessage",
+    "create_provider",
+]
