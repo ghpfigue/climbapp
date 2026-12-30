@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ClimbApp\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The end date cannot be before the start date."
+msgstr "La fecha de fin no puede ser anterior a la fecha de inicio."
+
+#, python-format
+msgid "The phase must be within %(name)s (%(starts_on)s to %(ends_on)s)."
+msgstr "La fase debe estar dentro de %(name)s (%(starts_on)s a %(ends_on)s)."
+
+msgid "These dates leave out phases that it contains."
+msgstr "Estas fechas dejan afuera fases que contiene."
+
+msgid "The type of a phase cannot change."
+msgstr "El tipo de una fase no se puede cambiar."
+
+#, python-format
+msgid "The phase overlaps %(name)s (%(starts_on)s to %(ends_on)s)."
+msgstr "La fase se superpone con %(name)s (%(starts_on)s a %(ends_on)s)."
+
+msgid "A macrocycle cannot be inside another phase."
+msgstr "Un macrociclo no puede estar dentro de otra fase."
+
+msgid "A mesocycle must be inside a macrocycle."
+msgstr "Un mesociclo debe estar dentro de un macrociclo."
+
+msgid "A microcycle must be inside a mesocycle."
+msgstr "Un microciclo debe estar dentro de un mesociclo."

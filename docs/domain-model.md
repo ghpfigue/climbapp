@@ -107,11 +107,17 @@ Cada ejercicio declara los parámetros que prescribe y registra: series, repetic
 
 | Entidad | Campos clave | Titular | Unidades y escalas | Procedencia del contenido |
 | --- | --- | --- | --- | --- |
+| `TrainingPlan` | `id`, `ownerAccountId`, `name`, `description`, `startsOn`, `endsOn`, `status`, `origin` | Deportista | Fechas civiles | Contenido `autorreportado`, o `inferido_por_ia` desde una propuesta aceptada. `origin` indica si se creó a mano (`manual`), desde una plantilla (`template`) o con IA (`ai`). |
+| `PlanPhase` | `id`, `planId`, `parentId?`, `type`, `name`, `description`, `startsOn`, `endsOn` | Deportista, a través del plan | Fechas civiles | Igual que el plan que la contiene. |
 | `TrainingPrescription` | `id`, `athleteId`, `createdByAccountId`, `status`, `currentRevisionId?` | Deportista | Sin magnitudes | Identidad y estado gestionados por el sistema. El contenido se registra en las revisiones. |
 | `TrainingPrescriptionRevision` | `id`, `prescriptionId`, `revision`, `calendarEntryId?`, `objective?`, `publishedAt?` | Deportista | La hora prevista se consulta en la entrada de agenda | Objetivo y selección de agenda `autorreportado`, `importado` o `inferido_por_ia` desde una propuesta aceptada. |
 | `PrescribedExercise` | `id`, `prescriptionRevisionId`, `exerciseVersionId`, `position`, `targetSets`, `targetReps?`, `targetLoad?`, `targetDuration?`, `restDuration?` | Deportista | Orden y conteos, kg, s | Selección y metas `autorreportado`, `estimado`, `importado` o `inferido_por_ia` desde una propuesta aceptada. |
 | `TrainingSession` | `id`, `athleteId`, `prescriptionRevisionId?`, `startedAt`, `endedAt?`, `status`, `notes?`, `externalRecordKey?` | Deportista | Instantes UTC | Horas `medido` por temporizador, `autorreportado` o `importado`. Notas `autorreportado` o `importado`. |
 | `PerformedSet` | `id`, `sessionId`, `prescribedExerciseId?`, `exerciseVersionId`, `position`, `reps?`, `load?`, `duration?` | Deportista | Orden y repeticiones, kg, s | Resultados `medido`, `autorreportado`, `estimado` o `importado`. |
+
+Un plan se divide en macrociclos, cada macrociclo en mesociclos y cada mesociclo en microciclos, sin saltear niveles. Las fechas de fin son inclusivas. Cada fase queda dentro del período que la contiene (el plan o la fase superior) y no comparte días con otra del mismo nivel y contenedor; puede haber huecos entre ellas. Tampoco se puede acortar un plan o una fase si deja afuera fases que contiene.
+
+Un plan empieza en `draft`. Al activarlo pasa a `active` y el que estaba activo pasa a `archived`, en la misma transacción: cada deportista tiene como máximo un plan activo. Un plan archivado se puede volver a activar. El estado y el origen no se editan directamente.
 
 ### `climbing`
 
