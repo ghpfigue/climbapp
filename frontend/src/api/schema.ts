@@ -124,6 +124,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/availability-exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the days in which a location or a piece of equipment is unavailable. */
+        get: operations["availability_exceptions_list"];
+        put?: never;
+        /** @description Manage the days in which a location or a piece of equipment is unavailable. */
+        post: operations["availability_exceptions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/availability-exceptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the days in which a location or a piece of equipment is unavailable. */
+        get: operations["availability_exceptions_retrieve"];
+        /** @description Manage the days in which a location or a piece of equipment is unavailable. */
+        put: operations["availability_exceptions_update"];
+        post?: never;
+        /** @description Manage the days in which a location or a piece of equipment is unavailable. */
+        delete: operations["availability_exceptions_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Manage the days in which a location or a piece of equipment is unavailable. */
+        patch: operations["availability_exceptions_partial_update"];
+        trace?: never;
+    };
+    "/api/availability-windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the weekly hours in which a location or a piece of equipment is available. */
+        get: operations["availability_windows_list"];
+        put?: never;
+        /** @description Manage the weekly hours in which a location or a piece of equipment is available. */
+        post: operations["availability_windows_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/availability-windows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the weekly hours in which a location or a piece of equipment is available. */
+        get: operations["availability_windows_retrieve"];
+        /** @description Manage the weekly hours in which a location or a piece of equipment is available. */
+        put: operations["availability_windows_update"];
+        post?: never;
+        /** @description Manage the weekly hours in which a location or a piece of equipment is available. */
+        delete: operations["availability_windows_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Manage the weekly hours in which a location or a piece of equipment is available. */
+        patch: operations["availability_windows_partial_update"];
+        trace?: never;
+    };
     "/api/climbing/sessions": {
         parameters: {
             query?: never;
@@ -211,6 +287,44 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/equipment-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        get: operations["equipment_items_list"];
+        put?: never;
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        post: operations["equipment_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipment-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        get: operations["equipment_items_retrieve"];
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        put: operations["equipment_items_update"];
+        post?: never;
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        delete: operations["equipment_items_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Manage the equipment that the authenticated athlete has at each location. */
+        patch: operations["equipment_items_partial_update"];
         trace?: never;
     };
     "/api/equipment-types": {
@@ -679,6 +793,72 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        AvailabilityConflict: {
+            detail: string;
+            code: string;
+            /** @description Stored windows that overlap the submitted one. */
+            conflicts: components["schemas"]["AvailabilityWindow"][];
+        };
+        /** @description Base for the entries that belong to either a location or a piece of equipment. */
+        AvailabilityException: {
+            readonly id: number;
+            readonly owner: number;
+            /** @description Location that the entry applies to. Set either this or equipment_item. */
+            location?: number | null;
+            /** @description Piece of equipment that the entry applies to. Set either this or location. */
+            equipment_item?: number | null;
+            /**
+             * Format: date
+             * @description First day on which the resource is unavailable.
+             */
+            starts_on: string;
+            /**
+             * Format: date
+             * @description Last day on which the resource is unavailable, included.
+             */
+            ends_on: string;
+            /** @description Optional explanation, such as a loan or a holiday. */
+            reason?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description Base for the entries that belong to either a location or a piece of equipment. */
+        AvailabilityWindow: {
+            readonly id: number;
+            readonly owner: number;
+            /** @description Location that the entry applies to. Set either this or equipment_item. */
+            location?: number | null;
+            /** @description Piece of equipment that the entry applies to. Set either this or location. */
+            equipment_item?: number | null;
+            /** @description ISO weekdays, from 1 (Monday) to 7 (Sunday). */
+            weekdays: components["schemas"]["WeekdaysEnum"][];
+            /**
+             * Format: time
+             * @description Local time at which the window opens.
+             */
+            starts_at: string;
+            /**
+             * Format: time
+             * @description Local time at which the window closes, not included. 00:00 is the end of the day. Split a window that goes past midnight in two.
+             */
+            ends_at: string;
+            /**
+             * Format: date
+             * @description First date on which the window applies. Null if it has no start.
+             */
+            valid_from?: string | null;
+            /**
+             * Format: date
+             * @description Last date on which the window applies. Null if it has no end.
+             */
+            valid_until?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         /** @enum {unknown} */
         BlankEnum: "";
         BodyMeasurement: {
@@ -914,6 +1094,26 @@ export interface components {
          * @enum {string}
          */
         EnvironmentEnum: "indoor" | "outdoor";
+        EquipmentItem: {
+            readonly id: number;
+            readonly owner: number;
+            location: number;
+            equipment_type: number;
+            /** @description Optional label to tell similar pieces apart. */
+            name?: string;
+            /** @description Properties that the equipment type admits. Quantities are returned as numbers in the canonical unit declared by properties_schema. They are accepted in that form or as {"value": 10, "unit": "mm"}. */
+            properties?: {
+                [key: string]: unknown;
+            };
+            /** @description Version of the type's properties schema that the properties were validated against. */
+            readonly schema_version: number;
+            /** @description JSON Schema of that version, with the canonical unit of each numeric property. */
+            readonly properties_schema: unknown;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         EquipmentType: {
             readonly id: number;
             readonly owner: number | null;
@@ -1188,6 +1388,66 @@ export interface components {
              */
             weekly_training_intensity?: (components["schemas"]["WeeklyTrainingIntensityEnum"] | components["schemas"]["NullEnum"]) | null;
         };
+        /** @description Base for the entries that belong to either a location or a piece of equipment. */
+        PatchedAvailabilityException: {
+            readonly id?: number;
+            readonly owner?: number;
+            /** @description Location that the entry applies to. Set either this or equipment_item. */
+            location?: number | null;
+            /** @description Piece of equipment that the entry applies to. Set either this or location. */
+            equipment_item?: number | null;
+            /**
+             * Format: date
+             * @description First day on which the resource is unavailable.
+             */
+            starts_on?: string;
+            /**
+             * Format: date
+             * @description Last day on which the resource is unavailable, included.
+             */
+            ends_on?: string;
+            /** @description Optional explanation, such as a loan or a holiday. */
+            reason?: string;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        /** @description Base for the entries that belong to either a location or a piece of equipment. */
+        PatchedAvailabilityWindow: {
+            readonly id?: number;
+            readonly owner?: number;
+            /** @description Location that the entry applies to. Set either this or equipment_item. */
+            location?: number | null;
+            /** @description Piece of equipment that the entry applies to. Set either this or location. */
+            equipment_item?: number | null;
+            /** @description ISO weekdays, from 1 (Monday) to 7 (Sunday). */
+            weekdays?: components["schemas"]["WeekdaysEnum"][];
+            /**
+             * Format: time
+             * @description Local time at which the window opens.
+             */
+            starts_at?: string;
+            /**
+             * Format: time
+             * @description Local time at which the window closes, not included. 00:00 is the end of the day. Split a window that goes past midnight in two.
+             */
+            ends_at?: string;
+            /**
+             * Format: date
+             * @description First date on which the window applies. Null if it has no start.
+             */
+            valid_from?: string | null;
+            /**
+             * Format: date
+             * @description Last date on which the window applies. Null if it has no end.
+             */
+            valid_until?: string | null;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedClimbingSession: {
             readonly id?: number;
             readonly owner?: number;
@@ -1207,6 +1467,26 @@ export interface components {
             source: string;
             /** @description External identifier used with source to deduplicate imports. */
             external_id?: string | null;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedEquipmentItem: {
+            readonly id?: number;
+            readonly owner?: number;
+            location?: number;
+            equipment_type?: number;
+            /** @description Optional label to tell similar pieces apart. */
+            name?: string;
+            /** @description Properties that the equipment type admits. Quantities are returned as numbers in the canonical unit declared by properties_schema. They are accepted in that form or as {"value": 10, "unit": "mm"}. */
+            properties?: {
+                [key: string]: unknown;
+            };
+            /** @description Version of the type's properties schema that the properties were validated against. */
+            readonly schema_version?: number;
+            /** @description JSON Schema of that version, with the canonical unit of each numeric property. */
+            readonly properties_schema?: unknown;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -1348,6 +1628,17 @@ export interface components {
          * @enum {string}
          */
         UnitSystemEnum: "metric" | "imperial";
+        /**
+         * @description * `1` - Monday
+         *     * `2` - Tuesday
+         *     * `3` - Wednesday
+         *     * `4` - Thursday
+         *     * `5` - Friday
+         *     * `6` - Saturday
+         *     * `7` - Sunday
+         * @enum {integer}
+         */
+        WeekdaysEnum: 1 | 2 | 3 | 4 | 5 | 6 | 7;
         /**
          * @description * `low` - Low
          *     * `moderate` - Moderate
@@ -1609,6 +1900,326 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    availability_exceptions_list: {
+        parameters: {
+            query?: {
+                /** @description Include only the entries of this piece of equipment. */
+                equipment_item?: number;
+                /** @description Include only the entries of this location, without those of its equipment. */
+                location?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityException"][];
+                };
+            };
+        };
+    };
+    availability_exceptions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityException"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityException"];
+                "multipart/form-data": components["schemas"]["AvailabilityException"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityException"];
+                };
+            };
+        };
+    };
+    availability_exceptions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability exception. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityException"];
+                };
+            };
+        };
+    };
+    availability_exceptions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability exception. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityException"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityException"];
+                "multipart/form-data": components["schemas"]["AvailabilityException"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityException"];
+                };
+            };
+        };
+    };
+    availability_exceptions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability exception. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    availability_exceptions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability exception. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAvailabilityException"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAvailabilityException"];
+                "multipart/form-data": components["schemas"]["PatchedAvailabilityException"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityException"];
+                };
+            };
+        };
+    };
+    availability_windows_list: {
+        parameters: {
+            query?: {
+                /** @description Include only the entries of this piece of equipment. */
+                equipment_item?: number;
+                /** @description Include only the entries of this location, without those of its equipment. */
+                location?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityWindow"][];
+                };
+            };
+        };
+    };
+    availability_windows_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityWindow"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityWindow"];
+                "multipart/form-data": components["schemas"]["AvailabilityWindow"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityWindow"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityConflict"];
+                };
+            };
+        };
+    };
+    availability_windows_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability window. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityWindow"];
+                };
+            };
+        };
+    };
+    availability_windows_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability window. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityWindow"];
+                "application/x-www-form-urlencoded": components["schemas"]["AvailabilityWindow"];
+                "multipart/form-data": components["schemas"]["AvailabilityWindow"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityWindow"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityConflict"];
+                };
+            };
+        };
+    };
+    availability_windows_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability window. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    availability_windows_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este availability window. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAvailabilityWindow"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAvailabilityWindow"];
+                "multipart/form-data": components["schemas"]["PatchedAvailabilityWindow"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityWindow"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityConflict"];
                 };
             };
         };
@@ -1895,6 +2506,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    equipment_items_list: {
+        parameters: {
+            query?: {
+                /** @description Include only the equipment at this location. */
+                location?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"][];
+                };
+            };
+        };
+    };
+    equipment_items_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentItem"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentItem"];
+                "multipart/form-data": components["schemas"]["EquipmentItem"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
+                };
+            };
+        };
+    };
+    equipment_items_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
+                };
+            };
+        };
+    };
+    equipment_items_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentItem"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentItem"];
+                "multipart/form-data": components["schemas"]["EquipmentItem"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
+                };
+            };
+        };
+    };
+    equipment_items_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    equipment_items_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment item. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEquipmentItem"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEquipmentItem"];
+                "multipart/form-data": components["schemas"]["PatchedEquipmentItem"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentItem"];
                 };
             };
         };

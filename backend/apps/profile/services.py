@@ -1,13 +1,21 @@
+from zoneinfo import ZoneInfo
+
 from django.contrib.auth.base_user import AbstractBaseUser
 
 from apps.consents.models import ConsentType
 from apps.consents.services import has_consent
 
-from .models import Injury
+from .models import AthleteProfile, Injury
 
 
 class HealthDataConsentRequired(Exception):
     pass
+
+
+def athlete_time_zone(user: AbstractBaseUser) -> ZoneInfo:
+    """Return the preferred time zone, or the default one while the athlete has no profile."""
+    profile = AthleteProfile.objects.filter(user_id=user.pk).only("time_zone").first() or AthleteProfile()
+    return ZoneInfo(profile.time_zone)
 
 
 def current_movement_restrictions(owner: AbstractBaseUser) -> list[dict]:
