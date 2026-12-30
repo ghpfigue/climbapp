@@ -36,6 +36,18 @@ export const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'climbing.title' },
       },
       {
+        path: 'locations',
+        name: 'locations',
+        component: () => import('@/views/LocationsView.vue'),
+        meta: { titleKey: 'resources.locations.title' },
+      },
+      {
+        path: 'locations/:id(\\d+)',
+        name: 'location',
+        component: () => import('@/views/LocationView.vue'),
+        meta: { titleKey: 'resources.locations.detailTitle' },
+      },
+      {
         path: 'settings',
         name: 'settings',
         component: () => import('@/views/SettingsView.vue'),

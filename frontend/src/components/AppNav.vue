@@ -9,6 +9,11 @@ const items = [
   { to: '/sessions', labelKey: 'nav.sessions', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' },
   { to: '/climbing', labelKey: 'nav.climbing', icon: 'M3 20l7-12 4 7 2-3 5 8z' },
   {
+    to: '/locations',
+    labelKey: 'nav.locations',
+    icon: 'M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11zM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+  },
+  {
     to: '/settings',
     labelKey: 'nav.settings',
     icon: 'M4 7h8M16 7h4M4 12h3M11 12h9M4 17h9M17 17h3M14 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M9 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M15 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
