@@ -740,6 +740,44 @@ export interface paths {
         patch: operations["schedule_constraints_partial_update"];
         trace?: never;
     };
+    "/api/schedule/occasional-activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_occasional_activities_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["schedule_occasional_activities_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule/occasional-activities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_occasional_activities_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["schedule_occasional_activities_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["schedule_occasional_activities_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["schedule_occasional_activities_partial_update"];
+        trace?: never;
+    };
     "/api/schedule/recurring-activities": {
         parameters: {
             query?: never;
@@ -778,6 +816,44 @@ export interface paths {
         patch: operations["schedule_recurring_activities_partial_update"];
         trace?: never;
     };
+    "/api/schedule/temporary-modifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_temporary_modifications_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["schedule_temporary_modifications_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule/temporary-modifications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_temporary_modifications_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["schedule_temporary_modifications_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["schedule_temporary_modifications_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["schedule_temporary_modifications_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -786,13 +862,14 @@ export interface components {
             password: string;
         };
         /**
-         * @description * `consent.change` - Consent changed
-         *     * `data.export` - Data exported
-         *     * `data.deletion` - Data deleted
-         *     * `ai_proposal.approval` - AI proposal approved
+         * @description * `climbing` - Climbing
+         *     * `strength` - Strength
+         *     * `cardio` - Cardio
+         *     * `other_sport` - Other sport
+         *     * `rest` - Rest
          * @enum {string}
          */
-        ActionEnum: "consent.change" | "data.export" | "data.deletion" | "ai_proposal.approval";
+        ActivityTypeEnum: "climbing" | "strength" | "cardio" | "other_sport" | "rest";
         AthleteGoal: {
             readonly id: number;
             /** @description Category chosen by the athlete. */
@@ -862,13 +939,21 @@ export interface components {
             readonly id: number;
             readonly actor: number | null;
             readonly actor_reference: string;
-            readonly action: components["schemas"]["ActionEnum"];
+            readonly action: components["schemas"]["AuditEventActionEnum"];
             readonly resource: string;
             readonly result: components["schemas"]["ResultEnum"];
             readonly correlation_id: string;
             /** Format: date-time */
             readonly created_at: string;
         };
+        /**
+         * @description * `consent.change` - Consent changed
+         *     * `data.export` - Data exported
+         *     * `data.deletion` - Data deleted
+         *     * `ai_proposal.approval` - AI proposal approved
+         * @enum {string}
+         */
+        AuditEventActionEnum: "consent.change" | "data.export" | "data.deletion" | "ai_proposal.approval";
         AvailabilityConflict: {
             detail: string;
             code: string;
@@ -1423,6 +1508,39 @@ export interface components {
         MinimumExperienceEnum: "beginner" | "intermediate" | "advanced";
         /** @enum {unknown} */
         NullEnum: null;
+        OccasionalActivity: {
+            readonly id: number;
+            readonly owner: number;
+            type: components["schemas"]["ActivityTypeEnum"];
+            /**
+             * Format: date
+             * @description The only local date on which it happens.
+             */
+            date: string;
+            /**
+             * Format: time
+             * @description Local start time in time_zone, as HH:MM or HH:MM:SS without offset.
+             */
+            start_time: string;
+            /** @description IANA time zone of the activity. Defaults to the athlete's time zone. */
+            time_zone?: string;
+            /** @description Duration in seconds, up to 24 hours. */
+            duration_s: number;
+            location?: number | null;
+            flexibility: components["schemas"]["FlexibilityEnum"];
+            /** @description Locked activities cannot be removed, replaced or rescheduled by the planner. */
+            is_locked?: boolean;
+            /** @description Whether the planner may remove the activity. False when locked. */
+            readonly is_removable: boolean;
+            /** @description Whether the planner may replace the activity. False when locked. */
+            readonly is_replaceable: boolean;
+            /** @description Whether the planner may propose another time. False when locked or fixed. */
+            readonly is_reschedulable: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         PatchedAthleteGoalUpdate: {
             readonly id?: number;
             /** @description Category chosen by the athlete. */
@@ -1625,10 +1743,43 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
         };
+        PatchedOccasionalActivity: {
+            readonly id?: number;
+            readonly owner?: number;
+            type?: components["schemas"]["ActivityTypeEnum"];
+            /**
+             * Format: date
+             * @description The only local date on which it happens.
+             */
+            date?: string;
+            /**
+             * Format: time
+             * @description Local start time in time_zone, as HH:MM or HH:MM:SS without offset.
+             */
+            start_time?: string;
+            /** @description IANA time zone of the activity. Defaults to the athlete's time zone. */
+            time_zone?: string;
+            /** @description Duration in seconds, up to 24 hours. */
+            duration_s?: number;
+            location?: number | null;
+            flexibility?: components["schemas"]["FlexibilityEnum"];
+            /** @description Locked activities cannot be removed, replaced or rescheduled by the planner. */
+            is_locked?: boolean;
+            /** @description Whether the planner may remove the activity. False when locked. */
+            readonly is_removable?: boolean;
+            /** @description Whether the planner may replace the activity. False when locked. */
+            readonly is_replaceable?: boolean;
+            /** @description Whether the planner may propose another time. False when locked or fixed. */
+            readonly is_reschedulable?: boolean;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedRecurringActivity: {
             readonly id?: number;
             readonly owner?: number;
-            type?: components["schemas"]["RecurringActivityTypeEnum"];
+            type?: components["schemas"]["ActivityTypeEnum"];
             /** @description ISO weekdays on which it repeats every week, from 1 (Monday) to 7 (Sunday). */
             weekdays?: components["schemas"]["WeekdaysEnum"][];
             /**
@@ -1646,7 +1797,7 @@ export interface components {
              * @description Local start time in time_zone, as HH:MM or HH:MM:SS without offset.
              */
             start_time?: string;
-            /** @description IANA time zone of the rule. Defaults to the athlete's time zone. */
+            /** @description IANA time zone of the activity. Defaults to the athlete's time zone. */
             time_zone?: string;
             /** @description Duration in seconds, up to 24 hours. */
             duration_s?: number;
@@ -1685,6 +1836,42 @@ export interface components {
             severity?: components["schemas"]["ConstraintSeverityEnum"];
             /** @description Parameters of the constraint type. An update replaces all of them. */
             parameters?: components["schemas"]["ScheduleConstraintParameters"];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedTemporaryModification: {
+            readonly id?: number;
+            readonly owner?: number;
+            /** @description Activity it alters. Null cancels every recurring activity in the range; occasional activities are kept. */
+            recurring_activity?: number | null;
+            /**
+             * @description Cancel the occurrences or change some of their values. If several modifications reach the same occurrence, a cancellation wins; otherwise the newest value of each field applies.
+             *
+             *     * `cancel` - Cancel
+             *     * `change` - Change
+             */
+            action?: components["schemas"]["TemporaryModificationActionEnum"];
+            /**
+             * Format: date
+             * @description First local date affected.
+             */
+            starts_on?: string;
+            /**
+             * Format: date
+             * @description Last local date affected, inclusive. Equal to starts_on for a single date.
+             */
+            ends_on?: string;
+            /**
+             * Format: time
+             * @description Temporary start time in the time zone of the activity, without offset. Null keeps the usual one.
+             */
+            start_time?: string | null;
+            /** @description Temporary duration in seconds. Null keeps the usual one. */
+            duration_s?: number | null;
+            /** @description Temporary location. Null keeps the usual one. */
+            location?: number | null;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -1730,7 +1917,7 @@ export interface components {
         RecurringActivity: {
             readonly id: number;
             readonly owner: number;
-            type: components["schemas"]["RecurringActivityTypeEnum"];
+            type: components["schemas"]["ActivityTypeEnum"];
             /** @description ISO weekdays on which it repeats every week, from 1 (Monday) to 7 (Sunday). */
             weekdays: components["schemas"]["WeekdaysEnum"][];
             /**
@@ -1748,7 +1935,7 @@ export interface components {
              * @description Local start time in time_zone, as HH:MM or HH:MM:SS without offset.
              */
             start_time: string;
-            /** @description IANA time zone of the rule. Defaults to the athlete's time zone. */
+            /** @description IANA time zone of the activity. Defaults to the athlete's time zone. */
             time_zone?: string;
             /** @description Duration in seconds, up to 24 hours. */
             duration_s: number;
@@ -1767,15 +1954,6 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
-        /**
-         * @description * `climbing` - Climbing
-         *     * `strength` - Strength
-         *     * `cardio` - Cardio
-         *     * `other_sport` - Other sport
-         *     * `rest` - Rest
-         * @enum {string}
-         */
-        RecurringActivityTypeEnum: "climbing" | "strength" | "cardio" | "other_sport" | "rest";
         RestDaysParameters: {
             /** @description ISO weekdays without training, from 1 (Monday) to 7 (Sunday). */
             weekdays: components["schemas"]["WeekdaysEnum"][];
@@ -1854,6 +2032,48 @@ export interface components {
          * @enum {string}
          */
         StatusD7aEnum: "active" | "achieved" | "abandoned";
+        TemporaryModification: {
+            readonly id: number;
+            readonly owner: number;
+            /** @description Activity it alters. Null cancels every recurring activity in the range; occasional activities are kept. */
+            recurring_activity?: number | null;
+            /**
+             * @description Cancel the occurrences or change some of their values. If several modifications reach the same occurrence, a cancellation wins; otherwise the newest value of each field applies.
+             *
+             *     * `cancel` - Cancel
+             *     * `change` - Change
+             */
+            action: components["schemas"]["TemporaryModificationActionEnum"];
+            /**
+             * Format: date
+             * @description First local date affected.
+             */
+            starts_on: string;
+            /**
+             * Format: date
+             * @description Last local date affected, inclusive. Equal to starts_on for a single date.
+             */
+            ends_on: string;
+            /**
+             * Format: time
+             * @description Temporary start time in the time zone of the activity, without offset. Null keeps the usual one.
+             */
+            start_time?: string | null;
+            /** @description Temporary duration in seconds. Null keeps the usual one. */
+            duration_s?: number | null;
+            /** @description Temporary location. Null keeps the usual one. */
+            location?: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `cancel` - Cancel
+         *     * `change` - Change
+         * @enum {string}
+         */
+        TemporaryModificationActionEnum: "cancel" | "change";
         TimeWindowParameters: {
             /** @description ISO weekdays the window applies to. Defaults to every day. */
             weekdays?: components["schemas"]["WeekdaysEnum"][];
@@ -4555,6 +4775,149 @@ export interface operations {
             };
         };
     };
+    schedule_occasional_activities_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionalActivity"][];
+                };
+            };
+        };
+    };
+    schedule_occasional_activities_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccasionalActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccasionalActivity"];
+                "multipart/form-data": components["schemas"]["OccasionalActivity"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionalActivity"];
+                };
+            };
+        };
+    };
+    schedule_occasional_activities_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este occasional activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionalActivity"];
+                };
+            };
+        };
+    };
+    schedule_occasional_activities_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este occasional activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccasionalActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["OccasionalActivity"];
+                "multipart/form-data": components["schemas"]["OccasionalActivity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionalActivity"];
+                };
+            };
+        };
+    };
+    schedule_occasional_activities_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este occasional activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    schedule_occasional_activities_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este occasional activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOccasionalActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOccasionalActivity"];
+                "multipart/form-data": components["schemas"]["PatchedOccasionalActivity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccasionalActivity"];
+                };
+            };
+        };
+    };
     schedule_recurring_activities_list: {
         parameters: {
             query?: never;
@@ -4694,6 +5057,149 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurringActivity"];
+                };
+            };
+        };
+    };
+    schedule_temporary_modifications_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryModification"][];
+                };
+            };
+        };
+    };
+    schedule_temporary_modifications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemporaryModification"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemporaryModification"];
+                "multipart/form-data": components["schemas"]["TemporaryModification"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryModification"];
+                };
+            };
+        };
+    };
+    schedule_temporary_modifications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este temporary modification. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryModification"];
+                };
+            };
+        };
+    };
+    schedule_temporary_modifications_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este temporary modification. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemporaryModification"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemporaryModification"];
+                "multipart/form-data": components["schemas"]["TemporaryModification"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryModification"];
+                };
+            };
+        };
+    };
+    schedule_temporary_modifications_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este temporary modification. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    schedule_temporary_modifications_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este temporary modification. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTemporaryModification"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTemporaryModification"];
+                "multipart/form-data": components["schemas"]["PatchedTemporaryModification"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryModification"];
                 };
             };
         };

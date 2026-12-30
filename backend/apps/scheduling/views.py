@@ -3,13 +3,33 @@ from django.db import transaction
 
 from apps.identity.viewsets import OwnedModelViewSet
 
-from .models import RecurringActivity, ScheduleConstraint
-from .serializers import RecurringActivitySerializer, ScheduleConstraintSerializer
+from .models import (
+    OccasionalActivity,
+    RecurringActivity,
+    ScheduleConstraint,
+    TemporaryModification,
+)
+from .serializers import (
+    OccasionalActivitySerializer,
+    RecurringActivitySerializer,
+    ScheduleConstraintSerializer,
+    TemporaryModificationSerializer,
+)
 
 
 class RecurringActivityViewSet(OwnedModelViewSet[RecurringActivity]):
     queryset = RecurringActivity.objects.all()
     serializer_class = RecurringActivitySerializer
+
+
+class OccasionalActivityViewSet(OwnedModelViewSet[OccasionalActivity]):
+    queryset = OccasionalActivity.objects.all()
+    serializer_class = OccasionalActivitySerializer
+
+
+class TemporaryModificationViewSet(OwnedModelViewSet[TemporaryModification]):
+    queryset = TemporaryModification.objects.all()
+    serializer_class = TemporaryModificationSerializer
 
 
 class ScheduleConstraintViewSet(OwnedModelViewSet[ScheduleConstraint]):

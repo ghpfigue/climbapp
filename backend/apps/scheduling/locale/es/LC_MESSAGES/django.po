@@ -9,6 +9,18 @@ msgstr ""
 msgid "The end date cannot be before the start date."
 msgstr "La fecha de fin no puede ser anterior a la fecha de inicio."
 
+msgid "A cancellation cannot change the activity."
+msgstr "Una cancelación no puede cambiar la actividad."
+
+msgid "Select the activity to change."
+msgstr "Elegí la actividad que querés cambiar."
+
+msgid "Enter a temporary start time, duration or location."
+msgstr "Indicá un horario, una duración o una ubicación temporal."
+
+msgid "The activity does not take place on those dates."
+msgstr "La actividad no se realiza en esas fechas."
+
 msgid "This constraint type does not support this parameter."
 msgstr "Este tipo de restricción no admite este parámetro."
 
