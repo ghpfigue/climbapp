@@ -5210,6 +5210,589 @@
           }
         }
       }
+    },
+    "/api/training/plans": {
+      "get": {
+        "operationId": "training_plans_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingPlan"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "training_plans_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingPlan"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingPlan"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingPlan"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/training/plans/{id}": {
+      "get": {
+        "operationId": "training_plans_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingPlan"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "training_plans_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingPlan"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingPlan"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingPlan"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "training_plans_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTrainingPlan"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTrainingPlan"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTrainingPlan"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingPlan"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "training_plans_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/training/plans/{id}/activate": {
+      "post": {
+        "operationId": "training_plans_activate_create",
+        "description": "Activate the plan and archive the one that was active.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingPlan"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/training/plans/{plan_pk}/phases": {
+      "get": {
+        "operationId": "training_plans_phases_list",
+        "description": "The phases of a plan as a flat list; `parent` gives the nesting.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanPhase"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "training_plans_phases_create",
+        "description": "The phases of a plan as a flat list; `parent` gives the nesting.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPhase"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPhase"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPhase"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPhase"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/training/plans/{plan_pk}/phases/{id}": {
+      "get": {
+        "operationId": "training_plans_phases_retrieve",
+        "description": "The phases of a plan as a flat list; `parent` gives the nesting.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPhase"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "training_plans_phases_update",
+        "description": "The phases of a plan as a flat list; `parent` gives the nesting.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPhase"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPhase"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPhase"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPhase"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "training_plans_phases_partial_update",
+        "description": "The phases of a plan as a flat list; `parent` gives the nesting.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlanPhase"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlanPhase"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlanPhase"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPhase"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "training_plans_phases_destroy",
+        "description": "The phases of a plan as a flat list; `parent` gives the nesting.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7548,6 +8131,61 @@
           }
         }
       },
+      "PatchedPlanPhase": {
+        "type": "object",
+        "description": "Needs the plan, locked when writing, in the context.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "plan": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "parent": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Phase that contains it: a macrocycle for mesocycles and a mesocycle for microcycles. Null for macrocycles."
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanPhaseTypeEnum"
+              }
+            ],
+            "description": "It cannot change after the phase is created.\n\n* `macrocycle` - Macrocycle\n* `mesocycle` - Mesocycle\n* `microcycle` - Microcycle"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First civil date, within the phase or plan that contains it."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last civil date, inclusive. Phases with the same parent cannot share dates."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "PatchedRecurringActivity": {
         "type": "object",
         "properties": {
@@ -7751,6 +8389,65 @@
           }
         }
       },
+      "PatchedTrainingPlan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First civil date of the plan."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last civil date of the plan, inclusive."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingPlanStatusEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "Plans start as draft. Activating one archives the active one.\n\n* `draft` - Draft\n* `active` - Active\n* `archived` - Archived"
+          },
+          "origin": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingPlanOriginEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "How the plan was created: by hand, from a template or by AI.\n\n* `manual` - Manual\n* `template` - Template\n* `ai` - AI"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "PersonalExport": {
         "type": "object",
         "properties": {
@@ -7781,6 +8478,80 @@
         ],
         "type": "string",
         "description": "* `pending` - Pending\n* `ready` - Ready\n* `failed` - Failed"
+      },
+      "PlanPhase": {
+        "type": "object",
+        "description": "Needs the plan, locked when writing, in the context.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "plan": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "parent": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Phase that contains it: a macrocycle for mesocycles and a mesocycle for microcycles. Null for macrocycles."
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanPhaseTypeEnum"
+              }
+            ],
+            "description": "It cannot change after the phase is created.\n\n* `macrocycle` - Macrocycle\n* `mesocycle` - Mesocycle\n* `microcycle` - Microcycle"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First civil date, within the phase or plan that contains it."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last civil date, inclusive. Phases with the same parent cannot share dates."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "ends_on",
+          "id",
+          "name",
+          "plan",
+          "starts_on",
+          "type",
+          "updated_at"
+        ]
+      },
+      "PlanPhaseTypeEnum": {
+        "enum": [
+          "macrocycle",
+          "mesocycle",
+          "microcycle"
+        ],
+        "type": "string",
+        "description": "* `macrocycle` - Macrocycle\n* `mesocycle` - Mesocycle\n* `microcycle` - Microcycle"
       },
       "PreferenceTypeEnum": {
         "enum": [
@@ -8184,6 +8955,94 @@
           "end_time",
           "start_time"
         ]
+      },
+      "TrainingPlan": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First civil date of the plan."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last civil date of the plan, inclusive."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingPlanStatusEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "Plans start as draft. Activating one archives the active one.\n\n* `draft` - Draft\n* `active` - Active\n* `archived` - Archived"
+          },
+          "origin": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrainingPlanOriginEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "How the plan was created: by hand, from a template or by AI.\n\n* `manual` - Manual\n* `template` - Template\n* `ai` - AI"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "ends_on",
+          "id",
+          "name",
+          "origin",
+          "owner",
+          "starts_on",
+          "status",
+          "updated_at"
+        ]
+      },
+      "TrainingPlanOriginEnum": {
+        "enum": [
+          "manual",
+          "template",
+          "ai"
+        ],
+        "type": "string",
+        "description": "* `manual` - Manual\n* `template` - Template\n* `ai` - AI"
+      },
+      "TrainingPlanStatusEnum": {
+        "enum": [
+          "draft",
+          "active",
+          "archived"
+        ],
+        "type": "string",
+        "description": "* `draft` - Draft\n* `active` - Active\n* `archived` - Archived"
       },
       "Type482Enum": {
         "enum": [

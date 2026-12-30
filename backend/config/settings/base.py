@@ -96,6 +96,9 @@ SPECTACULAR_SETTINGS = {
         "CapabilityStatusEnum": "apps.profile.capabilities.Status",
         "ScheduleConstraintTypeEnum": "apps.scheduling.models.ScheduleConstraint.Type",
         "ConstraintSeverityEnum": "apps.scheduling.models.ScheduleConstraint.Severity",
+        "TrainingPlanStatusEnum": "apps.training.models.TrainingPlan.Status",
+        "TrainingPlanOriginEnum": "apps.training.models.TrainingPlan.Origin",
+        "PlanPhaseTypeEnum": "apps.training.models.PlanPhase.Type",
     },
 }
 
