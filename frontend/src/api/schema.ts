@@ -892,6 +892,44 @@ export interface paths {
         patch: operations["schedule_temporary_modifications_partial_update"];
         trace?: never;
     };
+    "/api/training/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["training_sessions_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["training_sessions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["training_sessions_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["training_sessions_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["training_sessions_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["training_sessions_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1989,6 +2027,71 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
         };
+        PatchedTrainingSession: {
+            readonly id?: number;
+            readonly owner?: number;
+            /**
+             * Format: int64
+             * @description Planned session this one carries out, or null when it was ad hoc.
+             */
+            planned_session?: number | null;
+            /**
+             * Format: date
+             * @description Civil date of the session. It cannot be in the future.
+             */
+            date?: string;
+            /** @description Session duration in seconds. */
+            duration_s?: number | null;
+            /** @description Session rating of perceived exertion, from 1 to 10. */
+            rpe?: number | null;
+            /** @description Pain or discomfort noticed during the session. */
+            pain_notes?: string;
+            /**
+             * @description Origin of the values reported in the session and its sets.
+             *
+             *     * `self_reported` - SELF_REPORTED
+             *     * `measured` - MEASURED
+             *     * `estimated` - ESTIMATED
+             *     * `imported` - IMPORTED
+             *     * `calculated` - CALCULATED
+             *     * `ai_inferred` - AI_INFERRED
+             *     * `unknown` - UNKNOWN
+             */
+            readonly provenance?: components["schemas"]["ProvenanceEnum"];
+            /** @description Sets in the order they were performed. Sending them replaces all the sets of the session. */
+            sets?: components["schemas"]["PerformedSet"][];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PerformedSet: {
+            readonly id: number;
+            /** @description Order within the session, starting at 1. */
+            readonly position: number;
+            /**
+             * Format: int64
+             * @description Identifier of an exercise of the catalog.
+             */
+            exercise: number;
+            /**
+             * @description Results by parameter code of the exercise, except `sets`: each entry is one set. A quantity may be sent as {value, unit}. Returned in canonical units, with decimals as strings.
+             * @example {
+             *       "reps": 5,
+             *       "load": {
+             *         "value": 45,
+             *         "unit": "lb"
+             *       },
+             *       "rpe": 8.5
+             *     }
+             */
+            metrics: {
+                [key: string]: number | string | {
+                    value: number | string;
+                    unit: string;
+                };
+            };
+        };
         PersonalExport: {
             /** Format: uuid */
             id: string;
@@ -2205,6 +2308,44 @@ export interface components {
              * @description Local end of the window, exclusive. 00:00 means the end of the day.
              */
             end_time: string;
+        };
+        TrainingSession: {
+            readonly id: number;
+            readonly owner: number;
+            /**
+             * Format: int64
+             * @description Planned session this one carries out, or null when it was ad hoc.
+             */
+            planned_session?: number | null;
+            /**
+             * Format: date
+             * @description Civil date of the session. It cannot be in the future.
+             */
+            date: string;
+            /** @description Session duration in seconds. */
+            duration_s?: number | null;
+            /** @description Session rating of perceived exertion, from 1 to 10. */
+            rpe?: number | null;
+            /** @description Pain or discomfort noticed during the session. */
+            pain_notes?: string;
+            /**
+             * @description Origin of the values reported in the session and its sets.
+             *
+             *     * `self_reported` - SELF_REPORTED
+             *     * `measured` - MEASURED
+             *     * `estimated` - ESTIMATED
+             *     * `imported` - IMPORTED
+             *     * `calculated` - CALCULATED
+             *     * `ai_inferred` - AI_INFERRED
+             *     * `unknown` - UNKNOWN
+             */
+            readonly provenance: components["schemas"]["ProvenanceEnum"];
+            /** @description Sets in the order they were performed. Sending them replaces all the sets of the session. */
+            sets: components["schemas"]["PerformedSet"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
         };
         /**
          * @description * `health_data` - Health data
@@ -5474,6 +5615,149 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemporaryModification"];
+                };
+            };
+        };
+    };
+    training_sessions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"][];
+                };
+            };
+        };
+    };
+    training_sessions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["TrainingSession"];
+                "multipart/form-data": components["schemas"]["TrainingSession"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"];
+                };
+            };
+        };
+    };
+    training_sessions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este training session. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"];
+                };
+            };
+        };
+    };
+    training_sessions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este training session. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["TrainingSession"];
+                "multipart/form-data": components["schemas"]["TrainingSession"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"];
+                };
+            };
+        };
+    };
+    training_sessions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este training session. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    training_sessions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este training session. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTrainingSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTrainingSession"];
+                "multipart/form-data": components["schemas"]["PatchedTrainingSession"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingSession"];
                 };
             };
         };
