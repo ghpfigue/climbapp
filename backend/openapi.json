@@ -1673,7 +1673,7 @@
     "/api/equipment-types": {
       "get": {
         "operationId": "equipment_types_list",
-        "description": "Expose the catalog types and the authenticated athlete's own types.",
+        "description": "Expose the catalog and let athletes manage the types that only they can see.",
         "tags": [
           "equipment-types"
         ],
@@ -1697,12 +1697,56 @@
             "description": ""
           }
         }
+      },
+      "post": {
+        "operationId": "equipment_types_create",
+        "description": "Expose the catalog and let athletes manage the types that only they can see.",
+        "tags": [
+          "equipment-types"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentType"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentType"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentType"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
       }
     },
     "/api/equipment-types/{id}": {
       "get": {
         "operationId": "equipment_types_retrieve",
-        "description": "Expose the catalog types and the authenticated athlete's own types.",
+        "description": "Expose the catalog and let athletes manage the types that only they can see.",
         "parameters": [
           {
             "in": "path",
@@ -1728,6 +1772,153 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EquipmentType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "equipment_types_update",
+        "description": "Expose the catalog and let athletes manage the types that only they can see.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment type.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-types"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentType"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentType"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentType"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "equipment_types_partial_update",
+        "description": "Expose the catalog and let athletes manage the types that only they can see.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment type.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-types"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedEquipmentType"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedEquipmentType"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedEquipmentType"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentType"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "equipment_types_destroy",
+        "description": "Expose the catalog and let athletes manage the types that only they can see.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment type.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-types"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
                 }
               }
             },
@@ -5832,11 +6023,10 @@
           },
           "name": {
             "type": "string",
-            "readOnly": true
+            "maxLength": 120
           },
           "description": {
-            "type": "string",
-            "readOnly": true
+            "type": "string"
           },
           "schema_version": {
             "type": "integer",
@@ -5845,9 +6035,8 @@
             "description": "Version of the properties schema that new equipment of this type validates against."
           },
           "properties_schema": {
-            "readOnly": true,
             "nullable": true,
-            "description": "JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit."
+            "description": "JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit in x-unit. Custom types accept string, number, integer, boolean and array properties without references or patterns, and default to no properties. Changing it publishes a new version."
           },
           "created_at": {
             "type": "string",
@@ -5862,11 +6051,9 @@
         },
         "required": [
           "created_at",
-          "description",
           "id",
           "name",
           "owner",
-          "properties_schema",
           "schema_version",
           "slug",
           "updated_at"
@@ -6860,6 +7047,52 @@
           "properties_schema": {
             "readOnly": true,
             "description": "JSON Schema of that version, with the canonical unit of each numeric property."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedEquipmentType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true
+          },
+          "slug": {
+            "type": "string",
+            "readOnly": true,
+            "pattern": "^[-a-zA-Z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Version of the properties schema that new equipment of this type validates against."
+          },
+          "properties_schema": {
+            "nullable": true,
+            "description": "JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit in x-unit. Custom types accept string, number, integer, boolean and array properties without references or patterns, and default to no properties. Changing it publishes a new version."
           },
           "created_at": {
             "type": "string",

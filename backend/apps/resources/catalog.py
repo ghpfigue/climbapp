@@ -1,6 +1,7 @@
 """Common equipment types, defined as data so new types need no migrations."""
 
 from typing import TypedDict
+from uuid import uuid4
 
 from django.contrib.auth.models import AbstractUser
 from django.db import transaction
@@ -8,9 +9,7 @@ from django.db.models import Max
 from shared_kernel.measurements import Unit
 
 from .models import EquipmentType, EquipmentTypeSchemaVersion
-from .schemas import UNIT_KEYWORD, validate_equipment_schema
-
-DRAFT = "https://json-schema.org/draft/2020-12/schema"
+from .schemas import DRAFT, UNIT_KEYWORD, validate_equipment_schema
 
 _MOUNTING = ("wall", "doorway", "ceiling", "rack", "freestanding")
 _GRIPS = ("jug", "sloper", "crimp", "pinch", "pocket", "mono")
@@ -280,10 +279,19 @@ def register_equipment_type(
     return equipment_type
 
 
+def create_custom_type(owner: AbstractUser, *, name: str, description: str = "", schema: dict) -> EquipmentType:
+    """Create an athlete's own type under a generated slug, so names never clash or leak between athletes."""
+    return register_equipment_type(
+        slug=f"custom-{uuid4().hex}", name=name, description=description, schema=schema, owner=owner
+    )
+
+
 def add_schema_version(equipment_type: EquipmentType, schema: dict) -> EquipmentTypeSchemaVersion:
     """Publish a new immutable schema version and make it the type's current one."""
     validate_equipment_schema(schema)
     with transaction.atomic():
+        # Serialize concurrent publications, which would otherwise pick the same number.
+        EquipmentType.objects.select_for_update().get(pk=equipment_type.pk)
         last_number = equipment_type.schema_versions.aggregate(Max("number"))["number__max"] or 0
         version = EquipmentTypeSchemaVersion.objects.create(
             equipment_type=equipment_type,

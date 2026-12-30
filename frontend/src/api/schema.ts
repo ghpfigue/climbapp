@@ -334,10 +334,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Expose the catalog types and the authenticated athlete's own types. */
+        /** @description Expose the catalog and let athletes manage the types that only they can see. */
         get: operations["equipment_types_list"];
         put?: never;
-        post?: never;
+        /** @description Expose the catalog and let athletes manage the types that only they can see. */
+        post: operations["equipment_types_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -351,14 +352,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Expose the catalog types and the authenticated athlete's own types. */
+        /** @description Expose the catalog and let athletes manage the types that only they can see. */
         get: operations["equipment_types_retrieve"];
-        put?: never;
+        /** @description Expose the catalog and let athletes manage the types that only they can see. */
+        put: operations["equipment_types_update"];
         post?: never;
-        delete?: never;
+        /** @description Expose the catalog and let athletes manage the types that only they can see. */
+        delete: operations["equipment_types_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** @description Expose the catalog and let athletes manage the types that only they can see. */
+        patch: operations["equipment_types_partial_update"];
         trace?: never;
     };
     "/api/exercises": {
@@ -1279,12 +1283,12 @@ export interface components {
             readonly id: number;
             readonly owner: number | null;
             readonly slug: string;
-            readonly name: string;
-            readonly description: string;
+            name: string;
+            description?: string;
             /** @description Version of the properties schema that new equipment of this type validates against. */
             readonly schema_version: number | null;
-            /** @description JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit. */
-            readonly properties_schema: unknown;
+            /** @description JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit in x-unit. Custom types accept string, number, integer, boolean and array properties without references or patterns, and default to no properties. Changing it publishes a new version. */
+            properties_schema?: unknown;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -1700,6 +1704,21 @@ export interface components {
             readonly schema_version?: number;
             /** @description JSON Schema of that version, with the canonical unit of each numeric property. */
             readonly properties_schema?: unknown;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedEquipmentType: {
+            readonly id?: number;
+            readonly owner?: number | null;
+            readonly slug?: string;
+            name?: string;
+            description?: string;
+            /** @description Version of the properties schema that new equipment of this type validates against. */
+            readonly schema_version?: number | null;
+            /** @description JSON Schema of the properties that the type admits. Numeric properties carry their canonical unit in x-unit. Custom types accept string, number, integer, boolean and array properties without references or patterns, and default to no properties. Changing it publishes a new version. */
+            properties_schema?: unknown;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -3148,6 +3167,31 @@ export interface operations {
             };
         };
     };
+    equipment_types_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentType"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentType"];
+                "multipart/form-data": components["schemas"]["EquipmentType"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentType"];
+                };
+            };
+        };
+    };
     equipment_types_retrieve: {
         parameters: {
             query?: never;
@@ -3159,6 +3203,91 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentType"];
+                };
+            };
+        };
+    };
+    equipment_types_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipmentType"];
+                "application/x-www-form-urlencoded": components["schemas"]["EquipmentType"];
+                "multipart/form-data": components["schemas"]["EquipmentType"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentType"];
+                };
+            };
+        };
+    };
+    equipment_types_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    equipment_types_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este equipment type. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEquipmentType"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEquipmentType"];
+                "multipart/form-data": components["schemas"]["PatchedEquipmentType"];
+            };
+        };
         responses: {
             200: {
                 headers: {

@@ -67,7 +67,8 @@ class EquipmentType(models.Model):
         "EquipmentTypeSchemaVersion",
         null=True,
         blank=True,
-        on_delete=models.PROTECT,
+        # RESTRICT keeps the current version, yet lets the deletion of the type remove both.
+        on_delete=models.RESTRICT,
         related_name="+",
     )
     created_at = models.DateTimeField(auto_now_add=True)

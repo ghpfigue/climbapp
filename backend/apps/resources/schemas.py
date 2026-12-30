@@ -1,7 +1,7 @@
 """Validation of equipment properties against the JSON Schema of their type."""
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, cast
@@ -12,8 +12,14 @@ from jsonschema.validators import Draft202012Validator, validator_for
 from shared_kernel.measurements import FractionalCountError, Quantity, UnsupportedUnitError, canonical_unit
 
 
+DRAFT = "https://json-schema.org/draft/2020-12/schema"
 UNIT_KEYWORD = "x-unit"
 STORAGE_DECIMAL_PLACES = 6
+
+MAX_CUSTOM_PROPERTIES = 50
+MAX_CUSTOM_OPTIONS = 100
+MAX_CUSTOM_NAME_LENGTH = 64
+MAX_CUSTOM_TEXT_LENGTH = 500
 
 _SUBSCHEMA_MAPS = frozenset({"$defs", "definitions", "dependentSchemas", "patternProperties", "properties"})
 _SUBSCHEMA_LISTS = frozenset({"allOf", "anyOf", "oneOf", "prefixItems"})
@@ -32,6 +38,28 @@ _SUBSCHEMAS = frozenset(
         "unevaluatedProperties",
     }
 )
+
+# Athletes write their own schemas, so they are limited to keywords that are cheap to evaluate and that
+# `clean_equipment_properties` understands. References and regular expressions are left out on purpose.
+_CUSTOM_ROOT_KEYWORDS = frozenset({"$schema", "type", "additionalProperties", "required", "properties"})
+_CUSTOM_ANNOTATIONS = frozenset({"type", "title", "description"})
+_CUSTOM_NUMBER_KEYWORDS = _CUSTOM_ANNOTATIONS | {
+    UNIT_KEYWORD,
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+}
+_CUSTOM_SCALAR_KEYWORDS = {
+    "string": _CUSTOM_ANNOTATIONS | {"enum", "minLength", "maxLength"},
+    "number": _CUSTOM_NUMBER_KEYWORDS,
+    "integer": _CUSTOM_NUMBER_KEYWORDS,
+    "boolean": _CUSTOM_ANNOTATIONS,
+}
+_CUSTOM_KEYWORDS = {
+    **_CUSTOM_SCALAR_KEYWORDS,
+    "array": _CUSTOM_ANNOTATIONS | {"items", "uniqueItems", "minItems", "maxItems"},
+}
 
 
 class EquipmentSchemaError(ValueError):
@@ -57,6 +85,43 @@ def validate_equipment_schema(schema: dict) -> None:
         raise EquipmentSchemaError(f"Invalid JSON Schema: {exc.message}") from exc
     for path, subschema in _walk(schema):
         _check_unit(path, subschema)
+
+
+def clean_custom_schema(schema: object) -> dict[str, Any]:
+    """Complete and check a schema written by an athlete.
+
+    It must be a flat object of text, numeric, boolean and list properties that
+    admits nothing else.
+    """
+    if not isinstance(schema, dict):
+        raise EquipmentSchemaError("Enter a JSON Schema object")
+    _check_keywords("schema", schema, _CUSTOM_ROOT_KEYWORDS)
+    cleaned = {
+        "$schema": DRAFT,
+        "type": "object",
+        "additionalProperties": False,
+        "required": [],
+        "properties": {},
+        **schema,
+    }
+    if cleaned["$schema"] != DRAFT:
+        raise EquipmentSchemaError(f"$schema must be {DRAFT!r}")
+    if cleaned["additionalProperties"] is not False:
+        raise EquipmentSchemaError("additionalProperties must be false")
+    properties = cleaned["properties"]
+    if not isinstance(properties, dict):
+        raise EquipmentSchemaError("properties must be an object")
+    if len(properties) > MAX_CUSTOM_PROPERTIES:
+        raise EquipmentSchemaError(f"A type admits up to {MAX_CUSTOM_PROPERTIES} properties")
+    for name, subschema in properties.items():
+        if not name.strip() or len(name) > MAX_CUSTOM_NAME_LENGTH:
+            raise EquipmentSchemaError(f"Property names must have between 1 and {MAX_CUSTOM_NAME_LENGTH} characters")
+        _check_texts("properties", [name])
+        _check_custom_property(f"properties.{name}", subschema, _CUSTOM_KEYWORDS)
+    validate_equipment_schema(cleaned)
+    if undefined := [name for name in cleaned["required"] if name not in properties]:
+        raise EquipmentSchemaError(f"required: undefined properties {undefined}")
+    return cleaned
 
 
 def validate_equipment_properties(schema: dict, properties: dict[str, Any]) -> list[PropertyError]:
@@ -85,6 +150,9 @@ def clean_equipment_properties(
         except _QuantityError as exc:
             normalized[name] = value
             errors.append(PropertyError(name, "quantity", str(exc)))
+            continue
+        if not all(_is_storable(text) for text in _texts(value)):
+            errors.append(PropertyError(name, "characters", "The text contains characters that are not allowed."))
     unreadable = {error.field for error in errors}
     errors += [error for error in validate_equipment_properties(schema, normalized) if error.field not in unreadable]
     return normalized, errors
@@ -133,6 +201,58 @@ def _normalize_quantity(canonical: str, value: Any) -> Any:
 
 def _is_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _is_storable(text: str) -> bool:
+    """Tell whether PostgreSQL can keep a text in JSON: it admits neither NUL nor lone surrogates."""
+    return not any(character == "\0" or "\ud800" <= character <= "\udfff" for character in text)
+
+
+def _texts(value: object) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield str(key)
+            yield from _texts(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _texts(item)
+
+
+def _check_custom_property(path: str, subschema: object, keywords_by_type: Mapping[str, frozenset[str]]) -> None:
+    if not isinstance(subschema, dict):
+        raise EquipmentSchemaError(f"{path}: must be an object")
+    kind = subschema.get("type")
+    if not isinstance(kind, str) or kind not in keywords_by_type:
+        raise EquipmentSchemaError(f"{path}: type must be one of {', '.join(keywords_by_type)}")
+    _check_keywords(path, subschema, keywords_by_type[kind])
+    _check_texts(path, [value for value in subschema.values() if isinstance(value, str)])
+    if "enum" in subschema:
+        options = subschema["enum"]
+        if (
+            not isinstance(options, list)
+            or not 1 <= len(options) <= MAX_CUSTOM_OPTIONS
+            or not all(isinstance(option, str) for option in options)
+        ):
+            raise EquipmentSchemaError(f"{path}: enum must list between 1 and {MAX_CUSTOM_OPTIONS} texts")
+        _check_texts(path, options)
+    if kind == "array":
+        if "items" not in subschema:
+            raise EquipmentSchemaError(f"{path}: lists must declare items")
+        _check_custom_property(f"{path}.items", subschema["items"], _CUSTOM_SCALAR_KEYWORDS)
+
+
+def _check_keywords(path: str, schema: dict, allowed: frozenset[str]) -> None:
+    if unsupported := sorted(set(schema) - allowed):
+        raise EquipmentSchemaError(f"{path}: unsupported keywords {unsupported}")
+
+
+def _check_texts(path: str, texts: list[str]) -> None:
+    if any(len(text) > MAX_CUSTOM_TEXT_LENGTH for text in texts):
+        raise EquipmentSchemaError(f"{path}: texts admit up to {MAX_CUSTOM_TEXT_LENGTH} characters")
+    if not all(_is_storable(text) for text in texts):
+        raise EquipmentSchemaError(f"{path}: a text contains characters that are not allowed")
 
 
 def _walk(schema: dict, path: str = "") -> Iterator[tuple[str, dict]]:
