@@ -6506,6 +6506,253 @@
           }
         }
       }
+    },
+    "/api/training/sessions": {
+      "get": {
+        "operationId": "training_sessions_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingSession"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "training_sessions_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/training/sessions/{id}": {
+      "get": {
+        "operationId": "training_sessions_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este training session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "training_sessions_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este training session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "training_sessions_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este training session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTrainingSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTrainingSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTrainingSession"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "training_sessions_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este training session.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9380,6 +9627,148 @@
           }
         }
       },
+      "PatchedTrainingSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "planned_session": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "format": "int64",
+            "nullable": true,
+            "description": "Planned session this one carries out, or null when it was ad hoc."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date of the session. It cannot be in the future."
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Session duration in seconds."
+          },
+          "rpe": {
+            "type": "integer",
+            "maximum": 10,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Session rating of perceived exertion, from 1 to 10."
+          },
+          "pain_notes": {
+            "type": "string",
+            "description": "Pain or discomfort noticed during the session.",
+            "maxLength": 2000
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "Origin of the values reported in the session and its sets.\n\n* `self_reported` - SELF_REPORTED\n* `measured` - MEASURED\n* `estimated` - ESTIMATED\n* `imported` - IMPORTED\n* `calculated` - CALCULATED\n* `ai_inferred` - AI_INFERRED\n* `unknown` - UNKNOWN"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PerformedSet"
+            },
+            "description": "Sets in the order they were performed. Sending them replaces all the sets of the session."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PerformedSet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "position": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Order within the session, starting at 1."
+          },
+          "exercise": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "format": "int64",
+            "description": "Identifier of an exercise of the catalog."
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "unit"
+                  ]
+                }
+              ]
+            },
+            "example": {
+              "reps": 5,
+              "load": {
+                "value": 45,
+                "unit": "lb"
+              },
+              "rpe": 8.5
+            },
+            "description": "Results by parameter code of the exercise, except `sets`: each entry is one set. A quantity may be sent as {value, unit}. Returned in canonical units, with decimals as strings."
+          }
+        },
+        "required": [
+          "exercise",
+          "id",
+          "metrics",
+          "position"
+        ]
+      },
       "PersonalExport": {
         "type": "object",
         "properties": {
@@ -10237,6 +10626,86 @@
         ],
         "type": "string",
         "description": "* `draft` - Draft\n* `active` - Active\n* `archived` - Archived"
+      },
+      "TrainingSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "planned_session": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "format": "int64",
+            "nullable": true,
+            "description": "Planned session this one carries out, or null when it was ad hoc."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date of the session. It cannot be in the future."
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Session duration in seconds."
+          },
+          "rpe": {
+            "type": "integer",
+            "maximum": 10,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Session rating of perceived exertion, from 1 to 10."
+          },
+          "pain_notes": {
+            "type": "string",
+            "description": "Pain or discomfort noticed during the session.",
+            "maxLength": 2000
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceEnum"
+              }
+            ],
+            "readOnly": true,
+            "description": "Origin of the values reported in the session and its sets.\n\n* `self_reported` - SELF_REPORTED\n* `measured` - MEASURED\n* `estimated` - ESTIMATED\n* `imported` - IMPORTED\n* `calculated` - CALCULATED\n* `ai_inferred` - AI_INFERRED\n* `unknown` - UNKNOWN"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PerformedSet"
+            },
+            "description": "Sets in the order they were performed. Sending them replaces all the sets of the session."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "date",
+          "id",
+          "owner",
+          "provenance",
+          "sets",
+          "updated_at"
+        ]
       },
       "Type482Enum": {
         "enum": [

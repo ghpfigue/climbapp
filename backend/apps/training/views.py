@@ -11,13 +11,20 @@ from rest_framework.viewsets import ModelViewSet
 
 from apps.identity.viewsets import OwnedModelViewSet
 
-from .models import PlannedSession, PlanPhase, PrescribedExercise, TrainingPlan
+from .models import (
+    PlannedSession,
+    PlanPhase,
+    PrescribedExercise,
+    TrainingPlan,
+    TrainingSession,
+)
 from .serializers import (
     PlannedSessionSerializer,
     PlanPhaseSerializer,
     PrescribedExerciseSerializer,
     PrescriptionOrderSerializer,
     TrainingPlanSerializer,
+    TrainingSessionSerializer,
 )
 from .services import (
     activate_plan,
@@ -194,3 +201,8 @@ class PrescribedExerciseViewSet(PlanContentViewSet[PrescribedExercise]):
         order.is_valid(raise_exception=True)
         arrange_prescriptions(self.session, order.validated_data)
         return Response(self.get_serializer(self.get_queryset(), many=True).data)
+
+
+class TrainingSessionViewSet(OwnedModelViewSet[TrainingSession]):
+    queryset = TrainingSession.objects.prefetch_related("sets")
+    serializer_class = TrainingSessionSerializer

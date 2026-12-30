@@ -5,6 +5,7 @@ from .views import (
     PlanPhaseViewSet,
     PrescribedExerciseViewSet,
     TrainingPlanViewSet,
+    TrainingSessionViewSet,
 )
 
 
@@ -23,5 +24,6 @@ router.register(
     PrescribedExerciseViewSet,
     basename="prescribed-exercise",
 )
+router.register("sessions", TrainingSessionViewSet, basename="training-session")
 
 urlpatterns = router.urls
