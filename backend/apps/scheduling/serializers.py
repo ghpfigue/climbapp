@@ -1,10 +1,12 @@
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
 
 from apps.resources.models import Location
 from apps.resources.serializers import AthleteLocationField
 
-from .models import RecurringActivity
+from .constraints import PARAMETER_SERIALIZERS, validate_constraint_parameters
+from .models import RecurringActivity, ScheduleConstraint
 
 
 class RecurringActivitySerializer(serializers.ModelSerializer):
@@ -87,3 +89,74 @@ class RecurringActivitySerializer(serializers.ModelSerializer):
                 {"ends_on": _("The end date cannot be before the start date.")}
             )
         return attrs
+
+
+@extend_schema_field(
+    PolymorphicProxySerializer(
+        component_name="ScheduleConstraintParameters",
+        serializers=list(PARAMETER_SERIALIZERS.values()),
+        resource_type_field_name=None,
+    )
+)
+class ConstraintParametersField(serializers.JSONField):
+    """Parameters whose schema depends on the constraint type."""
+
+
+class ScheduleConstraintSerializer(serializers.ModelSerializer):
+    parameters = ConstraintParametersField(
+        help_text="Parameters of the constraint type. An update replaces all of them."
+    )
+
+    class Meta:
+        model = ScheduleConstraint
+        fields = [
+            "id",
+            "owner",
+            "type",
+            "severity",
+            "parameters",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "owner", "created_at", "updated_at"]
+        extra_kwargs = {
+            "type": {
+                "help_text": "rest_days: days without training. max_duration: maximum "
+                "training time, once per severity. time_window: when to train."
+            },
+            "severity": {
+                "help_text": "hard: the planner must comply. soft: a preference that can yield."
+            },
+        }
+
+    def validate(self, attrs):
+        # A partial update can change the type alone, so check the resulting whole.
+        constraint_type = attrs.get("type", getattr(self.instance, "type", None))
+        severity = attrs.get("severity", getattr(self.instance, "severity", None))
+        parameters = attrs.get("parameters", getattr(self.instance, "parameters", None))
+        try:
+            attrs["parameters"] = validate_constraint_parameters(
+                constraint_type, parameters
+            )
+        except serializers.ValidationError as exc:
+            raise serializers.ValidationError({"parameters": exc.detail}) from None
+        if constraint_type == ScheduleConstraint.Type.MAX_DURATION:
+            self.validate_single_max_duration(severity)
+        return attrs
+
+    def validate_single_max_duration(self, severity):
+        duplicates = ScheduleConstraint.objects.filter(
+            owner=self.context["request"].user,
+            type=ScheduleConstraint.Type.MAX_DURATION,
+            severity=severity,
+        )
+        if self.instance is not None:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise serializers.ValidationError(
+                {
+                    "type": _(
+                        "You already have a maximum duration with this severity. Edit it instead."
+                    )
+                }
+            )

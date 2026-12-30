@@ -93,6 +93,8 @@ SPECTACULAR_SETTINGS = {
         "CapabilityUnitEnum": "apps.profile.models.CapabilityMeasurement.Unit",
         "CapabilityConfidenceEnum": "apps.profile.models.CapabilityMeasurement.Confidence",
         "CapabilityStatusEnum": "apps.profile.capabilities.Status",
+        "ScheduleConstraintTypeEnum": "apps.scheduling.models.ScheduleConstraint.Type",
+        "ConstraintSeverityEnum": "apps.scheduling.models.ScheduleConstraint.Severity",
     },
 }
 

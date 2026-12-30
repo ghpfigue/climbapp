@@ -92,3 +92,37 @@ class RecurringActivity(OwnedModel):
     @property
     def is_reschedulable(self) -> bool:
         return not self.is_locked and self.flexibility == self.Flexibility.FLEXIBLE
+
+
+class ScheduleConstraint(OwnedModel):
+    """A limit (hard) or preference (soft) that the planner reads.
+
+    `constraints.py` defines the parameters of each type. Weekdays and times are
+    local to the athlete's profile time zone.
+    """
+
+    class Type(models.TextChoices):
+        REST_DAYS = "rest_days", "Rest days"
+        MAX_DURATION = "max_duration", "Maximum duration"
+        TIME_WINDOW = "time_window", "Time window"
+
+    class Severity(models.TextChoices):
+        HARD = "hard", "Hard"
+        SOFT = "soft", "Soft"
+
+    type = models.CharField(max_length=16, choices=Type.choices)
+    severity = models.CharField(max_length=4, choices=Severity.choices)
+    parameters = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            # Split across rows, a daily maximum could exceed the weekly one.
+            models.UniqueConstraint(
+                fields=["owner", "severity"],
+                condition=models.Q(type="max_duration"),
+                name="schedule_constraint_unique_max_duration",
+            ),
+        ]
