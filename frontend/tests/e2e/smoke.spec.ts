@@ -16,7 +16,7 @@ test('el layout muestra la navegación en español', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Navegación principal' })
   await expect(nav).toBeVisible()
 
-  for (const label of ['Inicio', 'Sesiones', 'Escalada', 'Ajustes']) {
+  for (const label of ['Inicio', 'Sesiones', 'Escalada', 'Ubicaciones', 'Ajustes']) {
     await expect(nav.getByRole('link', { name: label })).toBeVisible()
   }
 
@@ -31,7 +31,7 @@ test('el selector de idioma muestra los textos del layout en inglés', async ({ 
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
   await expect(nav).toBeVisible()
 
-  for (const label of ['Home', 'Sessions', 'Climbing', 'Settings']) {
+  for (const label of ['Home', 'Sessions', 'Climbing', 'Locations', 'Settings']) {
     await expect(nav.getByRole('link', { name: label })).toBeVisible()
   }
 

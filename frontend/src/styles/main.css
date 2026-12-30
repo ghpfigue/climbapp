@@ -512,6 +512,183 @@ body {
   color: var(--color-text);
 }
 
+/* Ubicaciones y equipamiento */
+.form-field--group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-field--group > legend {
+  padding: 0;
+}
+
+.form-field--group > .button {
+  margin-top: var(--space-xs);
+}
+
+.form-field__optional {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.form-field__error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+.form-field [aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.form-field .checkbox-field {
+  align-items: center;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.form-field .checkbox-field input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  column-gap: var(--space-md);
+}
+
+.value-row {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.value-row > .button {
+  flex: 0 0 auto;
+}
+
+.form-error__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.form-error__list {
+  margin: 0;
+  padding-left: var(--space-md);
+}
+
+.form-error__list li {
+  padding: var(--space-xs) 0;
+}
+
+.form-error__list a {
+  color: inherit;
+}
+
+.editable-list + .editable-list {
+  margin-top: var(--space-md);
+}
+
+.form-error__detail {
+  display: block;
+  font-weight: 700;
+}
+
+.resource-form,
+.editable-list,
+.item-availability__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.editable-list > p,
+.editable-list__title,
+.editable-list__name,
+.confirm-delete p,
+.view > [role='status'] {
+  margin: 0;
+}
+
+/* La región de estado queda en el documento para que se anuncien sus cambios. */
+.editable-list > [role='status']:empty,
+.view > [role='status']:empty {
+  margin-top: calc(-1 * var(--space-md));
+}
+
+.editable-list__title {
+  font-size: 1.1rem;
+}
+
+h3.editable-list__title,
+h4.editable-list__title,
+.editable-list__name {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.editable-list__entries,
+.link-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editable-list__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.confirm-delete {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.property-list {
+  margin: 0;
+}
+
+.property-list dd {
+  margin: 0;
+}
+
+.item-availability summary {
+  padding: 10px 0;
+  color: var(--color-brand);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.item-availability__content {
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-border);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Avisos de conectividad y actualización de la PWA */
 .pwa-status {
   position: fixed;

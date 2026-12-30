@@ -40,7 +40,7 @@ describe('layout principal', () => {
     expect(nav.attributes('aria-label')).toBe('Navegación principal')
 
     const labels = wrapper.findAll('.app-nav__label').map((label) => label.text())
-    expect(labels).toEqual(['Inicio', 'Sesiones', 'Escalada', 'Ajustes'])
+    expect(labels).toEqual(['Inicio', 'Sesiones', 'Escalada', 'Ubicaciones', 'Ajustes'])
   })
 
   it('cambia todos los textos del layout al inglés', async () => {
@@ -51,7 +51,7 @@ describe('layout principal', () => {
     await nextTick()
 
     const labels = wrapper.findAll('.app-nav__label').map((label) => label.text())
-    expect(labels).toEqual(['Home', 'Sessions', 'Climbing', 'Settings'])
+    expect(labels).toEqual(['Home', 'Sessions', 'Climbing', 'Locations', 'Settings'])
     expect(wrapper.text()).not.toContain('Inicio')
     expect(wrapper.text()).not.toContain('Sesiones')
   })
