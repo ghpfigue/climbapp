@@ -1,5 +1,5 @@
 *
 !app/
-!app/*.py
-app/__pycache__/
+!app/**/*.py
+**/__pycache__/
 !requirements.txt

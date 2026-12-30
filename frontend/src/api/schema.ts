@@ -892,6 +892,99 @@ export interface paths {
         patch: operations["schedule_temporary_modifications_partial_update"];
         trace?: never;
     };
+    "/api/training/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["training_plans_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["training_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["training_plans_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["training_plans_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["training_plans_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["training_plans_partial_update"];
+        trace?: never;
+    };
+    "/api/training/plans/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Activate the plan and archive the one that was active. */
+        post: operations["training_plans_activate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/plans/{plan_pk}/phases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The phases of a plan as a flat list; `parent` gives the nesting. */
+        get: operations["training_plans_phases_list"];
+        put?: never;
+        /** @description The phases of a plan as a flat list; `parent` gives the nesting. */
+        post: operations["training_plans_phases_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/plans/{plan_pk}/phases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The phases of a plan as a flat list; `parent` gives the nesting. */
+        get: operations["training_plans_phases_retrieve"];
+        /** @description The phases of a plan as a flat list; `parent` gives the nesting. */
+        put: operations["training_plans_phases_update"];
+        post?: never;
+        /** @description The phases of a plan as a flat list; `parent` gives the nesting. */
+        delete: operations["training_plans_phases_destroy"];
+        options?: never;
+        head?: never;
+        /** @description The phases of a plan as a flat list; `parent` gives the nesting. */
+        patch: operations["training_plans_phases_partial_update"];
+        trace?: never;
+    };
     "/api/training/sessions": {
         parameters: {
             query?: never;
@@ -1926,6 +2019,37 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
         };
+        /** @description Needs the plan, locked when writing, in the context. */
+        PatchedPlanPhase: {
+            readonly id?: number;
+            readonly plan?: number;
+            /** @description Phase that contains it: a macrocycle for mesocycles and a mesocycle for microcycles. Null for macrocycles. */
+            parent?: number | null;
+            /**
+             * @description It cannot change after the phase is created.
+             *
+             *     * `macrocycle` - Macrocycle
+             *     * `mesocycle` - Mesocycle
+             *     * `microcycle` - Microcycle
+             */
+            type?: components["schemas"]["PlanPhaseTypeEnum"];
+            name?: string;
+            description?: string;
+            /**
+             * Format: date
+             * @description First civil date, within the phase or plan that contains it.
+             */
+            starts_on?: string;
+            /**
+             * Format: date
+             * @description Last civil date, inclusive. Phases with the same parent cannot share dates.
+             */
+            ends_on?: string;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedRecurringActivity: {
             readonly id?: number;
             readonly owner?: number;
@@ -2027,6 +2151,42 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
         };
+        PatchedTrainingPlan: {
+            readonly id?: number;
+            readonly owner?: number;
+            name?: string;
+            description?: string;
+            /**
+             * Format: date
+             * @description First civil date of the plan.
+             */
+            starts_on?: string;
+            /**
+             * Format: date
+             * @description Last civil date of the plan, inclusive.
+             */
+            ends_on?: string;
+            /**
+             * @description Plans start as draft. Activating one archives the active one.
+             *
+             *     * `draft` - Draft
+             *     * `active` - Active
+             *     * `archived` - Archived
+             */
+            readonly status?: components["schemas"]["TrainingPlanStatusEnum"];
+            /**
+             * @description How the plan was created: by hand, from a template or by AI.
+             *
+             *     * `manual` - Manual
+             *     * `template` - Template
+             *     * `ai` - AI
+             */
+            readonly origin?: components["schemas"]["TrainingPlanOriginEnum"];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedTrainingSession: {
             readonly id?: number;
             readonly owner?: number;
@@ -2106,6 +2266,44 @@ export interface components {
          * @enum {string}
          */
         PersonalExportStatusEnum: "pending" | "ready" | "failed";
+        /** @description Needs the plan, locked when writing, in the context. */
+        PlanPhase: {
+            readonly id: number;
+            readonly plan: number;
+            /** @description Phase that contains it: a macrocycle for mesocycles and a mesocycle for microcycles. Null for macrocycles. */
+            parent?: number | null;
+            /**
+             * @description It cannot change after the phase is created.
+             *
+             *     * `macrocycle` - Macrocycle
+             *     * `mesocycle` - Mesocycle
+             *     * `microcycle` - Microcycle
+             */
+            type: components["schemas"]["PlanPhaseTypeEnum"];
+            name: string;
+            description?: string;
+            /**
+             * Format: date
+             * @description First civil date, within the phase or plan that contains it.
+             */
+            starts_on: string;
+            /**
+             * Format: date
+             * @description Last civil date, inclusive. Phases with the same parent cannot share dates.
+             */
+            ends_on: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `macrocycle` - Macrocycle
+         *     * `mesocycle` - Mesocycle
+         *     * `microcycle` - Microcycle
+         * @enum {string}
+         */
+        PlanPhaseTypeEnum: "macrocycle" | "mesocycle" | "microcycle";
         /**
          * @description * `preferred` - Preferred
          *     * `excluded` - Excluded
@@ -2309,6 +2507,56 @@ export interface components {
              */
             end_time: string;
         };
+        TrainingPlan: {
+            readonly id: number;
+            readonly owner: number;
+            name: string;
+            description?: string;
+            /**
+             * Format: date
+             * @description First civil date of the plan.
+             */
+            starts_on: string;
+            /**
+             * Format: date
+             * @description Last civil date of the plan, inclusive.
+             */
+            ends_on: string;
+            /**
+             * @description Plans start as draft. Activating one archives the active one.
+             *
+             *     * `draft` - Draft
+             *     * `active` - Active
+             *     * `archived` - Archived
+             */
+            readonly status: components["schemas"]["TrainingPlanStatusEnum"];
+            /**
+             * @description How the plan was created: by hand, from a template or by AI.
+             *
+             *     * `manual` - Manual
+             *     * `template` - Template
+             *     * `ai` - AI
+             */
+            readonly origin: components["schemas"]["TrainingPlanOriginEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `manual` - Manual
+         *     * `template` - Template
+         *     * `ai` - AI
+         * @enum {string}
+         */
+        TrainingPlanOriginEnum: "manual" | "template" | "ai";
+        /**
+         * @description * `draft` - Draft
+         *     * `active` - Active
+         *     * `archived` - Archived
+         * @enum {string}
+         */
+        TrainingPlanStatusEnum: "draft" | "active" | "archived";
         TrainingSession: {
             readonly id: number;
             readonly owner: number;
@@ -5615,6 +5863,313 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemporaryModification"];
+                };
+            };
+        };
+    };
+    training_plans_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingPlan"][];
+                };
+            };
+        };
+    };
+    training_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingPlan"];
+                "application/x-www-form-urlencoded": components["schemas"]["TrainingPlan"];
+                "multipart/form-data": components["schemas"]["TrainingPlan"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingPlan"];
+                };
+            };
+        };
+    };
+    training_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingPlan"];
+                };
+            };
+        };
+    };
+    training_plans_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingPlan"];
+                "application/x-www-form-urlencoded": components["schemas"]["TrainingPlan"];
+                "multipart/form-data": components["schemas"]["TrainingPlan"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingPlan"];
+                };
+            };
+        };
+    };
+    training_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    training_plans_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTrainingPlan"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTrainingPlan"];
+                "multipart/form-data": components["schemas"]["PatchedTrainingPlan"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingPlan"];
+                };
+            };
+        };
+    };
+    training_plans_activate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingPlan"];
+                };
+            };
+        };
+    };
+    training_plans_phases_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPhase"][];
+                };
+            };
+        };
+    };
+    training_plans_phases_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPhase"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanPhase"];
+                "multipart/form-data": components["schemas"]["PlanPhase"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPhase"];
+                };
+            };
+        };
+    };
+    training_plans_phases_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPhase"];
+                };
+            };
+        };
+    };
+    training_plans_phases_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPhase"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanPhase"];
+                "multipart/form-data": components["schemas"]["PlanPhase"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPhase"];
+                };
+            };
+        };
+    };
+    training_plans_phases_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    training_plans_phases_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPlanPhase"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPlanPhase"];
+                "multipart/form-data": components["schemas"]["PatchedPlanPhase"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPhase"];
                 };
             };
         };
