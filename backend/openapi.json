@@ -4381,6 +4381,44 @@
         }
       }
     },
+    "/api/schedule/free-time": {
+      "get": {
+        "operationId": "schedule_free_time_retrieve",
+        "description": "When the athlete can still train on a date.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Date in the athlete's time zone.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreeTime"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/schedule/occasional-activities": {
       "get": {
         "operationId": "schedule_occasional_activities_list",
@@ -4624,6 +4662,57 @@
         "responses": {
           "204": {
             "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/schedule/occurrences": {
+      "get": {
+        "operationId": "schedule_occurrences_list",
+        "description": "The schedule of a range of dates, with temporary modifications applied.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ends_on",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last date, inclusive. The range covers up to 92 days.",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "starts_on",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First date, in the athlete's time zone.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Occurrence"
+                  }
+                }
+              }
+            },
+            "description": ""
           }
         }
       }
@@ -6380,6 +6469,50 @@
         "type": "string",
         "description": "* `fixed` - Fixed\n* `flexible` - Flexible"
       },
+      "FreeSlot": {
+        "type": "object",
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Exclusive."
+          }
+        },
+        "required": [
+          "ends_at",
+          "starts_at"
+        ]
+      },
+      "FreeTime": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreeSlot"
+            },
+            "description": "Time without activities that the hard constraints allow, in the athlete's time zone. Empty on rest days or without training time left."
+          },
+          "remaining_training_s": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Training time left under the hard daily and weekly maximums, in seconds. The slots can add up to more. Null means no maximum."
+          }
+        },
+        "required": [
+          "date",
+          "remaining_training_s",
+          "slots"
+        ]
+      },
       "GrantConsent": {
         "type": "object",
         "properties": {
@@ -6702,6 +6835,112 @@
           "start_time",
           "type",
           "updated_at"
+        ]
+      },
+      "Occurrence": {
+        "type": "object",
+        "properties": {
+          "occurrence": {
+            "$ref": "#/components/schemas/OccurrenceReference"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActivityTypeEnum"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start in the athlete's time zone, with its UTC offset."
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End in the athlete's time zone, exclusive."
+          },
+          "duration_s": {
+            "type": "integer"
+          },
+          "location": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "flexibility": {
+            "$ref": "#/components/schemas/FlexibilityEnum"
+          },
+          "is_locked": {
+            "type": "boolean"
+          },
+          "is_removable": {
+            "type": "boolean"
+          },
+          "is_replaceable": {
+            "type": "boolean"
+          },
+          "is_reschedulable": {
+            "type": "boolean"
+          },
+          "start_time_issue": {
+            "nullable": true,
+            "description": "Set when a clock change makes the local start time doubtful. ambiguous: it happens twice and the first one is used. nonexistent: it is skipped, so it moves forward as much as the clock. Otherwise null.\n\n* `ambiguous` - ambiguous\n* `nonexistent` - nonexistent",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StartTimeIssueEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "overlaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccurrenceReference"
+            },
+            "description": "Occurrences at the same time, even if they are outside the range. Consecutive ones do not overlap."
+          }
+        },
+        "required": [
+          "duration_s",
+          "ends_at",
+          "flexibility",
+          "is_locked",
+          "is_removable",
+          "is_replaceable",
+          "is_reschedulable",
+          "location",
+          "occurrence",
+          "overlaps",
+          "start_time_issue",
+          "starts_at",
+          "type"
+        ]
+      },
+      "OccurrenceReference": {
+        "type": "object",
+        "description": "Identifies an occurrence. It has no id because it is not stored.",
+        "properties": {
+          "recurring_activity": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Recurring activity it comes from. Null if it is occasional."
+          },
+          "occasional_activity": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Occasional activity it comes from. Null if it is recurring."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local date in the time zone of the activity, as used by temporary modifications. It can differ from the date of starts_at."
+          }
+        },
+        "required": [
+          "date",
+          "occasional_activity",
+          "recurring_activity"
         ]
       },
       "PatchedAthleteGoalUpdate": {
@@ -7821,6 +8060,14 @@
         ],
         "type": "string",
         "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
+      },
+      "StartTimeIssueEnum": {
+        "enum": [
+          "ambiguous",
+          "nonexistent"
+        ],
+        "type": "string",
+        "description": "* `ambiguous` - ambiguous\n* `nonexistent` - nonexistent"
       },
       "StatusD7aEnum": {
         "enum": [
