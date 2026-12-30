@@ -369,6 +369,51 @@ class OccurrenceReferenceSerializer(serializers.Serializer):
         return activity.pk if isinstance(activity, model) else None
 
 
+class AthleteOccasionalActivityField(serializers.PrimaryKeyRelatedField):
+    """Accept only the authenticated athlete's occasional activities."""
+
+    def get_queryset(self):
+        request = self.context.get("request")
+        if request is None or not request.user.is_authenticated:
+            return OccasionalActivity.objects.none()
+        return OccasionalActivity.objects.filter(owner=request.user)
+
+
+class CompletedOccurrenceSerializer(serializers.Serializer):
+    """Reference to the occurrence that a record completes.
+
+    `completions.resolve_completion` turns the validated reference into a completion.
+    """
+
+    recurring_activity = AthleteRecurringActivityField(
+        queryset=RecurringActivity.objects.none(),
+        required=False,
+        allow_null=True,
+        default=None,
+        help_text="Recurring activity it comes from. Null if it is occasional.",
+    )
+    occasional_activity = AthleteOccasionalActivityField(
+        queryset=OccasionalActivity.objects.none(),
+        required=False,
+        allow_null=True,
+        default=None,
+        help_text="Occasional activity it comes from. Null if it is recurring.",
+    )
+    date = CalendarDateField(
+        help_text="Local date in the time zone of the scheduled activity, as listed "
+        "in the schedule occurrences."
+    )
+
+    def validate(self, attrs):
+        if (attrs["recurring_activity"] is None) == (
+            attrs["occasional_activity"] is None
+        ):
+            raise serializers.ValidationError(
+                _("Select either a recurring or an occasional activity.")
+            )
+        return attrs
+
+
 class OccurrenceSerializer(serializers.Serializer):
     occurrence = OccurrenceReferenceSerializer(source="local")
     type = serializers.ChoiceField(
@@ -395,6 +440,9 @@ class OccurrenceSerializer(serializers.Serializer):
     is_replaceable = serializers.BooleanField(source="local.activity.is_replaceable")
     is_reschedulable = serializers.BooleanField(
         source="local.activity.is_reschedulable"
+    )
+    is_completed = serializers.BooleanField(
+        help_text="Whether the athlete recorded it as done."
     )
     start_time_issue = serializers.ChoiceField(
         choices=[(issue.value, issue.value) for issue in StartTimeIssue],

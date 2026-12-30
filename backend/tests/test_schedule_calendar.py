@@ -158,6 +158,7 @@ def test_expands_two_weeks_with_exceptions_in_the_athletes_time_zone(client, ath
         "is_removable": False,
         "is_replaceable": False,
         "is_reschedulable": False,
+        "is_completed": False,
         "start_time_issue": None,
         "overlaps": [],
     }

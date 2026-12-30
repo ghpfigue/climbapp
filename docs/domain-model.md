@@ -15,7 +15,7 @@ La columna «Puede depender de» indica los contextos cuyos contratos públicos 
 | `exercises` | Catálogo y versiones de ejercicios. `Exercise` contiene `ExerciseVersion`. | `identity` |
 | `training` | Prescripción de entrenamiento y registro de lo ejecutado. `TrainingPrescription` contiene `TrainingPrescriptionRevision` y `PrescribedExercise`. `TrainingSession` contiene `PerformedSet`. | `identity`, `exercises`, `scheduling` |
 | `climbing` | Catálogo de vías, objetivos de escalada e intentos. `ClimbingRoute` contiene `RouteVersion`. `ClimbingPrescription` contiene `ClimbingPrescriptionRevision` y `ClimbingTarget`. `ClimbingSession` contiene `ClimbingAttempt`. | `identity`, `resources`, `scheduling` |
-| `activity` | Registro de otras actividades y vista cronológica de lo realizado. `GeneralActivity`. | `identity`, `training`, `climbing` |
+| `activity` | Registro de otras actividades y vista cronológica de lo realizado. `GeneralActivity`. | `identity`, `scheduling`, `training`, `climbing` |
 | `assessments` | Definiciones de pruebas y resultados de una evaluación. `AssessmentProtocol` contiene `AssessmentProtocolVersion`. `Assessment` contiene `AssessmentResult`. | `identity`, `exercises` |
 | `nutrition` | Ingestas y referencias alimentarias vigentes al registrarlas. `FoodItem` contiene `FoodItemVersion`. `Intake` contiene `IntakeItem`. | `identity` |
 | `recovery` | Sueño y observaciones de recuperación. `SleepRecord` y `RecoveryCheckIn`. | `identity` |
@@ -68,6 +68,7 @@ El contexto dueño autoriza lecturas y escrituras. La persona titular y el actor
 | `RecurringActivity` | `id`, `athleteId`, `type`, `weekdays`, `startsOn`, `endsOn?`, `startTime`, `timeZone`, `durationS`, `locationId?`, `flexibility`, `isLocked` | Deportista | Días ISO (1 = lunes), hora local, zona IANA, s | Regla semanal `autorreportado`. |
 | `OccasionalActivity` | `id`, `athleteId`, `type`, `date`, `startTime`, `timeZone`, `durationS`, `locationId?`, `flexibility`, `isLocked` | Deportista | Fecha y hora locales, zona IANA, s | Actividad única `autorreportado`. |
 | `TemporaryModification` | `id`, `athleteId`, `recurringActivityId?`, `action`, `startsOn`, `endsOn`, `startTime?`, `durationS?`, `locationId?` | Deportista | Fechas y hora locales de la regla, s | Cambio temporal `autorreportado`. |
+| `OccurrenceCompletion` | `id`, `athleteId`, `recurringActivityId?`, `recurringDate?`, `occasionalActivityId?` | Deportista | Fecha local de la regla | Marca de realizada gestionada por el sistema al guardar el registro que la completa. |
 | `ScheduleConstraint` | `id`, `athleteId`, `type`, `severity`, `parameters` | Deportista | Días ISO, hora local de la zona del perfil, s | Restricción dura o preferencia blanda `autorreportado`. |
 | `CalendarEntry` | `id`, `athleteId`, `startsAt`, `endsAt`, `timeZone`, `status` | Deportista | Instantes UTC, zona IANA | Franja `autorreportado` al elegirla, `importado` desde un calendario o `inferido_por_ia` si proviene de una propuesta aceptada. |
 | `ResourceReservation` | `id`, `calendarEntryId`, `resourceId`, `status` | Deportista de la entrada | Intervalo UTC heredado de la entrada | Recurso elegido `autorreportado` o `importado` con la reserva. El intervalo conserva la procedencia de la entrada. |
@@ -77,6 +78,8 @@ El contexto dueño autoriza lecturas y escrituras. La persona titular y el actor
 `TemporaryModification` cancela ocurrencias recurrentes o cambia su horario, duración o ubicación entre dos fechas inclusive, sin tocar la regla. Se aplica al resolver la agenda, por lo que al terminar el rango vuelven los valores habituales. Sin `recurringActivityId` cancela todas las actividades recurrentes del rango y conserva las ocasionales. Si varias alcanzan la misma ocurrencia, una cancelación prevalece y, entre cambios, rige el valor más nuevo de cada campo. Para pasar una ocurrencia a otro día se la cancela y se agrega una `OccasionalActivity`.
 
 Al expandir la agenda, cada ocurrencia se convierte a instantes concretos en la zona del perfil y se marca con cuáles se solapa. La duración es tiempo real transcurrido. Si un cambio de huso vuelve ambigua la hora local de inicio, se toma el primer instante; si la hora no existe, se adelanta lo mismo que el reloj. En ambos casos la ocurrencia lo indica para que la persona pueda elegir otra hora. Las ocurrencias no se guardan.
+
+`OccurrenceCompletion` marca una ocurrencia como realizada, una sola vez. Una recurrente se identifica por su regla y su fecha local; una ocasional, por su actividad, y sigue realizada si se corrige la fecha. El registro de lo realizado apunta a la marca, de modo que `scheduling` no depende de los módulos que registran. Al borrar o desvincular el registro se borra la marca. Al borrar la actividad de la agenda, el registro se conserva sin vínculo.
 
 `ScheduleConstraint` valida `parameters` según `type` y los guarda normalizados. Cualquier tipo admite severidad `hard` (el planificador debe cumplirla) o `soft` (preferencia que puede ceder).
 
@@ -135,7 +138,9 @@ Un plan empieza en `draft`. Al activarlo pasa a `active` y el que estaba activo 
 
 | Entidad | Campos clave | Titular | Unidades y escalas | Procedencia del contenido |
 | --- | --- | --- | --- | --- |
-| `GeneralActivity` | `id`, `athleteId`, `kind`, `startedAt`, `endedAt?`, `distance?`, `elevationGain?`, `externalRecordKey?` | Deportista | Tipo categórico, instantes UTC, distancia y desnivel en m | Tipo y tiempos `autorreportado` o `importado`. Tiempos y distancias también pueden ser `medido`. Distancia o desnivel `estimado` si se aproximan. |
+| `GeneralActivity` | `id`, `athleteId`, `type`, `date`, `durationS`, `distanceM?`, `rpe?`, `provenance`, `source`, `externalId?`, `completionId?` | Deportista | Tipo categórico, fecha civil, s, m, RPE de 1 a 10 | Común a todo el registro: `autorreportado` si se ingresa a mano, `medido` por un dispositivo, `importado`, `calculado` o `estimado`. |
+
+`(athleteId, source, externalId)` es único y un registro repetido se rechaza. Sin `externalId` no se deduplica. Un `rpe` nulo significa intensidad desconocida.
 
 La vista cronológica es una proyección de lectura de `GeneralActivity`, `TrainingSession` y `ClimbingSession`. Lleva `athleteId`, `sourceContext`, `sourceId`, `sourceVersion`, `kind`, `startedAt`, `endedAt?` y conserva la procedencia de los campos copiados. La clave de un registro externo, si existe, incluye proveedor e identificador externo y es única por `(athleteId, externalRecordKey)` en el contexto que acepta la importación. La capa de aplicación enruta el registro a su contexto de origen según el tipo de actividad.
 

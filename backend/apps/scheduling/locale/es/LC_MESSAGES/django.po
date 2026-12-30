@@ -39,3 +39,12 @@ msgstr "Ya tenés una duración máxima con esta severidad. Editala en lugar de 
 #, python-format
 msgid "The range cannot exceed %(days)d days."
 msgstr "El rango no puede superar los %(days)d días."
+
+msgid "Select either a recurring or an occasional activity."
+msgstr "Elegí una actividad recurrente o una ocasional."
+
+msgid "The activity does not take place on that date."
+msgstr "La actividad no se realiza en esa fecha."
+
+msgid "This scheduled activity is already recorded as done."
+msgstr "Esta actividad de la agenda ya figura como realizada."
