@@ -43,6 +43,13 @@ def test_normalizes_and_converts_back(amount, source, canonical, expected):
     assert abs(quantity.to(source, decimal_places=3) - Decimal(amount)) <= Decimal("0.001")
 
 
+def test_converts_between_millimeters_and_meters():
+    depth = Quantity.from_value(10, "mm", canonical_unit="m", decimal_places=6)
+
+    assert depth == Quantity(Decimal("0.01"), Unit.METER)
+    assert depth.to("mm", decimal_places=0) == 10
+
+
 def test_uses_field_precision_and_rounds_ties_to_even():
     with localcontext() as context:
         context.prec = 2
