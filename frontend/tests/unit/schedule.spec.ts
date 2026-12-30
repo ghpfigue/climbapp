@@ -31,6 +31,7 @@ function occurrence(date: string, overrides: Partial<Occurrence> = {}): Occurren
     is_removable: true,
     is_replaceable: true,
     is_reschedulable: true,
+    is_completed: false,
     start_time_issue: null,
     overlaps: [],
     ...overrides,

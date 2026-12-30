@@ -5,6 +5,44 @@
  */
 
 export interface paths {
+    "/api/activity/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["activity_activities_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["activity_activities_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activity/activities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["activity_activities_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["activity_activities_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["activity_activities_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["activity_activities_partial_update"];
+        trace?: never;
+    };
     "/api/audit/events/": {
         parameters: {
             query?: never;
@@ -1375,6 +1413,22 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        /**
+         * @description Reference to the occurrence that a record completes.
+         *
+         *     `completions.resolve_completion` turns the validated reference into a completion.
+         */
+        CompletedOccurrence: {
+            /** @description Recurring activity it comes from. Null if it is occasional. */
+            recurring_activity?: number | null;
+            /** @description Occasional activity it comes from. Null if it is recurring. */
+            occasional_activity?: number | null;
+            /**
+             * Format: date
+             * @description Local date in the time zone of the scheduled activity, as listed in the schedule occurrences.
+             */
+            date: string;
+        };
         ConsentState: {
             type: components["schemas"]["Type482Enum"];
             current_version: number;
@@ -1596,6 +1650,70 @@ export interface components {
             /** @description Training time left under the hard daily and weekly maximums, in seconds. The slots can add up to more. Null means no maximum. */
             remaining_training_s: number | null;
         };
+        GeneralActivity: {
+            readonly id: number;
+            readonly owner: number;
+            type: components["schemas"]["GeneralActivityTypeEnum"];
+            /**
+             * Format: date
+             * @description Civil date of the activity. It cannot be in the future.
+             */
+            date: string;
+            /** @description Duration in seconds. */
+            duration_s: number;
+            /**
+             * Format: decimal
+             * @description Distance in meters, if it applies.
+             */
+            distance_m?: string | null;
+            /** @description Intensity as rating of perceived exertion, from 1 to 10. Null means unknown. */
+            rpe?: number | null;
+            /**
+             * @description Where the data comes from. self_reported: entered manually. measured: recorded by a device.
+             *
+             *     * `self_reported` - Entered manually
+             *     * `measured` - Measured by a device
+             *     * `imported` - Imported
+             *     * `calculated` - Calculated
+             *     * `estimated` - Estimated
+             */
+            provenance?: components["schemas"]["GeneralActivityProvenanceEnum"];
+            /**
+             * @description Provider or device that identifies the activity.
+             * @default manual
+             */
+            source: string;
+            /** @description Identifier in the source, used with it to reject duplicates. */
+            external_id?: string | null;
+            /** @description Schedule occurrence that this activity completes. Null unlinks it. */
+            occurrence?: components["schemas"]["CompletedOccurrence"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `self_reported` - Entered manually
+         *     * `measured` - Measured by a device
+         *     * `imported` - Imported
+         *     * `calculated` - Calculated
+         *     * `estimated` - Estimated
+         * @enum {string}
+         */
+        GeneralActivityProvenanceEnum: "self_reported" | "measured" | "imported" | "calculated" | "estimated";
+        /**
+         * @description * `running` - Running
+         *     * `cycling` - Cycling
+         *     * `swimming` - Swimming
+         *     * `walking` - Walking
+         *     * `hiking` - Hiking
+         *     * `rowing` - Rowing
+         *     * `yoga` - Yoga
+         *     * `team_sport` - Team sport
+         *     * `other_sport` - Other sport
+         * @enum {string}
+         */
+        GeneralActivityTypeEnum: "running" | "cycling" | "swimming" | "walking" | "hiking" | "rowing" | "yoga" | "team_sport" | "other_sport";
         GrantConsent: {
             type: components["schemas"]["Type482Enum"];
             version: number;
@@ -1747,6 +1865,8 @@ export interface components {
             is_removable: boolean;
             is_replaceable: boolean;
             is_reschedulable: boolean;
+            /** @description Whether the athlete recorded it as done. */
+            is_completed: boolean;
             /**
              * @description Set when a clock change makes the local start time doubtful. ambiguous: it happens twice and the first one is used. nonexistent: it is skipped, so it moves forward as much as the clock. Otherwise null.
              *
@@ -1954,6 +2074,48 @@ export interface components {
             movement_pattern?: (components["schemas"]["RestrictedMovementPatternsEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             preference_type?: components["schemas"]["PreferenceTypeEnum"];
             readonly constraint_type?: components["schemas"]["ConstraintSeverityEnum"];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedGeneralActivity: {
+            readonly id?: number;
+            readonly owner?: number;
+            type?: components["schemas"]["GeneralActivityTypeEnum"];
+            /**
+             * Format: date
+             * @description Civil date of the activity. It cannot be in the future.
+             */
+            date?: string;
+            /** @description Duration in seconds. */
+            duration_s?: number;
+            /**
+             * Format: decimal
+             * @description Distance in meters, if it applies.
+             */
+            distance_m?: string | null;
+            /** @description Intensity as rating of perceived exertion, from 1 to 10. Null means unknown. */
+            rpe?: number | null;
+            /**
+             * @description Where the data comes from. self_reported: entered manually. measured: recorded by a device.
+             *
+             *     * `self_reported` - Entered manually
+             *     * `measured` - Measured by a device
+             *     * `imported` - Imported
+             *     * `calculated` - Calculated
+             *     * `estimated` - Estimated
+             */
+            provenance?: components["schemas"]["GeneralActivityProvenanceEnum"];
+            /**
+             * @description Provider or device that identifies the activity.
+             * @default manual
+             */
+            source: string;
+            /** @description Identifier in the source, used with it to reject duplicates. */
+            external_id?: string | null;
+            /** @description Schedule occurrence that this activity completes. Null unlinks it. */
+            occurrence?: components["schemas"]["CompletedOccurrence"] | null;
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -2635,6 +2797,149 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    activity_activities_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralActivity"][];
+                };
+            };
+        };
+    };
+    activity_activities_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneralActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["GeneralActivity"];
+                "multipart/form-data": components["schemas"]["GeneralActivity"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralActivity"];
+                };
+            };
+        };
+    };
+    activity_activities_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este general activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralActivity"];
+                };
+            };
+        };
+    };
+    activity_activities_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este general activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneralActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["GeneralActivity"];
+                "multipart/form-data": components["schemas"]["GeneralActivity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralActivity"];
+                };
+            };
+        };
+    };
+    activity_activities_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este general activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    activity_activities_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este general activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGeneralActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGeneralActivity"];
+                "multipart/form-data": components["schemas"]["PatchedGeneralActivity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralActivity"];
+                };
+            };
+        };
+    };
     audit_events_list: {
         parameters: {
             query?: never;

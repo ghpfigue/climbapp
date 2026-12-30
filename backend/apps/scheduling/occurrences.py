@@ -3,10 +3,17 @@ from datetime import UTC, date, datetime, time, timedelta
 from enum import StrEnum
 from zoneinfo import ZoneInfo
 
+from django.db.models import Q
+
 from apps.profile.services import athlete_time_zone
 from apps.resources.models import Location
 
-from .models import OccasionalActivity, RecurringActivity, TemporaryModification
+from .models import (
+    OccasionalActivity,
+    OccurrenceCompletion,
+    RecurringActivity,
+    TemporaryModification,
+)
 
 # An occurrence lasts up to 24 hours, so one that reaches the range, or overlaps
 # another that does, starts at most two days away. Time zones shift dates by two more.
@@ -41,6 +48,7 @@ class Occurrence:
     start_time_issue: StartTimeIssue | None
     # May include occurrences outside the requested range.
     overlaps: tuple[LocalOccurrence, ...] = ()
+    is_completed: bool = False
 
 
 def expand_schedule(owner, first: date, last: date) -> list[Occurrence]:
@@ -62,6 +70,7 @@ def expand_schedule(owner, first: date, last: date) -> list[Occurrence]:
         ends_at = starts_at + timedelta(seconds=local.duration_s)
         occurrences.append(Occurrence(local, starts_at, ends_at, issue))
     occurrences.sort(key=lambda item: item.starts_at)
+    completed = _completed_keys(owner, first - MARGIN, last + MARGIN)
 
     return [
         replace(
@@ -69,10 +78,28 @@ def expand_schedule(owner, first: date, last: date) -> list[Occurrence]:
             starts_at=item.starts_at.astimezone(athlete_zone),
             ends_at=item.ends_at.astimezone(athlete_zone),
             overlaps=overlaps,
+            is_completed=_completion_key(item.local) in completed,
         )
         for item, overlaps in zip(occurrences, _overlaps(occurrences), strict=True)
         if item.starts_at < range_end and item.ends_at > range_start
     ]
+
+
+def _completion_key(local: LocalOccurrence) -> tuple[int | None, int | None, date | None]:
+    """The columns that identify the occurrence in `OccurrenceCompletion`."""
+    if isinstance(local.activity, OccasionalActivity):
+        return None, local.activity.pk, None
+    return local.activity.pk, None, local.date
+
+
+def _completed_keys(owner, first: date, last: date):
+    return set(
+        OccurrenceCompletion.objects.filter(
+            Q(recurring_date__range=(first, last))
+            | Q(occasional_activity__date__range=(first, last)),
+            owner=owner,
+        ).values_list("recurring_activity_id", "occasional_activity_id", "recurring_date")
+    )
 
 
 def day_bounds(first: date, last: date, zone: ZoneInfo) -> tuple[datetime, datetime]:

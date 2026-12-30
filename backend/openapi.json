@@ -5,6 +5,253 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/activity/activities": {
+      "get": {
+        "operationId": "activity_activities_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "activity"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GeneralActivity"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "activity_activities_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "activity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/activity/activities/{id}": {
+      "get": {
+        "operationId": "activity_activities_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este general activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "activity"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "activity_activities_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este general activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "activity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "activity_activities_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este general activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "activity"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedGeneralActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedGeneralActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedGeneralActivity"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "activity_activities_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este general activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "activity"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/audit/events/": {
       "get": {
         "operationId": "audit_events_list",
@@ -6747,6 +6994,30 @@
           "updated_at"
         ]
       },
+      "CompletedOccurrence": {
+        "type": "object",
+        "description": "Reference to the occurrence that a record completes.\n\n`completions.resolve_completion` turns the validated reference into a completion.",
+        "properties": {
+          "recurring_activity": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Recurring activity it comes from. Null if it is occasional."
+          },
+          "occasional_activity": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Occasional activity it comes from. Null if it is recurring."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local date in the time zone of the scheduled activity, as listed in the schedule occurrences."
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
       "ConsentState": {
         "type": "object",
         "properties": {
@@ -7343,6 +7614,121 @@
           "slots"
         ]
       },
+      "GeneralActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/GeneralActivityTypeEnum"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date of the activity. It cannot be in the future."
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 1,
+            "description": "Duration in seconds."
+          },
+          "distance_m": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,7}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Distance in meters, if it applies."
+          },
+          "rpe": {
+            "type": "integer",
+            "maximum": 10,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Intensity as rating of perceived exertion, from 1 to 10. Null means unknown."
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GeneralActivityProvenanceEnum"
+              }
+            ],
+            "description": "Where the data comes from. self_reported: entered manually. measured: recorded by a device.\n\n* `self_reported` - Entered manually\n* `measured` - Measured by a device\n* `imported` - Imported\n* `calculated` - Calculated\n* `estimated` - Estimated"
+          },
+          "source": {
+            "type": "string",
+            "default": "manual",
+            "description": "Provider or device that identifies the activity.",
+            "maxLength": 64
+          },
+          "external_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Identifier in the source, used with it to reject duplicates.",
+            "maxLength": 255
+          },
+          "occurrence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompletedOccurrence"
+              }
+            ],
+            "nullable": true,
+            "description": "Schedule occurrence that this activity completes. Null unlinks it."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "date",
+          "duration_s",
+          "id",
+          "owner",
+          "type",
+          "updated_at"
+        ]
+      },
+      "GeneralActivityProvenanceEnum": {
+        "enum": [
+          "self_reported",
+          "measured",
+          "imported",
+          "calculated",
+          "estimated"
+        ],
+        "type": "string",
+        "description": "* `self_reported` - Entered manually\n* `measured` - Measured by a device\n* `imported` - Imported\n* `calculated` - Calculated\n* `estimated` - Estimated"
+      },
+      "GeneralActivityTypeEnum": {
+        "enum": [
+          "running",
+          "cycling",
+          "swimming",
+          "walking",
+          "hiking",
+          "rowing",
+          "yoga",
+          "team_sport",
+          "other_sport"
+        ],
+        "type": "string",
+        "description": "* `running` - Running\n* `cycling` - Cycling\n* `swimming` - Swimming\n* `walking` - Walking\n* `hiking` - Hiking\n* `rowing` - Rowing\n* `yoga` - Yoga\n* `team_sport` - Team sport\n* `other_sport` - Other sport"
+      },
       "GrantConsent": {
         "type": "object",
         "properties": {
@@ -7709,6 +8095,10 @@
           "is_reschedulable": {
             "type": "boolean"
           },
+          "is_completed": {
+            "type": "boolean",
+            "description": "Whether the athlete recorded it as done."
+          },
           "start_time_issue": {
             "nullable": true,
             "description": "Set when a clock change makes the local start time doubtful. ambiguous: it happens twice and the first one is used. nonexistent: it is skipped, so it moves forward as much as the clock. Otherwise null.\n\n* `ambiguous` - ambiguous\n* `nonexistent` - nonexistent",
@@ -7733,6 +8123,7 @@
           "duration_s",
           "ends_at",
           "flexibility",
+          "is_completed",
           "is_locked",
           "is_removable",
           "is_replaceable",
@@ -8210,6 +8601,86 @@
               }
             ],
             "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedGeneralActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/GeneralActivityTypeEnum"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date of the activity. It cannot be in the future."
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 2147483647,
+            "minimum": 1,
+            "description": "Duration in seconds."
+          },
+          "distance_m": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,7}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Distance in meters, if it applies."
+          },
+          "rpe": {
+            "type": "integer",
+            "maximum": 10,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Intensity as rating of perceived exertion, from 1 to 10. Null means unknown."
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GeneralActivityProvenanceEnum"
+              }
+            ],
+            "description": "Where the data comes from. self_reported: entered manually. measured: recorded by a device.\n\n* `self_reported` - Entered manually\n* `measured` - Measured by a device\n* `imported` - Imported\n* `calculated` - Calculated\n* `estimated` - Estimated"
+          },
+          "source": {
+            "type": "string",
+            "default": "manual",
+            "description": "Provider or device that identifies the activity.",
+            "maxLength": 64
+          },
+          "external_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Identifier in the source, used with it to reject duplicates.",
+            "maxLength": 255
+          },
+          "occurrence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompletedOccurrence"
+              }
+            ],
+            "nullable": true,
+            "description": "Schedule occurrence that this activity completes. Null unlinks it."
           },
           "created_at": {
             "type": "string",
