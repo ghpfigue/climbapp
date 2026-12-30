@@ -1,10 +1,23 @@
-from drf_spectacular.utils import extend_schema
+from django.db import transaction
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework.response import Response
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.identity.viewsets import OwnedModelViewSet
 
-from .models import EquipmentItem, EquipmentType, Location
+from .models import (
+    AvailabilityException,
+    AvailabilityWindow,
+    EquipmentItem,
+    EquipmentType,
+    Location,
+    ResourceAvailability,
+)
 from .serializers import (
+    AvailabilityConflictSerializer,
+    AvailabilityExceptionSerializer,
+    AvailabilityFiltersSerializer,
+    AvailabilityWindowSerializer,
     EquipmentItemFiltersSerializer,
     EquipmentItemSerializer,
     EquipmentTypeSerializer,
@@ -46,3 +59,83 @@ class EquipmentItemViewSet(OwnedModelViewSet[EquipmentItem]):
     @extend_schema(parameters=[EquipmentItemFiltersSerializer])
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
+
+
+class ResourceAvailabilityViewSet[Entry: ResourceAvailability](OwnedModelViewSet[Entry]):
+    """Base for the entries that belong to either a location or a piece of equipment."""
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        if self.action != "list":
+            return queryset
+        filters = AvailabilityFiltersSerializer(data=self.request.query_params)
+        filters.is_valid(raise_exception=True)
+        return queryset.filter(**filters.validated_data)
+
+    @extend_schema(parameters=[AvailabilityFiltersSerializer])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+
+class AvailabilityConflict(Exception):
+    def __init__(self, windows):
+        super().__init__()
+        self.windows = windows
+
+
+@extend_schema_view(
+    create=extend_schema(responses={201: AvailabilityWindowSerializer, 409: AvailabilityConflictSerializer}),
+    update=extend_schema(responses={200: AvailabilityWindowSerializer, 409: AvailabilityConflictSerializer}),
+    partial_update=extend_schema(responses={200: AvailabilityWindowSerializer, 409: AvailabilityConflictSerializer}),
+)
+class AvailabilityWindowViewSet(ResourceAvailabilityViewSet[AvailabilityWindow]):
+    """Manage the weekly hours in which a location or a piece of equipment is available."""
+
+    queryset = AvailabilityWindow.objects.all()
+    serializer_class = AvailabilityWindowSerializer
+
+    def create(self, request, *args, **kwargs):
+        try:
+            return super().create(request, *args, **kwargs)
+        except AvailabilityConflict as conflict:
+            return self.conflict_response(conflict)
+
+    def update(self, request, *args, **kwargs):
+        try:
+            return super().update(request, *args, **kwargs)
+        except AvailabilityConflict as conflict:
+            return self.conflict_response(conflict)
+
+    def perform_create(self, serializer):
+        self.save_without_conflicts(serializer, AvailabilityWindow())
+
+    def perform_update(self, serializer):
+        self.save_without_conflicts(serializer, serializer.instance)
+
+    @transaction.atomic
+    def save_without_conflicts(self, serializer, window):
+        for field, value in serializer.validated_data.items():
+            setattr(window, field, value)
+        # Locking the resource keeps concurrent requests from storing windows that overlap.
+        resource = window.location or window.equipment_item
+        type(resource).objects.select_for_update().get(pk=resource.pk)
+        if conflicts := window.conflicts():
+            raise AvailabilityConflict(conflicts)
+        serializer.save(owner=self.request.user)
+
+    def conflict_response(self, conflict):
+        return Response(
+            {
+                "detail": "The window overlaps others of the same resource.",
+                "code": "availability_window_overlap",
+                "conflicts": self.get_serializer(conflict.windows, many=True).data,
+            },
+            status=409,
+        )
+
+
+class AvailabilityExceptionViewSet(ResourceAvailabilityViewSet[AvailabilityException]):
+    """Manage the days in which a location or a piece of equipment is unavailable."""
+
+    queryset = AvailabilityException.objects.all()
+    serializer_class = AvailabilityExceptionSerializer

@@ -376,6 +376,570 @@
         }
       }
     },
+    "/api/availability-exceptions": {
+      "get": {
+        "operationId": "availability_exceptions_list",
+        "description": "Manage the days in which a location or a piece of equipment is unavailable.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipment_item",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Include only the entries of this piece of equipment."
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Include only the entries of this location, without those of its equipment."
+          }
+        ],
+        "tags": [
+          "availability-exceptions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AvailabilityException"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "availability_exceptions_create",
+        "description": "Manage the days in which a location or a piece of equipment is unavailable.",
+        "tags": [
+          "availability-exceptions"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityException"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityException"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityException"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityException"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/availability-exceptions/{id}": {
+      "get": {
+        "operationId": "availability_exceptions_retrieve",
+        "description": "Manage the days in which a location or a piece of equipment is unavailable.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability exception.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-exceptions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityException"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "availability_exceptions_update",
+        "description": "Manage the days in which a location or a piece of equipment is unavailable.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability exception.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-exceptions"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityException"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityException"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityException"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityException"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "availability_exceptions_partial_update",
+        "description": "Manage the days in which a location or a piece of equipment is unavailable.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability exception.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-exceptions"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAvailabilityException"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAvailabilityException"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAvailabilityException"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityException"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "availability_exceptions_destroy",
+        "description": "Manage the days in which a location or a piece of equipment is unavailable.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability exception.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-exceptions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/availability-windows": {
+      "get": {
+        "operationId": "availability_windows_list",
+        "description": "Manage the weekly hours in which a location or a piece of equipment is available.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipment_item",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Include only the entries of this piece of equipment."
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Include only the entries of this location, without those of its equipment."
+          }
+        ],
+        "tags": [
+          "availability-windows"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AvailabilityWindow"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "availability_windows_create",
+        "description": "Manage the weekly hours in which a location or a piece of equipment is available.",
+        "tags": [
+          "availability-windows"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityWindow"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityWindow"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityWindow"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityWindow"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityConflict"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/availability-windows/{id}": {
+      "get": {
+        "operationId": "availability_windows_retrieve",
+        "description": "Manage the weekly hours in which a location or a piece of equipment is available.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability window.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-windows"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityWindow"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "availability_windows_update",
+        "description": "Manage the weekly hours in which a location or a piece of equipment is available.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability window.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-windows"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityWindow"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityWindow"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityWindow"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityWindow"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityConflict"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "availability_windows_partial_update",
+        "description": "Manage the weekly hours in which a location or a piece of equipment is available.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability window.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-windows"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAvailabilityWindow"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAvailabilityWindow"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAvailabilityWindow"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityWindow"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityConflict"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "availability_windows_destroy",
+        "description": "Manage the weekly hours in which a location or a piece of equipment is available.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este availability window.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "availability-windows"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/climbing/sessions": {
       "get": {
         "operationId": "climbing_sessions_list",
@@ -3628,6 +4192,158 @@
           "result"
         ]
       },
+      "AvailabilityConflict": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityWindow"
+            },
+            "description": "Stored windows that overlap the submitted one."
+          }
+        },
+        "required": [
+          "code",
+          "conflicts",
+          "detail"
+        ]
+      },
+      "AvailabilityException": {
+        "type": "object",
+        "description": "Base for the entries that belong to either a location or a piece of equipment.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Location that the entry applies to. Set either this or equipment_item."
+          },
+          "equipment_item": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Piece of equipment that the entry applies to. Set either this or location."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First day on which the resource is unavailable."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day on which the resource is unavailable, included."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Optional explanation, such as a loan or a holiday.",
+            "maxLength": 200
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "ends_on",
+          "id",
+          "owner",
+          "starts_on",
+          "updated_at"
+        ]
+      },
+      "AvailabilityWindow": {
+        "type": "object",
+        "description": "Base for the entries that belong to either a location or a piece of equipment.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Location that the entry applies to. Set either this or equipment_item."
+          },
+          "equipment_item": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Piece of equipment that the entry applies to. Set either this or location."
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekdaysEnum"
+            },
+            "description": "ISO weekdays, from 1 (Monday) to 7 (Sunday)."
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "time",
+            "description": "Local time at which the window opens."
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "time",
+            "description": "Local time at which the window closes, not included. 00:00 is the end of the day. Split a window that goes past midnight in two."
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First date on which the window applies. Null if it has no start."
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last date on which the window applies. Null if it has no end."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "ends_at",
+          "id",
+          "owner",
+          "starts_at",
+          "updated_at",
+          "weekdays"
+        ]
+      },
       "BlankEnum": {
         "enum": [
           ""
@@ -4813,6 +5529,118 @@
           }
         }
       },
+      "PatchedAvailabilityException": {
+        "type": "object",
+        "description": "Base for the entries that belong to either a location or a piece of equipment.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Location that the entry applies to. Set either this or equipment_item."
+          },
+          "equipment_item": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Piece of equipment that the entry applies to. Set either this or location."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First day on which the resource is unavailable."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day on which the resource is unavailable, included."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Optional explanation, such as a loan or a holiday.",
+            "maxLength": 200
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedAvailabilityWindow": {
+        "type": "object",
+        "description": "Base for the entries that belong to either a location or a piece of equipment.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Location that the entry applies to. Set either this or equipment_item."
+          },
+          "equipment_item": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Piece of equipment that the entry applies to. Set either this or location."
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekdaysEnum"
+            },
+            "description": "ISO weekdays, from 1 (Monday) to 7 (Sunday)."
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "time",
+            "description": "Local time at which the window opens."
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "time",
+            "description": "Local time at which the window closes, not included. 00:00 is the end of the day. Split a window that goes past midnight in two."
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First date on which the window applies. Null if it has no start."
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last date on which the window applies. Null if it has no end."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "PatchedClimbingSession": {
         "type": "object",
         "properties": {
@@ -5200,6 +6028,19 @@
         ],
         "type": "string",
         "description": "* `metric` - Metric\n* `imperial` - Imperial"
+      },
+      "WeekdaysEnum": {
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "type": "integer",
+        "description": "* `1` - Monday\n* `2` - Tuesday\n* `3` - Wednesday\n* `4` - Thursday\n* `5` - Friday\n* `6` - Saturday\n* `7` - Sunday"
       },
       "WeeklyTrainingIntensityEnum": {
         "enum": [
