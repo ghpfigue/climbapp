@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from .models import Exercise
 
 CONVERSION_DECIMAL_PLACES = 6
+# Beyond any accepted value. Converting amounts like 1e999999999 would exhaust the memory.
+MAX_EXPONENT = 20
 _TYPE_ERRORS: dict[str, str] = {
     ParameterValueType.INTEGER: "Enter a whole number.",
     ParameterValueType.DECIMAL: "Enter a number.",
@@ -29,7 +31,9 @@ def _decimal(value: object) -> Decimal | None:
         amount = Decimal(str(value))
     except InvalidOperation:
         return None
-    return amount if amount.is_finite() else None
+    if not amount.is_finite() or abs(amount.adjusted()) > MAX_EXPONENT:
+        return None
+    return amount
 
 
 def _amount(value: Decimal, parameter: ExerciseParameter) -> str:
@@ -120,3 +124,42 @@ def validate_parameters(
         if error := _validate_value(parameter, value):
             errors[code] = [error]
     return errors
+
+
+def _json_number(value: Decimal) -> int | float:
+    return int(value) if value == value.to_integral_value() else float(value)
+
+
+def normalize_parameters(
+    exercise: Exercise, values: Mapping[str, object]
+) -> dict[str, object]:
+    """Return values accepted by `validate_parameters` in the form they are stored.
+
+    Quantities become {"value": ..., "unit": ...} in their canonical unit, also when
+    they arrive as a bare number. Counts and scores are numbers, and labels are text.
+    Absent values are left out.
+    """
+    parameters = {parameter.code: parameter for parameter in exercise.parameters.all()}
+    normalized: dict[str, object] = {}
+    for code, value in values.items():
+        if value is None:
+            continue
+        parameter = parameters[code]
+        if parameter.value_type in (ParameterValueType.CHOICE, ParameterValueType.TEXT):
+            normalized[code] = value
+            continue
+        unit = parameter.unit
+        amount = _decimal(value["value"] if isinstance(value, Mapping) else value)
+        if amount is None:
+            raise ValueError(f"Invalid value for {code!r}")
+        if unit is None:
+            normalized[code] = _json_number(amount)
+            continue
+        quantity = Quantity.from_value(
+            amount,
+            value["unit"] if isinstance(value, Mapping) else unit,
+            decimal_places=CONVERSION_DECIMAL_PLACES,
+            canonical_unit=unit,
+        )
+        normalized[code] = {"value": _json_number(quantity.value), "unit": unit}
+    return normalized

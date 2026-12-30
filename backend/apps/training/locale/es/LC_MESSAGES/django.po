@@ -31,3 +31,16 @@ msgstr "Un mesociclo debe estar dentro de un macrociclo."
 
 msgid "A microcycle must be inside a mesocycle."
 msgstr "Un microciclo debe estar dentro de un mesociclo."
+
+msgid "These dates leave out planned sessions."
+msgstr "Estas fechas dejan afuera sesiones planificadas."
+
+#, python-format
+msgid "The session must be within the plan (%(starts_on)s to %(ends_on)s)."
+msgstr "La sesión debe estar dentro del plan (%(starts_on)s a %(ends_on)s)."
+
+msgid "This exercise requires this parameter."
+msgstr "Este ejercicio requiere este parámetro."
+
+msgid "Include every exercise of the session exactly once."
+msgstr "Incluí cada ejercicio de la sesión exactamente una vez."

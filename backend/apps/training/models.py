@@ -1,6 +1,12 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from apps.exercises.models import Exercise
 from apps.identity.models import OwnedModel
+from apps.resources.models import Location
+
+
+MAX_SESSION_DURATION_S = 24 * 60 * 60
 
 
 class TrainingPlan(OwnedModel):
@@ -87,5 +93,81 @@ class PlanPhase(models.Model):
                 condition=models.Q(type="macrocycle", parent__isnull=True)
                 | (~models.Q(type="macrocycle") & models.Q(parent__isnull=False)),
                 name="plan_phase_only_macrocycles_are_roots",
+            ),
+        ]
+
+
+class PlannedSession(models.Model):
+    """What to train on a day of a plan. Its phase is the one that covers its date."""
+
+    plan = models.ForeignKey(
+        TrainingPlan, on_delete=models.CASCADE, related_name="sessions"
+    )
+    date = models.DateField()
+    # RESTRICT archives a location in use, yet lets an account deletion remove both.
+    location = models.ForeignKey(
+        Location, on_delete=models.RESTRICT, related_name="planned_sessions"
+    )
+    name = models.CharField(max_length=150)
+    notes = models.TextField(max_length=2000, blank=True, default="")
+    estimated_duration_s = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_SESSION_DURATION_S)]
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["date", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    estimated_duration_s__range=(1, MAX_SESSION_DURATION_S)
+                ),
+                name="planned_session_duration_range",
+            ),
+        ]
+
+
+class PrescribedExercise(models.Model):
+    """An exercise of a planned session, with the parameters to perform it."""
+
+    class Block(models.TextChoices):
+        """In the order in which they are performed."""
+
+        WARM_UP = "warm_up", "Warm-up"
+        MAIN = "main", "Main"
+        COOL_DOWN = "cool_down", "Cool-down"
+
+    session = models.ForeignKey(
+        PlannedSession, on_delete=models.CASCADE, related_name="prescriptions"
+    )
+    exercise = models.ForeignKey(
+        Exercise, on_delete=models.PROTECT, related_name="prescriptions"
+    )
+    block = models.CharField(max_length=9, choices=Block.choices, default=Block.MAIN)
+    # Consecutive within the block, from 1.
+    position = models.PositiveIntegerField()
+    # Checked against the exercise and stored as `clean_prescription` returns them.
+    parameters = models.JSONField(default=dict)
+    notes = models.TextField(max_length=2000, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = [
+            models.Case(
+                models.When(block="warm_up", then=models.Value(1)),
+                models.When(block="main", then=models.Value(2)),
+                default=models.Value(3),
+                output_field=models.IntegerField(),
+            ),
+            "position",
+        ]
+        constraints = [
+            # Deferred, so that a reordering can swap positions one row at a time.
+            models.UniqueConstraint(
+                fields=["session", "block", "position"],
+                name="prescribed_exercise_unique_position",
+                deferrable=models.Deferrable.DEFERRED,
             ),
         ]
