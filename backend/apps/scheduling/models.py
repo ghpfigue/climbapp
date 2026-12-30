@@ -198,6 +198,60 @@ class TemporaryModification(OwnedModel):
         ]
 
 
+class OccurrenceCompletion(OwnedModel):
+    """Marks an occurrence as done. Whoever records what was done refers to it.
+
+    Occurrences are not stored, so a recurring one is identified by its rule and local
+    date. An occasional activity happens once, so it stays done if its date is edited.
+    """
+
+    recurring_activity = models.ForeignKey(
+        RecurringActivity,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="completions",
+    )
+    occasional_activity = models.OneToOneField(
+        OccasionalActivity,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="completion",
+    )
+    recurring_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(
+                    recurring_activity__isnull=False,
+                    recurring_date__isnull=False,
+                    occasional_activity__isnull=True,
+                )
+                | models.Q(
+                    recurring_activity__isnull=True,
+                    recurring_date__isnull=True,
+                    occasional_activity__isnull=False,
+                ),
+                name="occurrence_completion_single_activity",
+            ),
+            models.UniqueConstraint(
+                fields=["recurring_activity", "recurring_date"],
+                name="occurrence_completion_unique_recurring",
+            ),
+        ]
+
+    @property
+    def date(self) -> date:
+        """Local date of the occurrence in the time zone of its activity."""
+        if self.occasional_activity is not None:
+            return self.occasional_activity.date
+        assert self.recurring_date is not None
+        return self.recurring_date
+
+
 class ScheduleConstraint(OwnedModel):
     """A limit (hard) or preference (soft) that the planner reads.
 
