@@ -1,3 +1,5 @@
+from zoneinfo import ZoneInfo
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
@@ -5,6 +7,8 @@ from rest_framework.test import APIClient
 
 from apps.identity.audit import record_audit_event
 from apps.identity.models import AuditEvent
+
+CORDOBA = ZoneInfo("America/Argentina/Cordoba")
 
 
 pytestmark = pytest.mark.django_db
@@ -63,7 +67,7 @@ def test_owner_only_sees_their_own_audit_events(django_user_model):
             "resource": "consent:privacy-v1",
             "result": AuditEvent.Result.SUCCESS,
             "correlation_id": "",
-            "created_at": own.created_at.isoformat().replace("+00:00", "Z"),
+            "created_at": timezone.localtime(own.created_at, CORDOBA).isoformat(),
         }
     ]
     assert client.get(reverse("audit-event-detail", args=[own.pk])).status_code == 200

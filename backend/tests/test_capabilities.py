@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -39,7 +39,8 @@ def athlete(client):
 
 
 def today():
-    return timezone.localdate()
+    """Current date for an athlete who has not chosen a time zone."""
+    return timezone.localdate(timezone=ZoneInfo("America/Argentina/Cordoba"))
 
 
 def payload(**changes):
@@ -285,6 +286,19 @@ def test_accepts_the_athlete_local_date(client, athlete):
 
     assert response.status_code == 201
     assert CapabilityMeasurement.objects.get(user=athlete).date == local_date
+
+
+def test_uses_the_cordoba_date_for_athletes_without_profile(client, athlete, monkeypatch):
+    monday_at_22_in_cordoba = datetime(2026, 3, 3, 1, tzinfo=UTC)
+    monkeypatch.setattr("django.utils.timezone.now", lambda: monday_at_22_in_cordoba)
+
+    monday = record(client, payload(date="2026-03-02"))
+    tuesday = record(client, payload(date="2026-03-03"))
+
+    assert not AthleteProfile.objects.filter(user=athlete).exists()
+    assert monday.status_code == 201
+    assert tuesday.status_code == 400
+    assert set(tuesday.json()) == {"date"}
 
 
 def test_history_lists_own_records_chronologically_with_date_filters(

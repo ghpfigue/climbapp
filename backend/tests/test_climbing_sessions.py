@@ -214,3 +214,30 @@ def test_deleting_a_referenced_location_archives_it_and_preserves_history(
     location.refresh_from_db()
     assert location.is_archived is True
     assert athlete_client.get(session_url(session)).json()["location"] == location.pk
+
+
+def test_account_deletion_removes_only_the_athletes_sessions_and_locations(
+    athlete, athlete_client, location
+):
+    other = get_user_model().objects.create_user(
+        username="other", password="Athlete passphrase 35!"
+    )
+    other_location = Location.objects.create(
+        owner=other, name="Sector", type=Location.Type.OUTDOOR
+    )
+    details = {**SESSION_DATA, "date": date(2026, 12, 20)}
+    ClimbingSession.objects.create(owner=athlete, location=location, **details)
+    foreign = ClimbingSession.objects.create(
+        owner=other, location=other_location, **details
+    )
+
+    response = athlete_client.post(
+        "/api/auth/delete-account",
+        {"password": "Athlete passphrase 35!"},
+        format="json",
+    )
+
+    assert response.status_code == 204
+    assert not get_user_model().objects.filter(pk=athlete.pk).exists()
+    assert ClimbingSession.objects.get() == foreign
+    assert Location.objects.get() == other_location

@@ -1,8 +1,10 @@
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from apps.consents.models import ConsentType
@@ -13,6 +15,8 @@ from apps.profile.services import (
     HealthDataConsentRequired,
     current_movement_restrictions,
 )
+
+CORDOBA = ZoneInfo("America/Argentina/Cordoba")
 
 
 pytestmark = pytest.mark.django_db
@@ -143,7 +147,7 @@ def test_resolution_keeps_injury_in_history_and_records_status_dates(client, ath
     assert response.status_code == 200
     resolved = response.json()
     assert resolved["status"] == "resolved"
-    assert resolved["created_at"] == original_created_at.isoformat().replace("+00:00", "Z")
+    assert resolved["created_at"] == timezone.localtime(original_created_at, CORDOBA).isoformat()
     assert parse_timestamp(resolved["status_changed_at"]) > parse_timestamp(
         recovering["status_changed_at"]
     )
