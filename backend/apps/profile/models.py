@@ -1,9 +1,7 @@
 from decimal import Decimal
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
-from django.core.exceptions import ValidationError
 from django.core.validators import (
     MaxValueValidator,
     MinValueValidator,
@@ -15,17 +13,9 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.exercises.models import Exercise
 from shared_kernel.measurements import Provenance
+from shared_kernel.time_zones import validate_iana_time_zone
 
 METRIC_CODE_PATTERN = r"^[a-z][a-z0-9_]*$"
-
-
-def validate_iana_time_zone(value):
-    try:
-        ZoneInfo(value)
-    except (ValueError, ZoneInfoNotFoundError):
-        raise ValidationError(
-            _("Enter a valid IANA time zone."), code="invalid_time_zone"
-        ) from None
 
 
 class AthleteProfile(models.Model):

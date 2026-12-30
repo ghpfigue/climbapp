@@ -13,6 +13,7 @@ urlpatterns = [
     path("api/", include("apps.exercises.urls")),
     path("api/", include("apps.profile.urls")),
     path("api/", include("apps.resources.urls")),
+    path("api/schedule/", include("apps.scheduling.urls")),
     path("api/health", health, name="health"),
     path("api/privacy/", include("apps.personal_exports.urls")),
     path(
