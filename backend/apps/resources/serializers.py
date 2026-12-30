@@ -14,16 +14,6 @@ from .models import (
 from .schemas import clean_equipment_properties
 
 
-class AthleteLocationField(serializers.PrimaryKeyRelatedField):
-    """Accept only the authenticated athlete's locations that are not archived."""
-
-    def get_queryset(self):
-        request = self.context.get("request")
-        if request is None or not request.user.is_authenticated:
-            return Location.objects.none()
-        return Location.objects.filter(owner=request.user, is_archived=False)
-
-
 class LocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Location
