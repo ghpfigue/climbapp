@@ -3943,6 +3943,253 @@
         }
       }
     },
+    "/api/schedule/constraints": {
+      "get": {
+        "operationId": "schedule_constraints_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleConstraint"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "schedule_constraints_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/schedule/constraints/{id}": {
+      "get": {
+        "operationId": "schedule_constraints_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "schedule_constraints_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "schedule_constraints_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedScheduleConstraint"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedScheduleConstraint"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedScheduleConstraint"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "schedule_constraints_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/schedule/occasional-activities": {
       "get": {
         "operationId": "schedule_occasional_activities_list",
@@ -5453,7 +5700,7 @@
           "type"
         ]
       },
-      "ConstraintTypeEnum": {
+      "ConstraintSeverityEnum": {
         "enum": [
           "soft",
           "hard"
@@ -5914,7 +6161,7 @@
           "constraint_type": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ConstraintTypeEnum"
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
               }
             ],
             "readOnly": true
@@ -6003,7 +6250,7 @@
             "$ref": "#/components/schemas/BodyZoneEnum"
           },
           "severity": {
-            "$ref": "#/components/schemas/SeverityEnum"
+            "$ref": "#/components/schemas/InjurySeverityEnum"
           },
           "status": {
             "$ref": "#/components/schemas/InjuryStatusEnum"
@@ -6046,6 +6293,15 @@
           "status_changed_at",
           "updated_at"
         ]
+      },
+      "InjurySeverityEnum": {
+        "enum": [
+          "mild",
+          "moderate",
+          "severe"
+        ],
+        "type": "string",
+        "description": "* `mild` - Mild\n* `moderate` - Moderate\n* `severe` - Severe"
       },
       "InjuryStatusEnum": {
         "enum": [
@@ -6142,6 +6398,23 @@
           "csrf_token",
           "user"
         ]
+      },
+      "MaxDurationParameters": {
+        "type": "object",
+        "properties": {
+          "max_daily_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Maximum training time per local day, in seconds."
+          },
+          "max_weekly_s": {
+            "type": "integer",
+            "maximum": 604800,
+            "minimum": 1,
+            "description": "Maximum training time per week from Monday to Sunday, in seconds."
+          }
+        }
       },
       "MinimumExperienceEnum": {
         "enum": [
@@ -6631,7 +6904,7 @@
           "constraint_type": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ConstraintTypeEnum"
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
               }
             ],
             "readOnly": true
@@ -6662,7 +6935,7 @@
             "$ref": "#/components/schemas/BodyZoneEnum"
           },
           "severity": {
-            "$ref": "#/components/schemas/SeverityEnum"
+            "$ref": "#/components/schemas/InjurySeverityEnum"
           },
           "status": {
             "$ref": "#/components/schemas/InjuryStatusEnum"
@@ -6882,6 +7155,53 @@
             "type": "boolean",
             "readOnly": true,
             "description": "Whether the planner may propose another time. False when locked or fixed."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedScheduleConstraint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintTypeEnum"
+              }
+            ],
+            "description": "rest_days: days without training. max_duration: maximum training time, once per severity. time_window: when to train.\n\n* `rest_days` - Rest days\n* `max_duration` - Maximum duration\n* `time_window` - Time window"
+          },
+          "severity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
+              }
+            ],
+            "description": "hard: the planner must comply. soft: a preference that can yield.\n\n* `hard` - Hard\n* `soft` - Soft"
+          },
+          "parameters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintParameters"
+              }
+            ],
+            "description": "Parameters of the constraint type. An update replaces all of them."
           },
           "created_at": {
             "type": "string",
@@ -7125,6 +7445,21 @@
           "weekdays"
         ]
       },
+      "RestDaysParameters": {
+        "type": "object",
+        "properties": {
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekdaysEnum"
+            },
+            "description": "ISO weekdays without training, from 1 (Monday) to 7 (Sunday)."
+          }
+        },
+        "required": [
+          "weekdays"
+        ]
+      },
       "RestrictedMovementPatternsEnum": {
         "enum": [
           "pull",
@@ -7152,6 +7487,84 @@
         "type": "string",
         "description": "* `success` - Success\n* `failure` - Failure\n* `denied` - Denied"
       },
+      "ScheduleConstraint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintTypeEnum"
+              }
+            ],
+            "description": "rest_days: days without training. max_duration: maximum training time, once per severity. time_window: when to train.\n\n* `rest_days` - Rest days\n* `max_duration` - Maximum duration\n* `time_window` - Time window"
+          },
+          "severity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
+              }
+            ],
+            "description": "hard: the planner must comply. soft: a preference that can yield.\n\n* `hard` - Hard\n* `soft` - Soft"
+          },
+          "parameters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintParameters"
+              }
+            ],
+            "description": "Parameters of the constraint type. An update replaces all of them."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "owner",
+          "parameters",
+          "severity",
+          "type",
+          "updated_at"
+        ]
+      },
+      "ScheduleConstraintParameters": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RestDaysParameters"
+          },
+          {
+            "$ref": "#/components/schemas/MaxDurationParameters"
+          },
+          {
+            "$ref": "#/components/schemas/TimeWindowParameters"
+          }
+        ]
+      },
+      "ScheduleConstraintTypeEnum": {
+        "enum": [
+          "rest_days",
+          "max_duration",
+          "time_window"
+        ],
+        "type": "string",
+        "description": "* `rest_days` - Rest days\n* `max_duration` - Maximum duration\n* `time_window` - Time window"
+      },
       "SessionUser": {
         "type": "object",
         "properties": {
@@ -7166,15 +7579,6 @@
           "id",
           "username"
         ]
-      },
-      "SeverityEnum": {
-        "enum": [
-          "mild",
-          "moderate",
-          "severe"
-        ],
-        "type": "string",
-        "description": "* `mild` - Mild\n* `moderate` - Moderate\n* `severe` - Severe"
       },
       "SportGradeSystemEnum": {
         "enum": [
@@ -7274,6 +7678,32 @@
         ],
         "type": "string",
         "description": "* `cancel` - Cancel\n* `change` - Change"
+      },
+      "TimeWindowParameters": {
+        "type": "object",
+        "properties": {
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekdaysEnum"
+            },
+            "description": "ISO weekdays the window applies to. Defaults to every day."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local start of the window, inclusive."
+          },
+          "end_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local end of the window, exclusive. 00:00 means the end of the day."
+          }
+        },
+        "required": [
+          "end_time",
+          "start_time"
+        ]
       },
       "Type482Enum": {
         "enum": [

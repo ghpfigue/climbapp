@@ -702,6 +702,44 @@ export interface paths {
         patch: operations["profile_preferences_partial_update"];
         trace?: never;
     };
+    "/api/schedule/constraints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_constraints_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["schedule_constraints_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule/constraints/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_constraints_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["schedule_constraints_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["schedule_constraints_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["schedule_constraints_partial_update"];
+        trace?: never;
+    };
     "/api/schedule/occasional-activities": {
         parameters: {
             query?: never;
@@ -1195,7 +1233,7 @@ export interface components {
          *     * `hard` - Hard
          * @enum {string}
          */
-        ConstraintTypeEnum: "soft" | "hard";
+        ConstraintSeverityEnum: "soft" | "hard";
         Credentials: {
             username: string;
             password: string;
@@ -1360,7 +1398,7 @@ export interface components {
             exercise_id?: number | null;
             movement_pattern?: (components["schemas"]["RestrictedMovementPatternsEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             preference_type: components["schemas"]["PreferenceTypeEnum"];
-            readonly constraint_type: components["schemas"]["ConstraintTypeEnum"];
+            readonly constraint_type: components["schemas"]["ConstraintSeverityEnum"];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -1391,7 +1429,7 @@ export interface components {
             readonly id: number;
             description: string;
             body_zone: components["schemas"]["BodyZoneEnum"];
-            severity: components["schemas"]["SeverityEnum"];
+            severity: components["schemas"]["InjurySeverityEnum"];
             status?: components["schemas"]["InjuryStatusEnum"];
             restricted_movement_patterns?: components["schemas"]["RestrictedMovementPatternsEnum"][];
             /** Format: date-time */
@@ -1403,6 +1441,13 @@ export interface components {
             /** Format: date-time */
             readonly resolved_at: string | null;
         };
+        /**
+         * @description * `mild` - Mild
+         *     * `moderate` - Moderate
+         *     * `severe` - Severe
+         * @enum {string}
+         */
+        InjurySeverityEnum: "mild" | "moderate" | "severe";
         /**
          * @description * `active` - Active
          *     * `recovering` - Recovering
@@ -1447,6 +1492,12 @@ export interface components {
         LoginResponse: {
             csrf_token: string;
             user: components["schemas"]["SessionUser"];
+        };
+        MaxDurationParameters: {
+            /** @description Maximum training time per local day, in seconds. */
+            max_daily_s?: number;
+            /** @description Maximum training time per week from Monday to Sunday, in seconds. */
+            max_weekly_s?: number;
         };
         /**
          * @description * `beginner` - Beginner
@@ -1659,7 +1710,7 @@ export interface components {
             exercise_id?: number | null;
             movement_pattern?: (components["schemas"]["RestrictedMovementPatternsEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             preference_type?: components["schemas"]["PreferenceTypeEnum"];
-            readonly constraint_type?: components["schemas"]["ConstraintTypeEnum"];
+            readonly constraint_type?: components["schemas"]["ConstraintSeverityEnum"];
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -1669,7 +1720,7 @@ export interface components {
             readonly id?: number;
             description?: string;
             body_zone?: components["schemas"]["BodyZoneEnum"];
-            severity?: components["schemas"]["SeverityEnum"];
+            severity?: components["schemas"]["InjurySeverityEnum"];
             status?: components["schemas"]["InjuryStatusEnum"];
             restricted_movement_patterns?: components["schemas"]["RestrictedMovementPatternsEnum"][];
             /** Format: date-time */
@@ -1760,6 +1811,31 @@ export interface components {
             readonly is_replaceable?: boolean;
             /** @description Whether the planner may propose another time. False when locked or fixed. */
             readonly is_reschedulable?: boolean;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedScheduleConstraint: {
+            readonly id?: number;
+            readonly owner?: number;
+            /**
+             * @description rest_days: days without training. max_duration: maximum training time, once per severity. time_window: when to train.
+             *
+             *     * `rest_days` - Rest days
+             *     * `max_duration` - Maximum duration
+             *     * `time_window` - Time window
+             */
+            type?: components["schemas"]["ScheduleConstraintTypeEnum"];
+            /**
+             * @description hard: the planner must comply. soft: a preference that can yield.
+             *
+             *     * `hard` - Hard
+             *     * `soft` - Soft
+             */
+            severity?: components["schemas"]["ConstraintSeverityEnum"];
+            /** @description Parameters of the constraint type. An update replaces all of them. */
+            parameters?: components["schemas"]["ScheduleConstraintParameters"];
             /** Format: date-time */
             readonly created_at?: string;
             /** Format: date-time */
@@ -1878,6 +1954,10 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        RestDaysParameters: {
+            /** @description ISO weekdays without training, from 1 (Monday) to 7 (Sunday). */
+            weekdays: components["schemas"]["WeekdaysEnum"][];
+        };
         /**
          * @description * `pull` - Pull
          *     * `push` - Push
@@ -1901,17 +1981,43 @@ export interface components {
          * @enum {string}
          */
         ResultEnum: "success" | "failure" | "denied";
+        ScheduleConstraint: {
+            readonly id: number;
+            readonly owner: number;
+            /**
+             * @description rest_days: days without training. max_duration: maximum training time, once per severity. time_window: when to train.
+             *
+             *     * `rest_days` - Rest days
+             *     * `max_duration` - Maximum duration
+             *     * `time_window` - Time window
+             */
+            type: components["schemas"]["ScheduleConstraintTypeEnum"];
+            /**
+             * @description hard: the planner must comply. soft: a preference that can yield.
+             *
+             *     * `hard` - Hard
+             *     * `soft` - Soft
+             */
+            severity: components["schemas"]["ConstraintSeverityEnum"];
+            /** @description Parameters of the constraint type. An update replaces all of them. */
+            parameters: components["schemas"]["ScheduleConstraintParameters"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        ScheduleConstraintParameters: components["schemas"]["RestDaysParameters"] | components["schemas"]["MaxDurationParameters"] | components["schemas"]["TimeWindowParameters"];
+        /**
+         * @description * `rest_days` - Rest days
+         *     * `max_duration` - Maximum duration
+         *     * `time_window` - Time window
+         * @enum {string}
+         */
+        ScheduleConstraintTypeEnum: "rest_days" | "max_duration" | "time_window";
         SessionUser: {
             id: number;
             username: string;
         };
-        /**
-         * @description * `mild` - Mild
-         *     * `moderate` - Moderate
-         *     * `severe` - Severe
-         * @enum {string}
-         */
-        SeverityEnum: "mild" | "moderate" | "severe";
         /**
          * @description * `french` - Francés
          *     * `uiaa` - UIAA
@@ -1968,6 +2074,20 @@ export interface components {
          * @enum {string}
          */
         TemporaryModificationActionEnum: "cancel" | "change";
+        TimeWindowParameters: {
+            /** @description ISO weekdays the window applies to. Defaults to every day. */
+            weekdays?: components["schemas"]["WeekdaysEnum"][];
+            /**
+             * Format: time
+             * @description Local start of the window, inclusive.
+             */
+            start_time: string;
+            /**
+             * Format: time
+             * @description Local end of the window, exclusive. 00:00 means the end of the day.
+             */
+            end_time: string;
+        };
         /**
          * @description * `health_data` - Health data
          *     * `external_ai` - External AI
@@ -4508,6 +4628,149 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    schedule_constraints_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleConstraint"][];
+                };
+            };
+        };
+    };
+    schedule_constraints_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleConstraint"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScheduleConstraint"];
+                "multipart/form-data": components["schemas"]["ScheduleConstraint"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleConstraint"];
+                };
+            };
+        };
+    };
+    schedule_constraints_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este schedule constraint. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleConstraint"];
+                };
+            };
+        };
+    };
+    schedule_constraints_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este schedule constraint. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleConstraint"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScheduleConstraint"];
+                "multipart/form-data": components["schemas"]["ScheduleConstraint"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleConstraint"];
+                };
+            };
+        };
+    };
+    schedule_constraints_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este schedule constraint. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    schedule_constraints_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este schedule constraint. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScheduleConstraint"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScheduleConstraint"];
+                "multipart/form-data": components["schemas"]["PatchedScheduleConstraint"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleConstraint"];
                 };
             };
         };

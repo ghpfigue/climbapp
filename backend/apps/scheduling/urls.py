@@ -3,6 +3,7 @@ from rest_framework.routers import SimpleRouter
 from .views import (
     OccasionalActivityViewSet,
     RecurringActivityViewSet,
+    ScheduleConstraintViewSet,
     TemporaryModificationViewSet,
 )
 
@@ -18,6 +19,9 @@ router.register(
     "temporary-modifications",
     TemporaryModificationViewSet,
     basename="temporary-modification",
+)
+router.register(
+    "constraints", ScheduleConstraintViewSet, basename="schedule-constraint"
 )
 
 urlpatterns = router.urls

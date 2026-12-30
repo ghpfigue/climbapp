@@ -94,6 +94,8 @@ SPECTACULAR_SETTINGS = {
         "CapabilityConfidenceEnum": "apps.profile.models.CapabilityMeasurement.Confidence",
         "ActivityTypeEnum": "apps.scheduling.models.ScheduledActivity.Type",
         "CapabilityStatusEnum": "apps.profile.capabilities.Status",
+        "ScheduleConstraintTypeEnum": "apps.scheduling.models.ScheduleConstraint.Type",
+        "ConstraintSeverityEnum": "apps.scheduling.models.ScheduleConstraint.Severity",
     },
 }
 

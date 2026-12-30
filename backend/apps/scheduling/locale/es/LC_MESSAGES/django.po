@@ -20,3 +20,18 @@ msgstr "Indicá un horario, una duración o una ubicación temporal."
 
 msgid "The activity does not take place on those dates."
 msgstr "La actividad no se realiza en esas fechas."
+
+msgid "This constraint type does not support this parameter."
+msgstr "Este tipo de restricción no admite este parámetro."
+
+msgid "Enter a daily maximum, a weekly maximum or both."
+msgstr "Ingresá un máximo diario, un máximo semanal o ambos."
+
+msgid "The daily maximum cannot be greater than the weekly maximum."
+msgstr "El máximo diario no puede ser mayor que el máximo semanal."
+
+msgid "The end time must be after the start time."
+msgstr "La hora de fin debe ser posterior a la hora de inicio."
+
+msgid "You already have a maximum duration with this severity. Edit it instead."
+msgstr "Ya tenés una duración máxima con esta severidad. Editala en lugar de crear otra."

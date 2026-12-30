@@ -68,12 +68,21 @@ El contexto dueño autoriza lecturas y escrituras. La persona titular y el actor
 | `RecurringActivity` | `id`, `athleteId`, `type`, `weekdays`, `startsOn`, `endsOn?`, `startTime`, `timeZone`, `durationS`, `locationId?`, `flexibility`, `isLocked` | Deportista | Días ISO (1 = lunes), hora local, zona IANA, s | Regla semanal `autorreportado`. |
 | `OccasionalActivity` | `id`, `athleteId`, `type`, `date`, `startTime`, `timeZone`, `durationS`, `locationId?`, `flexibility`, `isLocked` | Deportista | Fecha y hora locales, zona IANA, s | Actividad única `autorreportado`. |
 | `TemporaryModification` | `id`, `athleteId`, `recurringActivityId?`, `action`, `startsOn`, `endsOn`, `startTime?`, `durationS?`, `locationId?` | Deportista | Fechas y hora locales de la regla, s | Cambio temporal `autorreportado`. |
+| `ScheduleConstraint` | `id`, `athleteId`, `type`, `severity`, `parameters` | Deportista | Días ISO, hora local de la zona del perfil, s | Restricción dura o preferencia blanda `autorreportado`. |
 | `CalendarEntry` | `id`, `athleteId`, `startsAt`, `endsAt`, `timeZone`, `status` | Deportista | Instantes UTC, zona IANA | Franja `autorreportado` al elegirla, `importado` desde un calendario o `inferido_por_ia` si proviene de una propuesta aceptada. |
 | `ResourceReservation` | `id`, `calendarEntryId`, `resourceId`, `status` | Deportista de la entrada | Intervalo UTC heredado de la entrada | Recurso elegido `autorreportado` o `importado` con la reserva. El intervalo conserva la procedencia de la entrada. |
 
 `RecurringActivity` guarda la regla, no sus ocurrencias. El planificador no puede quitar, reemplazar ni reprogramar una actividad bloqueada, aunque sea flexible. Una actividad fija sin bloquear tampoco se reprograma. La persona titular siempre puede editar su agenda.
 
 `TemporaryModification` cancela ocurrencias recurrentes o cambia su horario, duración o ubicación entre dos fechas inclusive, sin tocar la regla. Se aplica al resolver la agenda, por lo que al terminar el rango vuelven los valores habituales. Sin `recurringActivityId` cancela todas las actividades recurrentes del rango y conserva las ocasionales. Si varias alcanzan la misma ocurrencia, una cancelación prevalece y, entre cambios, rige el valor más nuevo de cada campo. Para pasar una ocurrencia a otro día se la cancela y se agrega una `OccasionalActivity`.
+
+`ScheduleConstraint` valida `parameters` según `type` y los guarda normalizados. Cualquier tipo admite severidad `hard` (el planificador debe cumplirla) o `soft` (preferencia que puede ceder).
+
+| `type` | `parameters` | Reglas |
+| --- | --- | --- |
+| `rest_days` | `weekdays` | Al menos un día. |
+| `max_duration` | `max_daily_s?`, `max_weekly_s?` | Al menos uno, y el diario no supera el semanal. Una sola por severidad. La semana va de lunes a domingo. |
+| `time_window` | `weekdays` (por defecto, todos), `start_time`, `end_time` | Intervalo `[inicio, fin)` dentro del mismo día. `end_time` `00:00` indica el fin del día. |
 
 El intervalo exige `startsAt < endsAt`. Confirmar o mover una entrada con reserva valida que el recurso esté activo y que el intervalo no se superponga con otra reserva confirmada del mismo recurso. La comprobación y la escritura son atómicas incluso cuando compiten dos solicitudes. Cancelar libera la ocupación y conserva la referencia histórica.
 
