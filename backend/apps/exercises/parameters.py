@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from .models import Exercise
 
 CONVERSION_DECIMAL_PLACES = 6
+# Far beyond any parameter; larger exponents would make exact conversions very costly.
+MAX_MAGNITUDE = 30
 _TYPE_ERRORS: dict[str, str] = {
     ParameterValueType.INTEGER: "Enter a whole number.",
     ParameterValueType.DECIMAL: "Enter a number.",
@@ -29,7 +31,9 @@ def _decimal(value: object) -> Decimal | None:
         amount = Decimal(str(value))
     except InvalidOperation:
         return None
-    return amount if amount.is_finite() else None
+    if not amount.is_finite() or abs(amount.adjusted()) > MAX_MAGNITUDE:
+        return None
+    return amount
 
 
 def _amount(value: Decimal, parameter: ExerciseParameter) -> str:
@@ -120,3 +124,40 @@ def validate_parameters(
         if error := _validate_value(parameter, value):
             errors[code] = [error]
     return errors
+
+
+def _canonical_value(parameter: ExerciseParameter, value: object) -> int | str:
+    if parameter.value_type in (ParameterValueType.CHOICE, ParameterValueType.TEXT):
+        return str(value)
+    if isinstance(value, Mapping):
+        amount, unit = _decimal(value["value"]), value["unit"]
+    else:
+        amount, unit = _decimal(value), parameter.unit
+    if amount is None:
+        raise ValueError(f"Invalid value for {parameter.code!r}")
+    if unit is not None and parameter.unit is not None:
+        amount = Quantity.from_value(
+            amount,
+            unit,
+            decimal_places=CONVERSION_DECIMAL_PLACES,
+            canonical_unit=parameter.unit,
+        ).value
+    if parameter.value_type == ParameterValueType.INTEGER:
+        return int(amount)
+    return f"{round(amount, CONVERSION_DECIMAL_PLACES).normalize():f}"
+
+
+def canonical_parameters(
+    exercise: Exercise, values: Mapping[str, object]
+) -> dict[str, int | str]:
+    """Return values accepted by validate_parameters as they are stored.
+
+    Quantities are converted to their canonical unit, whole numbers become integers
+    and other numbers decimal strings. Parameters without a value are left out.
+    """
+    parameters = {parameter.code: parameter for parameter in exercise.parameters.all()}
+    return {
+        code: _canonical_value(parameters[code], value)
+        for code, value in values.items()
+        if value is not None
+    }

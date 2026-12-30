@@ -8,8 +8,12 @@ from rest_framework.viewsets import ModelViewSet
 
 from apps.identity.viewsets import OwnedModelViewSet
 
-from .models import PlanPhase, TrainingPlan
-from .serializers import PlanPhaseSerializer, TrainingPlanSerializer
+from .models import PlanPhase, TrainingPlan, TrainingSession
+from .serializers import (
+    PlanPhaseSerializer,
+    TrainingPlanSerializer,
+    TrainingSessionSerializer,
+)
 from .services import activate_plan
 
 
@@ -94,3 +98,8 @@ class PlanPhaseViewSet(ModelViewSet[PlanPhase]):
     def destroy(self, request, *args, **kwargs):
         self.plan = lock_plan(request, kwargs["plan_pk"])
         return super().destroy(request, *args, **kwargs)
+
+
+class TrainingSessionViewSet(OwnedModelViewSet[TrainingSession]):
+    queryset = TrainingSession.objects.prefetch_related("sets")
+    serializer_class = TrainingSessionSerializer

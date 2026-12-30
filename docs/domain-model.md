@@ -112,8 +112,12 @@ Cada ejercicio declara los parámetros que prescribe y registra: series, repetic
 | `TrainingPrescription` | `id`, `athleteId`, `createdByAccountId`, `status`, `currentRevisionId?` | Deportista | Sin magnitudes | Identidad y estado gestionados por el sistema. El contenido se registra en las revisiones. |
 | `TrainingPrescriptionRevision` | `id`, `prescriptionId`, `revision`, `calendarEntryId?`, `objective?`, `publishedAt?` | Deportista | La hora prevista se consulta en la entrada de agenda | Objetivo y selección de agenda `autorreportado`, `importado` o `inferido_por_ia` desde una propuesta aceptada. |
 | `PrescribedExercise` | `id`, `prescriptionRevisionId`, `exerciseVersionId`, `position`, `targetSets`, `targetReps?`, `targetLoad?`, `targetDuration?`, `restDuration?` | Deportista | Orden y conteos, kg, s | Selección y metas `autorreportado`, `estimado`, `importado` o `inferido_por_ia` desde una propuesta aceptada. |
-| `TrainingSession` | `id`, `athleteId`, `prescriptionRevisionId?`, `startedAt`, `endedAt?`, `status`, `notes?`, `externalRecordKey?` | Deportista | Instantes UTC | Horas `medido` por temporizador, `autorreportado` o `importado`. Notas `autorreportado` o `importado`. |
-| `PerformedSet` | `id`, `sessionId`, `prescribedExerciseId?`, `exerciseVersionId`, `position`, `reps?`, `load?`, `duration?` | Deportista | Orden y repeticiones, kg, s | Resultados `medido`, `autorreportado`, `estimado` o `importado`. |
+| `TrainingSession` | `id`, `athleteId`, `plannedSessionId?`, `date`, `duration?`, `rpe?`, `painNotes?`, `provenance` | Deportista | Fecha civil, duración en s, RPE de 1 a 10 | Una procedencia común a la sesión y sus series: `autorreportado` en el registro manual. |
+| `PerformedSet` | `id`, `sessionId`, `exerciseId`, `position`, `metrics` | Deportista | Orden y valores por código de parámetro, en la unidad canónica de cada uno | La de su sesión. |
+
+Cada `PerformedSet` es una sola serie y se valida contra los parámetros de su ejercicio, incluida la presencia de los obligatorios. El parámetro `sets` no se registra: la cantidad de series surge de contarlas. Un valor en otra unidad compatible se convierte antes de guardarse.
+
+Una `TrainingSession` puede ser ad hoc o indicar con `plannedSessionId` la sesión planificada que ejecuta. Registrar, corregir o borrar lo realizado nunca modifica lo planificado. Mientras las sesiones planificadas no existan, `plannedSessionId` es una referencia opaca cuya existencia y titular no se comprueban.
 
 Un plan se divide en macrociclos, cada macrociclo en mesociclos y cada mesociclo en microciclos, sin saltear niveles. Las fechas de fin son inclusivas. Cada fase queda dentro del período que la contiene (el plan o la fase superior) y no comparte días con otra del mismo nivel y contenedor; puede haber huecos entre ellas. Tampoco se puede acortar un plan o una fase si deja afuera fases que contiene.
 
