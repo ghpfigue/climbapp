@@ -65,8 +65,11 @@ El contexto dueño autoriza lecturas y escrituras. La persona titular y el actor
 
 | Entidad | Campos clave | Titular | Unidades y escalas | Procedencia del contenido |
 | --- | --- | --- | --- | --- |
+| `RecurringActivity` | `id`, `athleteId`, `type`, `weekdays`, `startsOn`, `endsOn?`, `startTime`, `timeZone`, `durationS`, `locationId?`, `flexibility`, `isLocked` | Deportista | Días ISO (1 = lunes), hora local, zona IANA, s | Regla semanal `autorreportado`. |
 | `CalendarEntry` | `id`, `athleteId`, `startsAt`, `endsAt`, `timeZone`, `status` | Deportista | Instantes UTC, zona IANA | Franja `autorreportado` al elegirla, `importado` desde un calendario o `inferido_por_ia` si proviene de una propuesta aceptada. |
 | `ResourceReservation` | `id`, `calendarEntryId`, `resourceId`, `status` | Deportista de la entrada | Intervalo UTC heredado de la entrada | Recurso elegido `autorreportado` o `importado` con la reserva. El intervalo conserva la procedencia de la entrada. |
+
+`RecurringActivity` guarda la regla, no sus ocurrencias. El planificador no puede quitar, reemplazar ni reprogramar una actividad bloqueada, aunque sea flexible. Una actividad fija sin bloquear tampoco se reprograma. La persona titular siempre puede editar su agenda.
 
 El intervalo exige `startsAt < endsAt`. Confirmar o mover una entrada con reserva valida que el recurso esté activo y que el intervalo no se superponga con otra reserva confirmada del mismo recurso. La comprobación y la escritura son atómicas incluso cuando compiten dos solicitudes. Cancelar libera la ocupación y conserva la referencia histórica.
 

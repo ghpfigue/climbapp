@@ -588,6 +588,44 @@ export interface paths {
         patch: operations["profile_preferences_partial_update"];
         trace?: never;
     };
+    "/api/schedule/recurring-activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_recurring_activities_list"];
+        put?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        post: operations["schedule_recurring_activities_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule/recurring-activities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        get: operations["schedule_recurring_activities_retrieve"];
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        put: operations["schedule_recurring_activities_update"];
+        post?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        delete: operations["schedule_recurring_activities_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scope the declared queryset to the authenticated resource owner. */
+        patch: operations["schedule_recurring_activities_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1043,6 +1081,12 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        /**
+         * @description * `fixed` - Fixed
+         *     * `flexible` - Flexible
+         * @enum {string}
+         */
+        FlexibilityEnum: "fixed" | "flexible";
         GrantConsent: {
             type: components["schemas"]["Type482Enum"];
             version: number;
@@ -1250,6 +1294,46 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
         };
+        PatchedRecurringActivity: {
+            readonly id?: number;
+            readonly owner?: number;
+            type?: components["schemas"]["RecurringActivityTypeEnum"];
+            /** @description ISO weekdays on which it repeats every week, from 1 (Monday) to 7 (Sunday). */
+            weekdays?: components["schemas"]["WeekdaysEnum"][];
+            /**
+             * Format: date
+             * @description First local date the rule applies to. Defaults to today.
+             */
+            starts_on?: string;
+            /**
+             * Format: date
+             * @description Last local date the rule applies to, inclusive. Null means no end.
+             */
+            ends_on?: string | null;
+            /**
+             * Format: time
+             * @description Local start time in time_zone, as HH:MM or HH:MM:SS without offset.
+             */
+            start_time?: string;
+            /** @description IANA time zone of the rule. Defaults to the athlete's time zone. */
+            time_zone?: string;
+            /** @description Duration in seconds, up to 24 hours. */
+            duration_s?: number;
+            location?: number | null;
+            flexibility?: components["schemas"]["FlexibilityEnum"];
+            /** @description Locked activities cannot be removed, replaced or rescheduled by the planner. */
+            is_locked?: boolean;
+            /** @description Whether the planner may remove the activity. False when locked. */
+            readonly is_removable?: boolean;
+            /** @description Whether the planner may replace the activity. False when locked. */
+            readonly is_replaceable?: boolean;
+            /** @description Whether the planner may propose another time. False when locked or fixed. */
+            readonly is_reschedulable?: boolean;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PersonalExport: {
             /** Format: uuid */
             id: string;
@@ -1287,6 +1371,55 @@ export interface components {
          * @enum {string}
          */
         ProvenanceEnum: "self_reported" | "measured" | "estimated" | "imported" | "calculated" | "ai_inferred" | "unknown";
+        RecurringActivity: {
+            readonly id: number;
+            readonly owner: number;
+            type: components["schemas"]["RecurringActivityTypeEnum"];
+            /** @description ISO weekdays on which it repeats every week, from 1 (Monday) to 7 (Sunday). */
+            weekdays: components["schemas"]["WeekdaysEnum"][];
+            /**
+             * Format: date
+             * @description First local date the rule applies to. Defaults to today.
+             */
+            starts_on?: string;
+            /**
+             * Format: date
+             * @description Last local date the rule applies to, inclusive. Null means no end.
+             */
+            ends_on?: string | null;
+            /**
+             * Format: time
+             * @description Local start time in time_zone, as HH:MM or HH:MM:SS without offset.
+             */
+            start_time: string;
+            /** @description IANA time zone of the rule. Defaults to the athlete's time zone. */
+            time_zone?: string;
+            /** @description Duration in seconds, up to 24 hours. */
+            duration_s: number;
+            location?: number | null;
+            flexibility: components["schemas"]["FlexibilityEnum"];
+            /** @description Locked activities cannot be removed, replaced or rescheduled by the planner. */
+            is_locked?: boolean;
+            /** @description Whether the planner may remove the activity. False when locked. */
+            readonly is_removable: boolean;
+            /** @description Whether the planner may replace the activity. False when locked. */
+            readonly is_replaceable: boolean;
+            /** @description Whether the planner may propose another time. False when locked or fixed. */
+            readonly is_reschedulable: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `climbing` - Climbing
+         *     * `strength` - Strength
+         *     * `cardio` - Cardio
+         *     * `other_sport` - Other sport
+         *     * `rest` - Rest
+         * @enum {string}
+         */
+        RecurringActivityTypeEnum: "climbing" | "strength" | "cardio" | "other_sport" | "rest";
         /**
          * @description * `pull` - Pull
          *     * `push` - Push
@@ -1348,6 +1481,17 @@ export interface components {
          * @enum {string}
          */
         UnitSystemEnum: "metric" | "imperial";
+        /**
+         * @description * `1` - Monday
+         *     * `2` - Tuesday
+         *     * `3` - Wednesday
+         *     * `4` - Thursday
+         *     * `5` - Friday
+         *     * `6` - Saturday
+         *     * `7` - Sunday
+         * @enum {integer}
+         */
+        WeekdaysEnum: 1 | 2 | 3 | 4 | 5 | 6 | 7;
         /**
          * @description * `low` - Low
          *     * `moderate` - Moderate
@@ -3398,6 +3542,149 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    schedule_recurring_activities_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringActivity"][];
+                };
+            };
+        };
+    };
+    schedule_recurring_activities_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurringActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecurringActivity"];
+                "multipart/form-data": components["schemas"]["RecurringActivity"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringActivity"];
+                };
+            };
+        };
+    };
+    schedule_recurring_activities_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este recurring activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringActivity"];
+                };
+            };
+        };
+    };
+    schedule_recurring_activities_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este recurring activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurringActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecurringActivity"];
+                "multipart/form-data": components["schemas"]["RecurringActivity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringActivity"];
+                };
+            };
+        };
+    };
+    schedule_recurring_activities_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este recurring activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    schedule_recurring_activities_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Un valor de entero único que identifique este recurring activity. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRecurringActivity"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRecurringActivity"];
+                "multipart/form-data": components["schemas"]["PatchedRecurringActivity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringActivity"];
                 };
             };
         };

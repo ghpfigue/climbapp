@@ -2,16 +2,9 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.resources.models import Location
+from apps.resources.serializers import AthleteLocationField
 
 from .models import DEFAULT_SOURCE, ClimbingSession
-
-
-class AthleteLocationField(serializers.PrimaryKeyRelatedField):
-    def get_queryset(self):
-        request = self.context.get("request")
-        if request is None or not request.user.is_authenticated:
-            return Location.objects.none()
-        return Location.objects.filter(owner=request.user, is_archived=False)
 
 
 class ClimbingSessionSerializer(serializers.ModelSerializer):
