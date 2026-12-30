@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models.deletion import ProtectedError
+from django.db.models.deletion import ProtectedError, RestrictedError
 
 from apps.identity.models import OwnedModel
 
@@ -32,9 +32,17 @@ class Location(OwnedModel):
     def delete(self, using=None, keep_parents=False):
         try:
             return super().delete(using=using, keep_parents=keep_parents)
-        except ProtectedError:
+        except (ProtectedError, RestrictedError):
             self.archive(using=using)
             return 0, {}
+
+
+class EquipmentTypeQuerySet(models.QuerySet["EquipmentType"]):
+    def visible_to(self, user):
+        """Return the catalog types and the user's own ones."""
+        if not user.is_authenticated:
+            return self.none()
+        return self.filter(models.Q(owner__isnull=True) | models.Q(owner=user))
 
 
 class EquipmentType(models.Model):
@@ -62,6 +70,8 @@ class EquipmentType(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = EquipmentTypeQuerySet.as_manager()
+
     class Meta:
         ordering = ["id"]
 
@@ -88,3 +98,20 @@ class EquipmentTypeSchemaVersion(models.Model):
 
     def __str__(self):
         return f"{self.equipment_type.slug} v{self.number}"
+
+
+class EquipmentItem(OwnedModel):
+    """A piece of equipment that an athlete has at a location."""
+
+    # RESTRICT keeps referenced rows, yet lets an account deletion remove them along with the item.
+    location = models.ForeignKey(Location, on_delete=models.RESTRICT, related_name="equipment_items")
+    equipment_type = models.ForeignKey(EquipmentType, on_delete=models.RESTRICT, related_name="+")
+    schema_version = models.ForeignKey(EquipmentTypeSchemaVersion, on_delete=models.RESTRICT, related_name="+")
+    name = models.CharField(max_length=120, blank=True)
+    # Normalized to the canonical units and valid against `schema_version`.
+    properties = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["id"]

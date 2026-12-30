@@ -848,6 +848,264 @@
         }
       }
     },
+    "/api/equipment-items": {
+      "get": {
+        "operationId": "equipment_items_list",
+        "description": "Manage the equipment that the authenticated athlete has at each location.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "location",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Include only the equipment at this location."
+          }
+        ],
+        "tags": [
+          "equipment-items"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EquipmentItem"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "equipment_items_create",
+        "description": "Manage the equipment that the authenticated athlete has at each location.",
+        "tags": [
+          "equipment-items"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentItem"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentItem"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentItem"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/equipment-items/{id}": {
+      "get": {
+        "operationId": "equipment_items_retrieve",
+        "description": "Manage the equipment that the authenticated athlete has at each location.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment item.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-items"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "equipment_items_update",
+        "description": "Manage the equipment that the authenticated athlete has at each location.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment item.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-items"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentItem"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentItem"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentItem"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "equipment_items_partial_update",
+        "description": "Manage the equipment that the authenticated athlete has at each location.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment item.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-items"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedEquipmentItem"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedEquipmentItem"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedEquipmentItem"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentItem"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "equipment_items_destroy",
+        "description": "Manage the equipment that the authenticated athlete has at each location.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este equipment item.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "equipment-items"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
     "/api/equipment-types": {
       "get": {
         "operationId": "equipment_types_list",
@@ -3782,6 +4040,64 @@
         "type": "string",
         "description": "* `indoor` - Indoor\n* `outdoor` - Outdoor"
       },
+      "EquipmentItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "location": {
+            "type": "integer"
+          },
+          "equipment_type": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional label to tell similar pieces apart.",
+            "maxLength": 120
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Properties that the equipment type admits. Quantities are returned as numbers in the canonical unit declared by properties_schema. They are accepted in that form or as {\"value\": 10, \"unit\": \"mm\"}."
+          },
+          "schema_version": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Version of the type's properties schema that the properties were validated against."
+          },
+          "properties_schema": {
+            "readOnly": true,
+            "description": "JSON Schema of that version, with the canonical unit of each numeric property."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "equipment_type",
+          "id",
+          "location",
+          "owner",
+          "properties_schema",
+          "schema_version",
+          "updated_at"
+        ]
+      },
       "EquipmentType": {
         "type": "object",
         "properties": {
@@ -4548,6 +4864,54 @@
             "nullable": true,
             "description": "External identifier used with source to deduplicate imports.",
             "maxLength": 255
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedEquipmentItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "location": {
+            "type": "integer"
+          },
+          "equipment_type": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional label to tell similar pieces apart.",
+            "maxLength": 120
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Properties that the equipment type admits. Quantities are returned as numbers in the canonical unit declared by properties_schema. They are accepted in that form or as {\"value\": 10, \"unit\": \"mm\"}."
+          },
+          "schema_version": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Version of the type's properties schema that the properties were validated against."
+          },
+          "properties_schema": {
+            "readOnly": true,
+            "description": "JSON Schema of that version, with the canonical unit of each numeric property."
           },
           "created_at": {
             "type": "string",
