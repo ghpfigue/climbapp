@@ -11,6 +11,16 @@
 
 El catálogo ofrece tipos comunes y admite entradas personalizadas con su descripción. Los parámetros que intervienen en reglas requieren un esquema interpretable por el núcleo. Una migración incompatible valida los registros convertidos explícitamente. Archivar una ubicación o pieza impide su uso futuro y conserva las referencias históricas.
 
+### Disponibilidad temporal
+
+`AvailabilityWindow` y `AvailabilityException` se asocian a una ubicación o a una pieza de equipamiento, nunca a ambas.
+
+- **Ventana semanal.** Días ISO (1 lunes a 7 domingo), horario `[inicio, fin)` y vigencia opcional con ambas fechas incluidas. Un fin de `00:00` representa el final del día. Una ventana que cruza la medianoche se registra como dos.
+- **Excepción.** Rango de días completos, con ambos extremos incluidos, en el que el recurso no está disponible. Tiene prioridad sobre las ventanas. Dos excepciones pueden superponerse porque ambas indican lo mismo.
+- **Conflicto.** Dos ventanas del mismo recurso que comparten algún momento de una misma fecha se contradicen sobre su horario. Django rechaza la segunda con HTTP 409 y devuelve las ventanas en conflicto. Las ventanas consecutivas se admiten.
+
+Las fechas y horas son locales y se guardan sin zona. Un recurso sin ventanas no tiene restricciones semanales informadas. Las ventanas de una pieza no se comparan con las de su ubicación al guardarlas: al consultar, el acceso resulta de la intersección de ambas.
+
 ## Release 2 · Compatibilidad por sesión
 
 1. Resolver el intervalo y la ubicación elegida a partir de la [agenda](agenda-y-restricciones.md). Para cada ejercicio, consultar sus requisitos obligatorios y opcionales en la versión correspondiente del catálogo.

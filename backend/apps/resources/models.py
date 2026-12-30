@@ -1,4 +1,7 @@
+from datetime import date, time, timedelta
+
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models.deletion import ProtectedError, RestrictedError
 
@@ -115,3 +118,113 @@ class EquipmentItem(OwnedModel):
 
     class Meta:
         ordering = ["id"]
+
+
+MIDNIGHT = time(0, 0)
+
+
+class ResourceAvailability(OwnedModel):
+    """A rule about when one location or one piece of equipment can be used.
+
+    Dates and times are civil: they carry no time zone of their own.
+    """
+
+    location = models.ForeignKey(
+        Location, null=True, blank=True, on_delete=models.CASCADE, related_name="%(class)ss"
+    )
+    equipment_item = models.ForeignKey(
+        EquipmentItem, null=True, blank=True, on_delete=models.CASCADE, related_name="%(class)ss"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(location__isnull=False, equipment_item__isnull=True)
+                | models.Q(location__isnull=True, equipment_item__isnull=False),
+                name="%(class)s_single_resource",
+            )
+        ]
+
+
+class AvailabilityWindow(ResourceAvailability):
+    """Hours of the week in which a resource is available, optionally within a period.
+
+    The hours are `[starts_at, ends_at)`, where an `ends_at` of 00:00 is the end of the day.
+    The validity dates are both inclusive, and a missing one leaves that side open.
+    """
+
+    class Weekday(models.IntegerChoices):
+        """ISO weekdays, as in `date.isoweekday()`."""
+
+        MONDAY = 1, "Monday"
+        TUESDAY = 2, "Tuesday"
+        WEDNESDAY = 3, "Wednesday"
+        THURSDAY = 4, "Thursday"
+        FRIDAY = 5, "Friday"
+        SATURDAY = 6, "Saturday"
+        SUNDAY = 7, "Sunday"
+
+    weekdays = ArrayField(models.PositiveSmallIntegerField(choices=Weekday.choices))
+    starts_at = models.TimeField()
+    ends_at = models.TimeField()
+    valid_from = models.DateField(null=True, blank=True)
+    valid_until = models.DateField(null=True, blank=True)
+
+    class Meta(ResourceAvailability.Meta):
+        constraints = [
+            *ResourceAvailability.Meta.constraints,
+            models.CheckConstraint(
+                condition=models.Q(weekdays__len__gt=0, weekdays__contained_by=[1, 2, 3, 4, 5, 6, 7]),
+                name="availability_window_weekdays",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(ends_at__gt=models.F("starts_at")) | models.Q(ends_at=MIDNIGHT),
+                name="availability_window_hours_order",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(valid_from__isnull=True)
+                | models.Q(valid_until__isnull=True)
+                | models.Q(valid_until__gte=models.F("valid_from")),
+                name="availability_window_validity_order",
+            ),
+        ]
+
+    def overlaps(self, other: "AvailabilityWindow") -> bool:
+        """Tell whether both windows cover a same moment of a same date."""
+        if not (self.starts_before_end_of(other) and other.starts_before_end_of(self)):
+            return False
+        weekdays = set(self.weekdays) & set(other.weekdays)
+        first = max(self.valid_from or date.min, other.valid_from or date.min)
+        last = min(self.valid_until or date.max, other.valid_until or date.max)
+        # A week holds every weekday, but a shorter shared period may miss the common ones.
+        shared_days = min((last - first).days + 1, 7)
+        return any((first + timedelta(days=offset)).isoweekday() in weekdays for offset in range(shared_days))
+
+    def starts_before_end_of(self, other: "AvailabilityWindow") -> bool:
+        return other.ends_at == MIDNIGHT or self.starts_at < other.ends_at
+
+    def conflicts(self) -> list["AvailabilityWindow"]:
+        """Return the stored windows of the same resource that overlap this one."""
+        windows = AvailabilityWindow.objects.filter(location=self.location, equipment_item=self.equipment_item)
+        return [window for window in windows.exclude(pk=self.pk) if self.overlaps(window)]
+
+
+class AvailabilityException(ResourceAvailability):
+    """Whole days, both inclusive, in which a resource is unavailable despite its windows."""
+
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    reason = models.CharField(max_length=200, blank=True)
+
+    class Meta(ResourceAvailability.Meta):
+        constraints = [
+            *ResourceAvailability.Meta.constraints,
+            models.CheckConstraint(
+                condition=models.Q(ends_on__gte=models.F("starts_on")),
+                name="availability_exception_dates_order",
+            ),
+        ]
