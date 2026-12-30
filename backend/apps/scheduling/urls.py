@@ -1,7 +1,10 @@
+from django.urls import path
 from rest_framework.routers import SimpleRouter
 
 from .views import (
+    FreeTimeView,
     OccasionalActivityViewSet,
+    OccurrencesView,
     RecurringActivityViewSet,
     ScheduleConstraintViewSet,
     TemporaryModificationViewSet,
@@ -24,4 +27,8 @@ router.register(
     "constraints", ScheduleConstraintViewSet, basename="schedule-constraint"
 )
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("occurrences", OccurrencesView.as_view(), name="schedule-occurrences"),
+    path("free-time", FreeTimeView.as_view(), name="schedule-free-time"),
+    *router.urls,
+]

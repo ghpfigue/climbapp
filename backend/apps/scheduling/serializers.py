@@ -1,3 +1,6 @@
+from datetime import date
+
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
@@ -12,8 +15,10 @@ from .models import (
     ScheduleConstraint,
     TemporaryModification,
 )
+from .occurrences import StartTimeIssue
 
 
+MAX_RANGE_DAYS = 92
 TIME_ZONE_HELP = "IANA time zone of the activity. Defaults to the athlete's time zone."
 DURATION_HELP = "Duration in seconds, up to 24 hours."
 LOCKED_HELP = (
@@ -91,7 +96,8 @@ class RecurringActivitySerializer(ScheduledActivitySerializer):
         # An omitted starts_on takes the model default, so resolve it before comparing.
         if self.instance is None:
             attrs.setdefault(
-                "starts_on", RecurringActivity._meta.get_field("starts_on").get_default()
+                "starts_on",
+                RecurringActivity._meta.get_field("starts_on").get_default(),
             )
         starts_on = attrs.get("starts_on", getattr(self.instance, "starts_on", None))
         ends_on = attrs.get("ends_on", getattr(self.instance, "ends_on", None))
@@ -303,3 +309,125 @@ class ScheduleConstraintSerializer(serializers.ModelSerializer):
                     )
                 }
             )
+
+
+class CalendarDateField(serializers.DateField):
+    """A date far enough from the limits of the calendar to operate with it."""
+
+    def __init__(self, **kwargs):
+        super().__init__(
+            validators=[
+                MinValueValidator(date(1900, 1, 1)),
+                MaxValueValidator(date(2200, 12, 31)),
+            ],
+            **kwargs,
+        )
+
+
+class OccurrenceFiltersSerializer(serializers.Serializer):
+    starts_on = CalendarDateField(help_text="First date, in the athlete's time zone.")
+    ends_on = CalendarDateField(
+        help_text=f"Last date, inclusive. The range covers up to {MAX_RANGE_DAYS} days."
+    )
+
+    def validate(self, attrs):
+        days = (attrs["ends_on"] - attrs["starts_on"]).days + 1
+        if days < 1:
+            raise serializers.ValidationError({"ends_on": END_BEFORE_START})
+        if days > MAX_RANGE_DAYS:
+            raise serializers.ValidationError(
+                {
+                    "ends_on": _("The range cannot exceed %(days)d days.")
+                    % {"days": MAX_RANGE_DAYS}
+                }
+            )
+        return attrs
+
+
+class OccurrenceReferenceSerializer(serializers.Serializer):
+    """Identifies an occurrence. It has no id because it is not stored."""
+
+    recurring_activity = serializers.SerializerMethodField(
+        help_text="Recurring activity it comes from. Null if it is occasional."
+    )
+    occasional_activity = serializers.SerializerMethodField(
+        help_text="Occasional activity it comes from. Null if it is recurring."
+    )
+    date = serializers.DateField(
+        help_text="Local date in the time zone of the activity, as used by temporary "
+        "modifications. It can differ from the date of starts_at."
+    )
+
+    def get_recurring_activity(self, occurrence) -> int | None:
+        return self.activity_id(occurrence, RecurringActivity)
+
+    def get_occasional_activity(self, occurrence) -> int | None:
+        return self.activity_id(occurrence, OccasionalActivity)
+
+    def activity_id(self, occurrence, model):
+        activity = occurrence.activity
+        return activity.pk if isinstance(activity, model) else None
+
+
+class OccurrenceSerializer(serializers.Serializer):
+    occurrence = OccurrenceReferenceSerializer(source="local")
+    type = serializers.ChoiceField(
+        source="local.activity.type", choices=RecurringActivity.Type.choices
+    )
+    starts_at = serializers.DateTimeField(
+        help_text="Start in the athlete's time zone, with its UTC offset."
+    )
+    ends_at = serializers.DateTimeField(
+        help_text="End in the athlete's time zone, exclusive."
+    )
+    duration_s = serializers.IntegerField(source="local.duration_s")
+    location: serializers.PrimaryKeyRelatedField[Location] = (
+        serializers.PrimaryKeyRelatedField(
+            source="local.location", read_only=True, allow_null=True
+        )
+    )
+    flexibility = serializers.ChoiceField(
+        source="local.activity.flexibility",
+        choices=RecurringActivity.Flexibility.choices,
+    )
+    is_locked = serializers.BooleanField(source="local.activity.is_locked")
+    is_removable = serializers.BooleanField(source="local.activity.is_removable")
+    is_replaceable = serializers.BooleanField(source="local.activity.is_replaceable")
+    is_reschedulable = serializers.BooleanField(
+        source="local.activity.is_reschedulable"
+    )
+    start_time_issue = serializers.ChoiceField(
+        choices=[(issue.value, issue.value) for issue in StartTimeIssue],
+        allow_null=True,
+        help_text="Set when a clock change makes the local start time doubtful. "
+        "ambiguous: it happens twice and the first one is used. nonexistent: it is "
+        "skipped, so it moves forward as much as the clock. Otherwise null.",
+    )
+    overlaps = OccurrenceReferenceSerializer(
+        many=True,
+        help_text="Occurrences at the same time, even if they are outside the range. "
+        "Consecutive ones do not overlap.",
+    )
+
+
+class FreeTimeFiltersSerializer(serializers.Serializer):
+    date = CalendarDateField(help_text="Date in the athlete's time zone.")
+
+
+class FreeSlotSerializer(serializers.Serializer):
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField(help_text="Exclusive.")
+
+
+class FreeTimeSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    slots = FreeSlotSerializer(
+        many=True,
+        help_text="Time without activities that the hard constraints allow, in the "
+        "athlete's time zone. Empty on rest days or without training time left.",
+    )
+    remaining_training_s = serializers.IntegerField(
+        allow_null=True,
+        help_text="Training time left under the hard daily and weekly maximums, in "
+        "seconds. The slots can add up to more. Null means no maximum.",
+    )

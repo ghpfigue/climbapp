@@ -744,6 +744,23 @@ export interface paths {
         patch: operations["schedule_constraints_partial_update"];
         trace?: never;
     };
+    "/api/schedule/free-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description When the athlete can still train on a date. */
+        get: operations["schedule_free_time_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/schedule/occasional-activities": {
         parameters: {
             query?: never;
@@ -780,6 +797,23 @@ export interface paths {
         head?: never;
         /** @description Scope the declared queryset to the authenticated resource owner. */
         patch: operations["schedule_occasional_activities_partial_update"];
+        trace?: never;
+    };
+    "/api/schedule/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The schedule of a range of dates, with temporary modifications applied. */
+        get: operations["schedule_occurrences_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/schedule/recurring-activities": {
@@ -1414,6 +1448,23 @@ export interface components {
          * @enum {string}
          */
         FlexibilityEnum: "fixed" | "flexible";
+        FreeSlot: {
+            /** Format: date-time */
+            starts_at: string;
+            /**
+             * Format: date-time
+             * @description Exclusive.
+             */
+            ends_at: string;
+        };
+        FreeTime: {
+            /** Format: date */
+            date: string;
+            /** @description Time without activities that the hard constraints allow, in the athlete's time zone. Empty on rest days or without training time left. */
+            slots: components["schemas"]["FreeSlot"][];
+            /** @description Training time left under the hard daily and weekly maximums, in seconds. The slots can add up to more. Null means no maximum. */
+            remaining_training_s: number | null;
+        };
         GrantConsent: {
             type: components["schemas"]["Type482Enum"];
             version: number;
@@ -1544,6 +1595,48 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        Occurrence: {
+            occurrence: components["schemas"]["OccurrenceReference"];
+            type: components["schemas"]["ActivityTypeEnum"];
+            /**
+             * Format: date-time
+             * @description Start in the athlete's time zone, with its UTC offset.
+             */
+            starts_at: string;
+            /**
+             * Format: date-time
+             * @description End in the athlete's time zone, exclusive.
+             */
+            ends_at: string;
+            duration_s: number;
+            readonly location: string | null;
+            flexibility: components["schemas"]["FlexibilityEnum"];
+            is_locked: boolean;
+            is_removable: boolean;
+            is_replaceable: boolean;
+            is_reschedulable: boolean;
+            /**
+             * @description Set when a clock change makes the local start time doubtful. ambiguous: it happens twice and the first one is used. nonexistent: it is skipped, so it moves forward as much as the clock. Otherwise null.
+             *
+             *     * `ambiguous` - ambiguous
+             *     * `nonexistent` - nonexistent
+             */
+            start_time_issue: (components["schemas"]["StartTimeIssueEnum"] | components["schemas"]["NullEnum"]) | null;
+            /** @description Occurrences at the same time, even if they are outside the range. Consecutive ones do not overlap. */
+            overlaps: components["schemas"]["OccurrenceReference"][];
+        };
+        /** @description Identifies an occurrence. It has no id because it is not stored. */
+        OccurrenceReference: {
+            /** @description Recurring activity it comes from. Null if it is occasional. */
+            readonly recurring_activity: number | null;
+            /** @description Occasional activity it comes from. Null if it is recurring. */
+            readonly occasional_activity: number | null;
+            /**
+             * Format: date
+             * @description Local date in the time zone of the activity, as used by temporary modifications. It can differ from the date of starts_at.
+             */
+            date: string;
         };
         PatchedAthleteGoalUpdate: {
             readonly id?: number;
@@ -2044,6 +2137,12 @@ export interface components {
          * @enum {string}
          */
         SportGradeSystemEnum: "french" | "uiaa" | "yds";
+        /**
+         * @description * `ambiguous` - ambiguous
+         *     * `nonexistent` - nonexistent
+         * @enum {string}
+         */
+        StartTimeIssueEnum: "ambiguous" | "nonexistent";
         /**
          * @description * `active` - Active
          *     * `achieved` - Achieved
@@ -4904,6 +5003,28 @@ export interface operations {
             };
         };
     };
+    schedule_free_time_retrieve: {
+        parameters: {
+            query: {
+                /** @description Date in the athlete's time zone. */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeTime"];
+                };
+            };
+        };
+    };
     schedule_occasional_activities_list: {
         parameters: {
             query?: never;
@@ -5043,6 +5164,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OccasionalActivity"];
+                };
+            };
+        };
+    };
+    schedule_occurrences_list: {
+        parameters: {
+            query: {
+                /** @description Last date, inclusive. The range covers up to 92 days. */
+                ends_on: string;
+                /** @description First date, in the athlete's time zone. */
+                starts_on: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Occurrence"][];
                 };
             };
         };

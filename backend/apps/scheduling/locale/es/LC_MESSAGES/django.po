@@ -35,3 +35,7 @@ msgstr "La hora de fin debe ser posterior a la hora de inicio."
 
 msgid "You already have a maximum duration with this severity. Edit it instead."
 msgstr "Ya tenés una duración máxima con esta severidad. Editala en lugar de crear otra."
+
+#, python-format
+msgid "The range cannot exceed %(days)d days."
+msgstr "El rango no puede superar los %(days)d días."
