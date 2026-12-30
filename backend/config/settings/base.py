@@ -92,6 +92,7 @@ SPECTACULAR_SETTINGS = {
         "CapabilityDimensionEnum": "apps.profile.models.CapabilityMeasurement.Dimension",
         "CapabilityUnitEnum": "apps.profile.models.CapabilityMeasurement.Unit",
         "CapabilityConfidenceEnum": "apps.profile.models.CapabilityMeasurement.Confidence",
+        "ActivityTypeEnum": "apps.scheduling.models.ScheduledActivity.Type",
         "CapabilityStatusEnum": "apps.profile.capabilities.Status",
     },
 }

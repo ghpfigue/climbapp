@@ -1,3 +1,6 @@
+from collections.abc import Iterator
+from datetime import date, timedelta
+
 from django.contrib.postgres.fields import ArrayField
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -11,8 +14,8 @@ from shared_kernel.time_zones import validate_iana_time_zone
 MAX_DURATION_S = 24 * 60 * 60
 
 
-class RecurringActivity(OwnedModel):
-    """A weekly rule in local time; it does not store concrete occurrences."""
+class ScheduledActivity(OwnedModel):
+    """What every activity of the schedule has, whether it repeats or not."""
 
     class Type(models.TextChoices):
         CLIMBING = "climbing", "Climbing"
@@ -21,25 +24,11 @@ class RecurringActivity(OwnedModel):
         OTHER_SPORT = "other_sport", "Other sport"
         REST = "rest", "Rest"
 
-    class Weekday(models.IntegerChoices):
-        """ISO 8601 weekdays, comparable with `date.isoweekday()`."""
-
-        MONDAY = 1, "Monday"
-        TUESDAY = 2, "Tuesday"
-        WEDNESDAY = 3, "Wednesday"
-        THURSDAY = 4, "Thursday"
-        FRIDAY = 5, "Friday"
-        SATURDAY = 6, "Saturday"
-        SUNDAY = 7, "Sunday"
-
     class Flexibility(models.TextChoices):
         FIXED = "fixed", "Fixed"
         FLEXIBLE = "flexible", "Flexible"
 
     type = models.CharField(max_length=16, choices=Type.choices)
-    weekdays = ArrayField(models.PositiveSmallIntegerField(choices=Weekday.choices))
-    starts_on = models.DateField(default=timezone.localdate)
-    ends_on = models.DateField(null=True, blank=True)
     start_time = models.TimeField()
     time_zone = models.CharField(
         max_length=64,
@@ -54,12 +43,48 @@ class RecurringActivity(OwnedModel):
         null=True,
         blank=True,
         on_delete=models.RESTRICT,
-        related_name="recurring_activities",
+        related_name="+",
     )
     flexibility = models.CharField(max_length=8, choices=Flexibility.choices)
     is_locked = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+    # What the planner may do. The athlete can always edit their own schedule.
+
+    @property
+    def is_removable(self) -> bool:
+        return not self.is_locked
+
+    @property
+    def is_replaceable(self) -> bool:
+        return not self.is_locked
+
+    @property
+    def is_reschedulable(self) -> bool:
+        return not self.is_locked and self.flexibility == self.Flexibility.FLEXIBLE
+
+
+class RecurringActivity(ScheduledActivity):
+    """A weekly rule in local time; it does not store concrete occurrences."""
+
+    class Weekday(models.IntegerChoices):
+        """ISO 8601 weekdays, comparable with `date.isoweekday()`."""
+
+        MONDAY = 1, "Monday"
+        TUESDAY = 2, "Tuesday"
+        WEDNESDAY = 3, "Wednesday"
+        THURSDAY = 4, "Thursday"
+        FRIDAY = 5, "Friday"
+        SATURDAY = 6, "Saturday"
+        SUNDAY = 7, "Sunday"
+
+    weekdays = ArrayField(models.PositiveSmallIntegerField(choices=Weekday.choices))
+    starts_on = models.DateField(default=timezone.localdate)
+    ends_on = models.DateField(null=True, blank=True)
 
     class Meta:
         ordering = ["start_time", "id"]
@@ -79,16 +104,95 @@ class RecurringActivity(OwnedModel):
             ),
         ]
 
-    # What the planner may do. The athlete can always edit their own schedule.
+    def dates_between(self, first: date, last: date) -> Iterator[date]:
+        """Local dates of the rule in an inclusive range, before any modification."""
+        first = max(first, self.starts_on)
+        if self.ends_on is not None:
+            last = min(last, self.ends_on)
+        for offset in range((last - first).days + 1):
+            day = first + timedelta(days=offset)
+            if day.isoweekday() in self.weekdays:
+                yield day
 
-    @property
-    def is_removable(self) -> bool:
-        return not self.is_locked
 
-    @property
-    def is_replaceable(self) -> bool:
-        return not self.is_locked
+class OccasionalActivity(ScheduledActivity):
+    """An activity that happens once, on a local date."""
 
-    @property
-    def is_reschedulable(self) -> bool:
-        return not self.is_locked and self.flexibility == self.Flexibility.FLEXIBLE
+    date = models.DateField()
+
+    class Meta:
+        ordering = ["date", "start_time", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(duration_s__range=(1, MAX_DURATION_S)),
+                name="occasional_activity_duration_range",
+            ),
+        ]
+
+
+class TemporaryModification(OwnedModel):
+    """Alters recurring occurrences in an inclusive date range, never the rules."""
+
+    class Action(models.TextChoices):
+        CANCEL = "cancel", "Cancel"
+        CHANGE = "change", "Change"
+
+    # Values that replace those of the rule; null keeps the usual one.
+    OVERRIDE_FIELDS = ("start_time", "duration_s", "location")
+
+    recurring_activity = models.ForeignKey(
+        RecurringActivity,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="temporary_modifications",
+    )
+    action = models.CharField(max_length=8, choices=Action.choices)
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    start_time = models.TimeField(null=True, blank=True)
+    duration_s = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_DURATION_S)],
+    )
+    location = models.ForeignKey(
+        Location,
+        null=True,
+        blank=True,
+        on_delete=models.RESTRICT,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["starts_on", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(ends_on__gte=models.F("starts_on")),
+                name="temporary_modification_date_range",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(duration_s__isnull=True)
+                | models.Q(duration_s__range=(1, MAX_DURATION_S)),
+                name="temporary_modification_duration_range",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    action="cancel",
+                    start_time__isnull=True,
+                    duration_s__isnull=True,
+                    location__isnull=True,
+                )
+                | (
+                    models.Q(action="change", recurring_activity__isnull=False)
+                    & (
+                        models.Q(start_time__isnull=False)
+                        | models.Q(duration_s__isnull=False)
+                        | models.Q(location__isnull=False)
+                    )
+                ),
+                name="temporary_modification_matches_action",
+            ),
+        ]
