@@ -18,6 +18,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'home.title' },
       },
       {
+        path: 'schedule',
+        name: 'schedule',
+        component: () => import('@/views/ScheduleView.vue'),
+        meta: { titleKey: 'schedule.title' },
+      },
+      {
         path: 'sessions',
         name: 'sessions',
         component: () => import('@/views/SessionsView.vue'),

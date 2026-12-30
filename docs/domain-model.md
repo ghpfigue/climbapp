@@ -11,7 +11,7 @@ La columna «Puede depender de» indica los contextos cuyos contratos públicos 
 | `identity` | Identidad, autenticación y estado de acceso. `Account` contiene `ExternalIdentity`. | Ninguno |
 | `profile` | Preferencias y datos declarados de la persona. `AthleteProfile`. | `identity` |
 | `resources` | Lugares y recursos reservables. `Facility` contiene `ReservableResource`. | `identity` |
-| `scheduling` | Agenda y ocupación de recursos. `CalendarEntry` contiene `ResourceReservation`. | `identity`, `resources` |
+| `scheduling` | Agenda y ocupación de recursos. `CalendarEntry` contiene `ResourceReservation`. | `identity`, `profile`, `resources` |
 | `exercises` | Catálogo y versiones de ejercicios. `Exercise` contiene `ExerciseVersion`. | `identity` |
 | `training` | Prescripción de entrenamiento y registro de lo ejecutado. `TrainingPrescription` contiene `TrainingPrescriptionRevision` y `PrescribedExercise`. `TrainingSession` contiene `PerformedSet`. | `identity`, `exercises`, `scheduling` |
 | `climbing` | Catálogo de vías, objetivos de escalada e intentos. `ClimbingRoute` contiene `RouteVersion`. `ClimbingPrescription` contiene `ClimbingPrescriptionRevision` y `ClimbingTarget`. `ClimbingSession` contiene `ClimbingAttempt`. | `identity`, `resources`, `scheduling` |
@@ -65,8 +65,32 @@ El contexto dueño autoriza lecturas y escrituras. La persona titular y el actor
 
 | Entidad | Campos clave | Titular | Unidades y escalas | Procedencia del contenido |
 | --- | --- | --- | --- | --- |
+| `RecurringActivity` | `id`, `athleteId`, `type`, `weekdays`, `startsOn`, `endsOn?`, `startTime`, `timeZone`, `durationS`, `locationId?`, `flexibility`, `isLocked` | Deportista | Días ISO (1 = lunes), hora local, zona IANA, s | Regla semanal `autorreportado`. |
+| `OccasionalActivity` | `id`, `athleteId`, `type`, `date`, `startTime`, `timeZone`, `durationS`, `locationId?`, `flexibility`, `isLocked` | Deportista | Fecha y hora locales, zona IANA, s | Actividad única `autorreportado`. |
+| `TemporaryModification` | `id`, `athleteId`, `recurringActivityId?`, `action`, `startsOn`, `endsOn`, `startTime?`, `durationS?`, `locationId?` | Deportista | Fechas y hora locales de la regla, s | Cambio temporal `autorreportado`. |
+| `ScheduleConstraint` | `id`, `athleteId`, `type`, `severity`, `parameters` | Deportista | Días ISO, hora local de la zona del perfil, s | Restricción dura o preferencia blanda `autorreportado`. |
 | `CalendarEntry` | `id`, `athleteId`, `startsAt`, `endsAt`, `timeZone`, `status` | Deportista | Instantes UTC, zona IANA | Franja `autorreportado` al elegirla, `importado` desde un calendario o `inferido_por_ia` si proviene de una propuesta aceptada. |
 | `ResourceReservation` | `id`, `calendarEntryId`, `resourceId`, `status` | Deportista de la entrada | Intervalo UTC heredado de la entrada | Recurso elegido `autorreportado` o `importado` con la reserva. El intervalo conserva la procedencia de la entrada. |
+
+`RecurringActivity` guarda la regla, no sus ocurrencias. El planificador no puede quitar, reemplazar ni reprogramar una actividad bloqueada, aunque sea flexible. Una actividad fija sin bloquear tampoco se reprograma. La persona titular siempre puede editar su agenda.
+
+`TemporaryModification` cancela ocurrencias recurrentes o cambia su horario, duración o ubicación entre dos fechas inclusive, sin tocar la regla. Se aplica al resolver la agenda, por lo que al terminar el rango vuelven los valores habituales. Sin `recurringActivityId` cancela todas las actividades recurrentes del rango y conserva las ocasionales. Si varias alcanzan la misma ocurrencia, una cancelación prevalece y, entre cambios, rige el valor más nuevo de cada campo. Para pasar una ocurrencia a otro día se la cancela y se agrega una `OccasionalActivity`.
+
+Al expandir la agenda, cada ocurrencia se convierte a instantes concretos en la zona del perfil y se marca con cuáles se solapa. La duración es tiempo real transcurrido. Si un cambio de huso vuelve ambigua la hora local de inicio, se toma el primer instante; si la hora no existe, se adelanta lo mismo que el reloj. En ambos casos la ocurrencia lo indica para que la persona pueda elegir otra hora. Las ocurrencias no se guardan.
+
+`ScheduleConstraint` valida `parameters` según `type` y los guarda normalizados. Cualquier tipo admite severidad `hard` (el planificador debe cumplirla) o `soft` (preferencia que puede ceder).
+
+| `type` | `parameters` | Reglas |
+| --- | --- | --- |
+| `rest_days` | `weekdays` | Al menos un día. |
+| `max_duration` | `max_daily_s?`, `max_weekly_s?` | Al menos uno, y el diario no supera el semanal. Una sola por severidad. La semana va de lunes a domingo. |
+| `time_window` | `weekdays` (por defecto, todos), `start_time`, `end_time` | Intervalo `[inicio, fin)` dentro del mismo día. `end_time` `00:00` indica el fin del día. |
+
+El tiempo libre de un día es lo que queda entre sus actividades, tanto fijas como flexibles, después de aplicar las restricciones `hard`:
+
+- Un día de descanso no tiene franjas libres.
+- Si una o más ventanas horarias alcanzan el día, las franjas se limitan a la unión de esas ventanas. Un día que ninguna ventana alcanza no se limita.
+- La duración máxima no recorta las franjas: se informa cuánto tiempo de entrenamiento queda según el tope más estricto, y si no queda nada no hay franjas. Cuentan todas las actividades salvo las de descanso, y el tiempo solapado cuenta una vez.
 
 El intervalo exige `startsAt < endsAt`. Confirmar o mover una entrada con reserva valida que el recurso esté activo y que el intervalo no se superponga con otra reserva confirmada del mismo recurso. La comprobación y la escritura son atómicas incluso cuando compiten dos solicitudes. Cancelar libera la ocupación y conserva la referencia histórica.
 

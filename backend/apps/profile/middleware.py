@@ -17,6 +17,9 @@ class ProfilePreferencesMiddleware:
             if preferences is not None:
                 translation.activate(preferences["language"])
                 timezone.activate(preferences["time_zone"])
+            else:
+                # The profile is created lazily; until then, use the zone it will start with.
+                timezone.activate(AthleteProfile._meta.get_field("time_zone").get_default())
 
         try:
             return self.get_response(request)

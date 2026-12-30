@@ -135,6 +135,22 @@ def test_middleware_activates_and_restores_time_zone(athlete):
         assert timezone.get_current_timezone_name() == "UTC"
 
 
+def test_athlete_without_profile_uses_the_zone_shown_in_preferences(athlete, athlete_client):
+    request = RequestFactory().get("/")
+    request.user = athlete
+    active_zones = []
+
+    def get_response(_request):
+        active_zones.append(timezone.get_current_timezone_name())
+        return HttpResponse()
+
+    ProfilePreferencesMiddleware(get_response)(request)
+
+    assert not AthleteProfile.objects.filter(user=athlete).exists()
+    assert active_zones == ["America/Argentina/Cordoba"]
+    assert athlete_client.get(PREFERENCES_URL).json()["time_zone"] == active_zones[0]
+
+
 @pytest.mark.parametrize(
     "field", ["language", "boulder_grade_system", "sport_grade_system"]
 )

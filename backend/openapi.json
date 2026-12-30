@@ -4133,6 +4133,1083 @@
           }
         }
       }
+    },
+    "/api/schedule/constraints": {
+      "get": {
+        "operationId": "schedule_constraints_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleConstraint"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "schedule_constraints_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/schedule/constraints/{id}": {
+      "get": {
+        "operationId": "schedule_constraints_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "schedule_constraints_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleConstraint"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "schedule_constraints_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedScheduleConstraint"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedScheduleConstraint"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedScheduleConstraint"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConstraint"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "schedule_constraints_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este schedule constraint.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/schedule/free-time": {
+      "get": {
+        "operationId": "schedule_free_time_retrieve",
+        "description": "When the athlete can still train on a date.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Date in the athlete's time zone.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreeTime"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/schedule/occasional-activities": {
+      "get": {
+        "operationId": "schedule_occasional_activities_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OccasionalActivity"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "schedule_occasional_activities_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OccasionalActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OccasionalActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/OccasionalActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionalActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/schedule/occasional-activities/{id}": {
+      "get": {
+        "operationId": "schedule_occasional_activities_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este occasional activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionalActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "schedule_occasional_activities_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este occasional activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OccasionalActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OccasionalActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/OccasionalActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionalActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "schedule_occasional_activities_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este occasional activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedOccasionalActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedOccasionalActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedOccasionalActivity"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccasionalActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "schedule_occasional_activities_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este occasional activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/schedule/occurrences": {
+      "get": {
+        "operationId": "schedule_occurrences_list",
+        "description": "The schedule of a range of dates, with temporary modifications applied.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ends_on",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last date, inclusive. The range covers up to 92 days.",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "starts_on",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First date, in the athlete's time zone.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Occurrence"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/schedule/recurring-activities": {
+      "get": {
+        "operationId": "schedule_recurring_activities_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecurringActivity"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "schedule_recurring_activities_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/schedule/recurring-activities/{id}": {
+      "get": {
+        "operationId": "schedule_recurring_activities_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este recurring activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "schedule_recurring_activities_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este recurring activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "schedule_recurring_activities_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este recurring activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRecurringActivity"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRecurringActivity"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedRecurringActivity"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecurringActivity"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "schedule_recurring_activities_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este recurring activity.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/schedule/temporary-modifications": {
+      "get": {
+        "operationId": "schedule_temporary_modifications_list",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemporaryModification"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "schedule_temporary_modifications_create",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporaryModification"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporaryModification"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporaryModification"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryModification"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/schedule/temporary-modifications/{id}": {
+      "get": {
+        "operationId": "schedule_temporary_modifications_retrieve",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este temporary modification.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryModification"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "schedule_temporary_modifications_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este temporary modification.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporaryModification"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporaryModification"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TemporaryModification"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryModification"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "schedule_temporary_modifications_partial_update",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este temporary modification.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTemporaryModification"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTemporaryModification"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedTemporaryModification"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryModification"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "schedule_temporary_modifications_destroy",
+        "description": "Scope the declared queryset to the authenticated resource owner.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Un valor de entero único que identifique este temporary modification.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "schedule"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4150,15 +5227,16 @@
           "password"
         ]
       },
-      "ActionEnum": {
+      "ActivityTypeEnum": {
         "enum": [
-          "consent.change",
-          "data.export",
-          "data.deletion",
-          "ai_proposal.approval"
+          "climbing",
+          "strength",
+          "cardio",
+          "other_sport",
+          "rest"
         ],
         "type": "string",
-        "description": "* `consent.change` - Consent changed\n* `data.export` - Data exported\n* `data.deletion` - Data deleted\n* `ai_proposal.approval` - AI proposal approved"
+        "description": "* `climbing` - Climbing\n* `strength` - Strength\n* `cardio` - Cardio\n* `other_sport` - Other sport\n* `rest` - Rest"
       },
       "AthleteGoal": {
         "type": "object",
@@ -4345,7 +5423,7 @@
           "action": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ActionEnum"
+                "$ref": "#/components/schemas/AuditEventActionEnum"
               }
             ],
             "readOnly": true
@@ -4382,6 +5460,16 @@
           "resource",
           "result"
         ]
+      },
+      "AuditEventActionEnum": {
+        "enum": [
+          "consent.change",
+          "data.export",
+          "data.deletion",
+          "ai_proposal.approval"
+        ],
+        "type": "string",
+        "description": "* `consent.change` - Consent changed\n* `data.export` - Data exported\n* `data.deletion` - Data deleted\n* `ai_proposal.approval` - AI proposal approved"
       },
       "AvailabilityConflict": {
         "type": "object",
@@ -4892,7 +5980,7 @@
           "type"
         ]
       },
-      "ConstraintTypeEnum": {
+      "ConstraintSeverityEnum": {
         "enum": [
           "soft",
           "hard"
@@ -5349,7 +6437,7 @@
           "constraint_type": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ConstraintTypeEnum"
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
               }
             ],
             "readOnly": true
@@ -5371,6 +6459,58 @@
           "id",
           "preference_type",
           "updated_at"
+        ]
+      },
+      "FlexibilityEnum": {
+        "enum": [
+          "fixed",
+          "flexible"
+        ],
+        "type": "string",
+        "description": "* `fixed` - Fixed\n* `flexible` - Flexible"
+      },
+      "FreeSlot": {
+        "type": "object",
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Exclusive."
+          }
+        },
+        "required": [
+          "ends_at",
+          "starts_at"
+        ]
+      },
+      "FreeTime": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreeSlot"
+            },
+            "description": "Time without activities that the hard constraints allow, in the athlete's time zone. Empty on rest days or without training time left."
+          },
+          "remaining_training_s": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Training time left under the hard daily and weekly maximums, in seconds. The slots can add up to more. Null means no maximum."
+          }
+        },
+        "required": [
+          "date",
+          "remaining_training_s",
+          "slots"
         ]
       },
       "GrantConsent": {
@@ -5430,7 +6570,7 @@
             "$ref": "#/components/schemas/BodyZoneEnum"
           },
           "severity": {
-            "$ref": "#/components/schemas/SeverityEnum"
+            "$ref": "#/components/schemas/InjurySeverityEnum"
           },
           "status": {
             "$ref": "#/components/schemas/InjuryStatusEnum"
@@ -5473,6 +6613,15 @@
           "status_changed_at",
           "updated_at"
         ]
+      },
+      "InjurySeverityEnum": {
+        "enum": [
+          "mild",
+          "moderate",
+          "severe"
+        ],
+        "type": "string",
+        "description": "* `mild` - Mild\n* `moderate` - Moderate\n* `severe` - Severe"
       },
       "InjuryStatusEnum": {
         "enum": [
@@ -5570,6 +6719,23 @@
           "user"
         ]
       },
+      "MaxDurationParameters": {
+        "type": "object",
+        "properties": {
+          "max_daily_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Maximum training time per local day, in seconds."
+          },
+          "max_weekly_s": {
+            "type": "integer",
+            "maximum": 604800,
+            "minimum": 1,
+            "description": "Maximum training time per week from Monday to Sunday, in seconds."
+          }
+        }
+      },
       "MinimumExperienceEnum": {
         "enum": [
           "beginner",
@@ -5582,6 +6748,199 @@
       "NullEnum": {
         "enum": [
           null
+        ]
+      },
+      "OccasionalActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActivityTypeEnum"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The only local date on which it happens."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local start time in time_zone, as HH:MM or HH:MM:SS without offset."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone of the activity. Defaults to the athlete's time zone.",
+            "maxLength": 64
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Duration in seconds, up to 24 hours."
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true
+          },
+          "flexibility": {
+            "$ref": "#/components/schemas/FlexibilityEnum"
+          },
+          "is_locked": {
+            "type": "boolean",
+            "description": "Locked activities cannot be removed, replaced or rescheduled by the planner."
+          },
+          "is_removable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may remove the activity. False when locked."
+          },
+          "is_replaceable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may replace the activity. False when locked."
+          },
+          "is_reschedulable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may propose another time. False when locked or fixed."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "date",
+          "duration_s",
+          "flexibility",
+          "id",
+          "is_removable",
+          "is_replaceable",
+          "is_reschedulable",
+          "owner",
+          "start_time",
+          "type",
+          "updated_at"
+        ]
+      },
+      "Occurrence": {
+        "type": "object",
+        "properties": {
+          "occurrence": {
+            "$ref": "#/components/schemas/OccurrenceReference"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActivityTypeEnum"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start in the athlete's time zone, with its UTC offset."
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End in the athlete's time zone, exclusive."
+          },
+          "duration_s": {
+            "type": "integer"
+          },
+          "location": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "flexibility": {
+            "$ref": "#/components/schemas/FlexibilityEnum"
+          },
+          "is_locked": {
+            "type": "boolean"
+          },
+          "is_removable": {
+            "type": "boolean"
+          },
+          "is_replaceable": {
+            "type": "boolean"
+          },
+          "is_reschedulable": {
+            "type": "boolean"
+          },
+          "start_time_issue": {
+            "nullable": true,
+            "description": "Set when a clock change makes the local start time doubtful. ambiguous: it happens twice and the first one is used. nonexistent: it is skipped, so it moves forward as much as the clock. Otherwise null.\n\n* `ambiguous` - ambiguous\n* `nonexistent` - nonexistent",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StartTimeIssueEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "overlaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccurrenceReference"
+            },
+            "description": "Occurrences at the same time, even if they are outside the range. Consecutive ones do not overlap."
+          }
+        },
+        "required": [
+          "duration_s",
+          "ends_at",
+          "flexibility",
+          "is_locked",
+          "is_removable",
+          "is_replaceable",
+          "is_reschedulable",
+          "location",
+          "occurrence",
+          "overlaps",
+          "start_time_issue",
+          "starts_at",
+          "type"
+        ]
+      },
+      "OccurrenceReference": {
+        "type": "object",
+        "description": "Identifies an occurrence. It has no id because it is not stored.",
+        "properties": {
+          "recurring_activity": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Recurring activity it comes from. Null if it is occasional."
+          },
+          "occasional_activity": {
+            "type": "integer",
+            "nullable": true,
+            "readOnly": true,
+            "description": "Occasional activity it comes from. Null if it is recurring."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local date in the time zone of the activity, as used by temporary modifications. It can differ from the date of starts_at."
+          }
+        },
+        "required": [
+          "date",
+          "occasional_activity",
+          "recurring_activity"
         ]
       },
       "PatchedAthleteGoalUpdate": {
@@ -6017,7 +7376,7 @@
           "constraint_type": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ConstraintTypeEnum"
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
               }
             ],
             "readOnly": true
@@ -6048,7 +7407,7 @@
             "$ref": "#/components/schemas/BodyZoneEnum"
           },
           "severity": {
-            "$ref": "#/components/schemas/SeverityEnum"
+            "$ref": "#/components/schemas/InjurySeverityEnum"
           },
           "status": {
             "$ref": "#/components/schemas/InjuryStatusEnum"
@@ -6103,6 +7462,282 @@
           "is_archived": {
             "type": "boolean",
             "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedOccasionalActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActivityTypeEnum"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The only local date on which it happens."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local start time in time_zone, as HH:MM or HH:MM:SS without offset."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone of the activity. Defaults to the athlete's time zone.",
+            "maxLength": 64
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Duration in seconds, up to 24 hours."
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true
+          },
+          "flexibility": {
+            "$ref": "#/components/schemas/FlexibilityEnum"
+          },
+          "is_locked": {
+            "type": "boolean",
+            "description": "Locked activities cannot be removed, replaced or rescheduled by the planner."
+          },
+          "is_removable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may remove the activity. False when locked."
+          },
+          "is_replaceable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may replace the activity. False when locked."
+          },
+          "is_reschedulable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may propose another time. False when locked or fixed."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedRecurringActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActivityTypeEnum"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WeekdaysEnum"
+                }
+              ],
+              "minimum": 0,
+              "maximum": 32767
+            },
+            "description": "ISO weekdays on which it repeats every week, from 1 (Monday) to 7 (Sunday)."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First local date the rule applies to. Defaults to today."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last local date the rule applies to, inclusive. Null means no end."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local start time in time_zone, as HH:MM or HH:MM:SS without offset."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone of the activity. Defaults to the athlete's time zone.",
+            "maxLength": 64
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Duration in seconds, up to 24 hours."
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true
+          },
+          "flexibility": {
+            "$ref": "#/components/schemas/FlexibilityEnum"
+          },
+          "is_locked": {
+            "type": "boolean",
+            "description": "Locked activities cannot be removed, replaced or rescheduled by the planner."
+          },
+          "is_removable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may remove the activity. False when locked."
+          },
+          "is_replaceable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may replace the activity. False when locked."
+          },
+          "is_reschedulable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may propose another time. False when locked or fixed."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedScheduleConstraint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintTypeEnum"
+              }
+            ],
+            "description": "rest_days: days without training. max_duration: maximum training time, once per severity. time_window: when to train.\n\n* `rest_days` - Rest days\n* `max_duration` - Maximum duration\n* `time_window` - Time window"
+          },
+          "severity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
+              }
+            ],
+            "description": "hard: the planner must comply. soft: a preference that can yield.\n\n* `hard` - Hard\n* `soft` - Soft"
+          },
+          "parameters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintParameters"
+              }
+            ],
+            "description": "Parameters of the constraint type. An update replaces all of them."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedTemporaryModification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "recurring_activity": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Activity it alters. Null cancels every recurring activity in the range; occasional activities are kept."
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TemporaryModificationActionEnum"
+              }
+            ],
+            "description": "Cancel the occurrences or change some of their values. If several modifications reach the same occurrence, a cancellation wins; otherwise the newest value of each field applies.\n\n* `cancel` - Cancel\n* `change` - Change"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First local date affected."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last local date affected, inclusive. Equal to starts_on for a single date."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "nullable": true,
+            "description": "Temporary start time in the time zone of the activity, without offset. Null keeps the usual one."
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Temporary duration in seconds. Null keeps the usual one."
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Temporary location. Null keeps the usual one."
           },
           "created_at": {
             "type": "string",
@@ -6176,6 +7811,127 @@
         "type": "string",
         "description": "* `self_reported` - SELF_REPORTED\n* `measured` - MEASURED\n* `estimated` - ESTIMATED\n* `imported` - IMPORTED\n* `calculated` - CALCULATED\n* `ai_inferred` - AI_INFERRED\n* `unknown` - UNKNOWN"
       },
+      "RecurringActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "$ref": "#/components/schemas/ActivityTypeEnum"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WeekdaysEnum"
+                }
+              ],
+              "minimum": 0,
+              "maximum": 32767
+            },
+            "description": "ISO weekdays on which it repeats every week, from 1 (Monday) to 7 (Sunday)."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First local date the rule applies to. Defaults to today."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last local date the rule applies to, inclusive. Null means no end."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local start time in time_zone, as HH:MM or HH:MM:SS without offset."
+          },
+          "time_zone": {
+            "type": "string",
+            "description": "IANA time zone of the activity. Defaults to the athlete's time zone.",
+            "maxLength": 64
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Duration in seconds, up to 24 hours."
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true
+          },
+          "flexibility": {
+            "$ref": "#/components/schemas/FlexibilityEnum"
+          },
+          "is_locked": {
+            "type": "boolean",
+            "description": "Locked activities cannot be removed, replaced or rescheduled by the planner."
+          },
+          "is_removable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may remove the activity. False when locked."
+          },
+          "is_replaceable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may replace the activity. False when locked."
+          },
+          "is_reschedulable": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Whether the planner may propose another time. False when locked or fixed."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "duration_s",
+          "flexibility",
+          "id",
+          "is_removable",
+          "is_replaceable",
+          "is_reschedulable",
+          "owner",
+          "start_time",
+          "type",
+          "updated_at",
+          "weekdays"
+        ]
+      },
+      "RestDaysParameters": {
+        "type": "object",
+        "properties": {
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekdaysEnum"
+            },
+            "description": "ISO weekdays without training, from 1 (Monday) to 7 (Sunday)."
+          }
+        },
+        "required": [
+          "weekdays"
+        ]
+      },
       "RestrictedMovementPatternsEnum": {
         "enum": [
           "pull",
@@ -6203,6 +7959,84 @@
         "type": "string",
         "description": "* `success` - Success\n* `failure` - Failure\n* `denied` - Denied"
       },
+      "ScheduleConstraint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintTypeEnum"
+              }
+            ],
+            "description": "rest_days: days without training. max_duration: maximum training time, once per severity. time_window: when to train.\n\n* `rest_days` - Rest days\n* `max_duration` - Maximum duration\n* `time_window` - Time window"
+          },
+          "severity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConstraintSeverityEnum"
+              }
+            ],
+            "description": "hard: the planner must comply. soft: a preference that can yield.\n\n* `hard` - Hard\n* `soft` - Soft"
+          },
+          "parameters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleConstraintParameters"
+              }
+            ],
+            "description": "Parameters of the constraint type. An update replaces all of them."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "owner",
+          "parameters",
+          "severity",
+          "type",
+          "updated_at"
+        ]
+      },
+      "ScheduleConstraintParameters": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RestDaysParameters"
+          },
+          {
+            "$ref": "#/components/schemas/MaxDurationParameters"
+          },
+          {
+            "$ref": "#/components/schemas/TimeWindowParameters"
+          }
+        ]
+      },
+      "ScheduleConstraintTypeEnum": {
+        "enum": [
+          "rest_days",
+          "max_duration",
+          "time_window"
+        ],
+        "type": "string",
+        "description": "* `rest_days` - Rest days\n* `max_duration` - Maximum duration\n* `time_window` - Time window"
+      },
       "SessionUser": {
         "type": "object",
         "properties": {
@@ -6218,15 +8052,6 @@
           "username"
         ]
       },
-      "SeverityEnum": {
-        "enum": [
-          "mild",
-          "moderate",
-          "severe"
-        ],
-        "type": "string",
-        "description": "* `mild` - Mild\n* `moderate` - Moderate\n* `severe` - Severe"
-      },
       "SportGradeSystemEnum": {
         "enum": [
           "french",
@@ -6236,6 +8061,14 @@
         "type": "string",
         "description": "* `french` - Francés\n* `uiaa` - UIAA\n* `yds` - YDS"
       },
+      "StartTimeIssueEnum": {
+        "enum": [
+          "ambiguous",
+          "nonexistent"
+        ],
+        "type": "string",
+        "description": "* `ambiguous` - ambiguous\n* `nonexistent` - nonexistent"
+      },
       "StatusD7aEnum": {
         "enum": [
           "active",
@@ -6244,6 +8077,113 @@
         ],
         "type": "string",
         "description": "* `active` - Active\n* `achieved` - Achieved\n* `abandoned` - Abandoned"
+      },
+      "TemporaryModification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "owner": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "recurring_activity": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Activity it alters. Null cancels every recurring activity in the range; occasional activities are kept."
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TemporaryModificationActionEnum"
+              }
+            ],
+            "description": "Cancel the occurrences or change some of their values. If several modifications reach the same occurrence, a cancellation wins; otherwise the newest value of each field applies.\n\n* `cancel` - Cancel\n* `change` - Change"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "First local date affected."
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "description": "Last local date affected, inclusive. Equal to starts_on for a single date."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "nullable": true,
+            "description": "Temporary start time in the time zone of the activity, without offset. Null keeps the usual one."
+          },
+          "duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "nullable": true,
+            "description": "Temporary duration in seconds. Null keeps the usual one."
+          },
+          "location": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Temporary location. Null keeps the usual one."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "action",
+          "created_at",
+          "ends_on",
+          "id",
+          "owner",
+          "starts_on",
+          "updated_at"
+        ]
+      },
+      "TemporaryModificationActionEnum": {
+        "enum": [
+          "cancel",
+          "change"
+        ],
+        "type": "string",
+        "description": "* `cancel` - Cancel\n* `change` - Change"
+      },
+      "TimeWindowParameters": {
+        "type": "object",
+        "properties": {
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekdaysEnum"
+            },
+            "description": "ISO weekdays the window applies to. Defaults to every day."
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local start of the window, inclusive."
+          },
+          "end_time": {
+            "type": "string",
+            "format": "time",
+            "description": "Local end of the window, exclusive. 00:00 means the end of the day."
+          }
+        },
+        "required": [
+          "end_time",
+          "start_time"
+        ]
       },
       "Type482Enum": {
         "enum": [

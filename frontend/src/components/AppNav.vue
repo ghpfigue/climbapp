@@ -5,6 +5,7 @@ const { t } = useI18n()
 
 const items = [
   { to: '/', labelKey: 'nav.home', icon: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z' },
+  { to: '/schedule', labelKey: 'nav.schedule', icon: 'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v5M16 3v5' },
   { to: '/sessions', labelKey: 'nav.sessions', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' },
   { to: '/climbing', labelKey: 'nav.climbing', icon: 'M3 20l7-12 4 7 2-3 5 8z' },
   {
