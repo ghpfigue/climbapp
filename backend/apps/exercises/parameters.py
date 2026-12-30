@@ -126,6 +126,45 @@ def validate_parameters(
     return errors
 
 
+def _json_number(value: Decimal) -> int | float:
+    return int(value) if value == value.to_integral_value() else float(value)
+
+
+def normalize_parameters(
+    exercise: Exercise, values: Mapping[str, object]
+) -> dict[str, object]:
+    """Return values accepted by `validate_parameters` in the form they are stored.
+
+    Quantities become {"value": ..., "unit": ...} in their canonical unit, also when
+    they arrive as a bare number. Counts and scores are numbers, and labels are text.
+    Absent values are left out.
+    """
+    parameters = {parameter.code: parameter for parameter in exercise.parameters.all()}
+    normalized: dict[str, object] = {}
+    for code, value in values.items():
+        if value is None:
+            continue
+        parameter = parameters[code]
+        if parameter.value_type in (ParameterValueType.CHOICE, ParameterValueType.TEXT):
+            normalized[code] = value
+            continue
+        unit = parameter.unit
+        amount = _decimal(value["value"] if isinstance(value, Mapping) else value)
+        if amount is None:
+            raise ValueError(f"Invalid value for {code!r}")
+        if unit is None:
+            normalized[code] = _json_number(amount)
+            continue
+        quantity = Quantity.from_value(
+            amount,
+            value["unit"] if isinstance(value, Mapping) else unit,
+            decimal_places=CONVERSION_DECIMAL_PLACES,
+            canonical_unit=unit,
+        )
+        normalized[code] = {"value": _json_number(quantity.value), "unit": unit}
+    return normalized
+
+
 def _canonical_value(parameter: ExerciseParameter, value: object) -> int | str:
     if parameter.value_type in (ParameterValueType.CHOICE, ParameterValueType.TEXT):
         return str(value)

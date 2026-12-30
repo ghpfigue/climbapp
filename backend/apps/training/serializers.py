@@ -7,8 +7,18 @@ from rest_framework import serializers
 
 from apps.exercises.models import Exercise, ExerciseParameter
 from apps.exercises.parameters import canonical_parameters, validate_parameters
+from apps.resources.models import Location
+from apps.resources.serializers import AthleteLocationField
 
-from .models import PerformedSet, PlanPhase, TrainingPlan, TrainingSession
+from .models import (
+    PerformedSet,
+    PlannedSession,
+    PlanPhase,
+    PrescribedExercise,
+    TrainingPlan,
+    TrainingSession,
+)
+from .prescriptions import PARAMETERS_SCHEMA, clean_prescription
 
 
 MAX_SETS = 500
@@ -79,13 +89,27 @@ class TrainingPlanSerializer(serializers.ModelSerializer):
         }
 
     def validate(self, attrs):
+        starts_on = attrs.get("starts_on", getattr(self.instance, "starts_on", None))
+        ends_on = attrs.get("ends_on", getattr(self.instance, "ends_on", None))
         validate_period(
-            attrs.get("starts_on", getattr(self.instance, "starts_on", None)),
-            attrs.get("ends_on", getattr(self.instance, "ends_on", None)),
+            starts_on,
+            ends_on,
             container=None,
             contents=self.instance.phases.all() if self.instance else None,
         )
+        if self.instance is not None:
+            self.validate_sessions_fit(self.instance.sessions, starts_on, ends_on)
         return attrs
+
+    def validate_sessions_fit(self, sessions, starts_on, ends_on):
+        left_out = _("These dates leave out planned sessions.")
+        errors = {}
+        if sessions.filter(date__lt=starts_on).exists():
+            errors["starts_on"] = left_out
+        if sessions.filter(date__gt=ends_on).exists():
+            errors["ends_on"] = left_out
+        if errors:
+            raise serializers.ValidationError(errors)
 
 
 class PlanPhaseParentField(serializers.PrimaryKeyRelatedField):
@@ -181,6 +205,119 @@ class PlanPhaseSerializer(serializers.ModelSerializer):
             PlanPhase.Type.MICROCYCLE: _("A microcycle must be inside a mesocycle."),
         }
         raise serializers.ValidationError({"parent": messages[phase_type]})
+
+
+@extend_schema_field(PARAMETERS_SCHEMA)
+class PrescriptionParametersField(serializers.DictField):
+    """Values by parameter code. The exercise decides which ones are valid."""
+
+
+class PrescribedExerciseSerializer(serializers.ModelSerializer):
+    parameters = PrescriptionParametersField(
+        help_text="Values of the parameters that the exercise supports, replaced as a "
+        "whole. Quantities are returned in their canonical unit, and a bare number is "
+        "read in that unit. The load is absolute (kg, g or lb) or relative to the "
+        "athlete's maximum in the exercise (%)."
+    )
+
+    class Meta:
+        model = PrescribedExercise
+        fields = [
+            "id",
+            "session",
+            "exercise",
+            "block",
+            "position",
+            "parameters",
+            "notes",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "session", "position", "created_at", "updated_at"]
+        extra_kwargs = {
+            "block": {
+                "help_text": "Part of the session. Changing it moves the exercise to the "
+                "end of the new block."
+            },
+            "position": {
+                "help_text": "Place within the block, from 1. New exercises go last."
+            },
+        }
+
+    def validate(self, attrs):
+        # A new exercise may not support the parameters of the previous one.
+        if "exercise" in attrs or "parameters" in attrs:
+            exercise = attrs.get("exercise", getattr(self.instance, "exercise", None))
+            values = attrs.get("parameters", getattr(self.instance, "parameters", None))
+            try:
+                attrs["parameters"] = clean_prescription(exercise, values)
+            except serializers.ValidationError as error:
+                raise serializers.ValidationError({"parameters": error.detail})
+        return attrs
+
+
+class PrescriptionIdsField(serializers.ListField):
+    child = serializers.IntegerField()
+
+
+class PrescriptionOrderSerializer(serializers.Serializer):
+    """The whole arrangement of a session. Needs the session in the context."""
+
+    warm_up = PrescriptionIdsField(help_text="Prescription ids of the warm-up, in order.")
+    main = PrescriptionIdsField(help_text="Prescription ids of the main block, in order.")
+    cool_down = PrescriptionIdsField(
+        help_text="Prescription ids of the cool-down, in order."
+    )
+
+    def validate(self, attrs):
+        given = sorted(pk for ids in attrs.values() for pk in ids)
+        session = self.context["session"]
+        if given != sorted(session.prescriptions.values_list("pk", flat=True)):
+            raise serializers.ValidationError(
+                _("Include every exercise of the session exactly once.")
+            )
+        return attrs
+
+
+class PlannedSessionSerializer(serializers.ModelSerializer):
+    """Needs the plan, locked when writing, in the context."""
+
+    location = AthleteLocationField(queryset=Location.objects.none())
+    prescriptions = PrescribedExerciseSerializer(
+        many=True, read_only=True, help_text="Exercises in the order to perform them."
+    )
+
+    class Meta:
+        model = PlannedSession
+        fields = [
+            "id",
+            "plan",
+            "date",
+            "location",
+            "name",
+            "notes",
+            "estimated_duration_s",
+            "prescriptions",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "plan", "created_at", "updated_at"]
+        extra_kwargs = {
+            "date": {"help_text": "Civil date, within the dates of the plan."},
+            "estimated_duration_s": {"help_text": "Estimated duration in seconds."},
+        }
+
+    def validate_date(self, date):
+        plan = self.context["plan"]
+        if not plan.starts_on <= date <= plan.ends_on:
+            raise serializers.ValidationError(
+                _("The session must be within the plan (%(starts_on)s to %(ends_on)s).")
+                % {
+                    "starts_on": plan.starts_on.isoformat(),
+                    "ends_on": plan.ends_on.isoformat(),
+                }
+            )
+        return date
 
 
 @extend_schema_field(

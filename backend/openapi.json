@@ -6041,6 +6041,719 @@
         }
       }
     },
+    "/api/training/plans/{plan_pk}/sessions": {
+      "get": {
+        "operationId": "training_plans_sessions_list",
+        "description": "The sessions of a plan by date, with their exercises.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlannedSession"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "training_plans_sessions_create",
+        "description": "The sessions of a plan by date, with their exercises.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannedSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/training/plans/{plan_pk}/sessions/{id}": {
+      "get": {
+        "operationId": "training_plans_sessions_retrieve",
+        "description": "The sessions of a plan by date, with their exercises.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannedSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "training_plans_sessions_update",
+        "description": "The sessions of a plan by date, with their exercises.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannedSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "training_plans_sessions_partial_update",
+        "description": "The sessions of a plan by date, with their exercises.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlannedSession"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlannedSession"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPlannedSession"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannedSession"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "training_plans_sessions_destroy",
+        "description": "The sessions of a plan by date, with their exercises.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/training/plans/{plan_pk}/sessions/{session_pk}/prescriptions": {
+      "get": {
+        "operationId": "training_plans_sessions_prescriptions_list",
+        "description": "The exercises of a planned session, in the order to perform them.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "session_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrescribedExercise"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "training_plans_sessions_prescriptions_create",
+        "description": "The exercises of a planned session, in the order to perform them.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "session_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescribedExercise"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescribedExercise"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescribedExercise"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescribedExercise"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/training/plans/{plan_pk}/sessions/{session_pk}/prescriptions/{id}": {
+      "get": {
+        "operationId": "training_plans_sessions_prescriptions_retrieve",
+        "description": "The exercises of a planned session, in the order to perform them.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "session_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescribedExercise"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "training_plans_sessions_prescriptions_update",
+        "description": "The exercises of a planned session, in the order to perform them.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "session_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescribedExercise"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescribedExercise"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescribedExercise"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescribedExercise"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "training_plans_sessions_prescriptions_partial_update",
+        "description": "The exercises of a planned session, in the order to perform them.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "session_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPrescribedExercise"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPrescribedExercise"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedPrescribedExercise"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescribedExercise"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "training_plans_sessions_prescriptions_destroy",
+        "description": "The exercises of a planned session, in the order to perform them.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "session_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/training/plans/{plan_pk}/sessions/{session_pk}/prescriptions/order": {
+      "put": {
+        "operationId": "training_plans_sessions_prescriptions_order_update",
+        "description": "Set the block and order of every exercise of the session.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "session_pk",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "training"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescriptionOrder"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescriptionOrder"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescriptionOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrescribedExercise"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/training/sessions": {
       "get": {
         "operationId": "training_sessions_list",
@@ -6704,6 +7417,15 @@
         "enum": [
           ""
         ]
+      },
+      "BlockEnum": {
+        "enum": [
+          "warm_up",
+          "main",
+          "cool_down"
+        ],
+        "type": "string",
+        "description": "* `warm_up` - Warm-up\n* `main` - Main\n* `cool_down` - Cool-down"
       },
       "BodyMeasurement": {
         "type": "object",
@@ -8904,6 +9626,216 @@
           }
         }
       },
+      "PatchedPlannedSession": {
+        "type": "object",
+        "description": "Needs the plan, locked when writing, in the context.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "plan": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date, within the dates of the plan."
+          },
+          "location": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "estimated_duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Estimated duration in seconds."
+          },
+          "prescriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescribedExercise"
+            },
+            "readOnly": true,
+            "description": "Exercises in the order to perform them."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "PatchedPrescribedExercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "session": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "exercise": {
+            "type": "integer"
+          },
+          "block": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BlockEnum"
+              }
+            ],
+            "default": "main",
+            "description": "Part of the session. Changing it moves the exercise to the end of the new block.\n\n* `warm_up` - Warm-up\n* `main` - Main\n* `cool_down` - Cool-down"
+          },
+          "position": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Place within the block, from 1. New exercises go last."
+          },
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "sets": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "integer"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "load": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "assistance": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "duration": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "rest": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "rpe": {
+                "type": "number"
+              },
+              "rir": {
+                "type": "number"
+              },
+              "tempo": {
+                "type": "string"
+              },
+              "grip": {
+                "type": "string"
+              },
+              "edge": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "description": "Values of the parameters that the exercise supports, replaced as a whole. Quantities are returned in their canonical unit, and a bare number is read in that unit. The load is absolute (kg, g or lb) or relative to the athlete's maximum in the exercise (%)."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
       "PatchedRecurringActivity": {
         "type": "object",
         "properties": {
@@ -9413,6 +10345,71 @@
         "type": "string",
         "description": "* `macrocycle` - Macrocycle\n* `mesocycle` - Mesocycle\n* `microcycle` - Microcycle"
       },
+      "PlannedSession": {
+        "type": "object",
+        "description": "Needs the plan, locked when writing, in the context.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "plan": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Civil date, within the dates of the plan."
+          },
+          "location": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "estimated_duration_s": {
+            "type": "integer",
+            "maximum": 86400,
+            "minimum": 1,
+            "description": "Estimated duration in seconds."
+          },
+          "prescriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescribedExercise"
+            },
+            "readOnly": true,
+            "description": "Exercises in the order to perform them."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "date",
+          "estimated_duration_s",
+          "id",
+          "location",
+          "name",
+          "plan",
+          "prescriptions",
+          "updated_at"
+        ]
+      },
       "PreferenceTypeEnum": {
         "enum": [
           "preferred",
@@ -9420,6 +10417,203 @@
         ],
         "type": "string",
         "description": "* `preferred` - Preferred\n* `excluded` - Excluded"
+      },
+      "PrescribedExercise": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "session": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "exercise": {
+            "type": "integer"
+          },
+          "block": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BlockEnum"
+              }
+            ],
+            "default": "main",
+            "description": "Part of the session. Changing it moves the exercise to the end of the new block.\n\n* `warm_up` - Warm-up\n* `main` - Main\n* `cool_down` - Cool-down"
+          },
+          "position": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Place within the block, from 1. New exercises go last."
+          },
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "sets": {
+                "type": "integer"
+              },
+              "reps": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "integer"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "load": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "assistance": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "duration": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "rest": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              },
+              "rpe": {
+                "type": "number"
+              },
+              "rir": {
+                "type": "number"
+              },
+              "tempo": {
+                "type": "string"
+              },
+              "grip": {
+                "type": "string"
+              },
+              "edge": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "description": "Values of the parameters that the exercise supports, replaced as a whole. Quantities are returned in their canonical unit, and a bare number is read in that unit. The load is absolute (kg, g or lb) or relative to the athlete's maximum in the exercise (%)."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "created_at",
+          "exercise",
+          "id",
+          "parameters",
+          "position",
+          "session",
+          "updated_at"
+        ]
+      },
+      "PrescriptionOrder": {
+        "type": "object",
+        "description": "The whole arrangement of a session. Needs the session in the context.",
+        "properties": {
+          "warm_up": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Prescription ids of the warm-up, in order."
+          },
+          "main": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Prescription ids of the main block, in order."
+          },
+          "cool_down": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Prescription ids of the cool-down, in order."
+          }
+        },
+        "required": [
+          "cool_down",
+          "main",
+          "warm_up"
+        ]
       },
       "PriorityEnum": {
         "enum": [

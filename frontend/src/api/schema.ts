@@ -1023,6 +1023,99 @@ export interface paths {
         patch: operations["training_plans_phases_partial_update"];
         trace?: never;
     };
+    "/api/training/plans/{plan_pk}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The sessions of a plan by date, with their exercises. */
+        get: operations["training_plans_sessions_list"];
+        put?: never;
+        /** @description The sessions of a plan by date, with their exercises. */
+        post: operations["training_plans_sessions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/plans/{plan_pk}/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The sessions of a plan by date, with their exercises. */
+        get: operations["training_plans_sessions_retrieve"];
+        /** @description The sessions of a plan by date, with their exercises. */
+        put: operations["training_plans_sessions_update"];
+        post?: never;
+        /** @description The sessions of a plan by date, with their exercises. */
+        delete: operations["training_plans_sessions_destroy"];
+        options?: never;
+        head?: never;
+        /** @description The sessions of a plan by date, with their exercises. */
+        patch: operations["training_plans_sessions_partial_update"];
+        trace?: never;
+    };
+    "/api/training/plans/{plan_pk}/sessions/{session_pk}/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The exercises of a planned session, in the order to perform them. */
+        get: operations["training_plans_sessions_prescriptions_list"];
+        put?: never;
+        /** @description The exercises of a planned session, in the order to perform them. */
+        post: operations["training_plans_sessions_prescriptions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/training/plans/{plan_pk}/sessions/{session_pk}/prescriptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The exercises of a planned session, in the order to perform them. */
+        get: operations["training_plans_sessions_prescriptions_retrieve"];
+        /** @description The exercises of a planned session, in the order to perform them. */
+        put: operations["training_plans_sessions_prescriptions_update"];
+        post?: never;
+        /** @description The exercises of a planned session, in the order to perform them. */
+        delete: operations["training_plans_sessions_prescriptions_destroy"];
+        options?: never;
+        head?: never;
+        /** @description The exercises of a planned session, in the order to perform them. */
+        patch: operations["training_plans_sessions_prescriptions_partial_update"];
+        trace?: never;
+    };
+    "/api/training/plans/{plan_pk}/sessions/{session_pk}/prescriptions/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Set the block and order of every exercise of the session. */
+        put: operations["training_plans_sessions_prescriptions_order_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/training/sessions": {
         parameters: {
             query?: never;
@@ -1229,6 +1322,13 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        /**
+         * @description * `warm_up` - Warm-up
+         *     * `main` - Main
+         *     * `cool_down` - Cool-down
+         * @enum {string}
+         */
+        BlockEnum: "warm_up" | "main" | "cool_down";
         BodyMeasurement: {
             readonly id: number;
             /**
@@ -2212,6 +2312,80 @@ export interface components {
             /** Format: date-time */
             readonly updated_at?: string;
         };
+        /** @description Needs the plan, locked when writing, in the context. */
+        PatchedPlannedSession: {
+            readonly id?: number;
+            readonly plan?: number;
+            /**
+             * Format: date
+             * @description Civil date, within the dates of the plan.
+             */
+            date?: string;
+            location?: number;
+            name?: string;
+            notes?: string;
+            /** @description Estimated duration in seconds. */
+            estimated_duration_s?: number;
+            /** @description Exercises in the order to perform them. */
+            readonly prescriptions?: components["schemas"]["PrescribedExercise"][];
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
+        PatchedPrescribedExercise: {
+            readonly id?: number;
+            readonly session?: number;
+            exercise?: number;
+            /**
+             * @description Part of the session. Changing it moves the exercise to the end of the new block.
+             *
+             *     * `warm_up` - Warm-up
+             *     * `main` - Main
+             *     * `cool_down` - Cool-down
+             * @default main
+             */
+            block: components["schemas"]["BlockEnum"];
+            /** @description Place within the block, from 1. New exercises go last. */
+            readonly position?: number;
+            /** @description Values of the parameters that the exercise supports, replaced as a whole. Quantities are returned in their canonical unit, and a bare number is read in that unit. The load is absolute (kg, g or lb) or relative to the athlete's maximum in the exercise (%). */
+            parameters?: {
+                sets?: number;
+                reps?: {
+                    value: number;
+                    unit: string;
+                };
+                load?: {
+                    value: number;
+                    unit: string;
+                };
+                assistance?: {
+                    value: number;
+                    unit: string;
+                };
+                duration?: {
+                    value: number;
+                    unit: string;
+                };
+                rest?: {
+                    value: number;
+                    unit: string;
+                };
+                rpe?: number;
+                rir?: number;
+                tempo?: string;
+                grip?: string;
+                edge?: {
+                    value: number;
+                    unit: string;
+                };
+            };
+            notes?: string;
+            /** Format: date-time */
+            readonly created_at?: string;
+            /** Format: date-time */
+            readonly updated_at?: string;
+        };
         PatchedRecurringActivity: {
             readonly id?: number;
             readonly owner?: number;
@@ -2466,12 +2640,95 @@ export interface components {
          * @enum {string}
          */
         PlanPhaseTypeEnum: "macrocycle" | "mesocycle" | "microcycle";
+        /** @description Needs the plan, locked when writing, in the context. */
+        PlannedSession: {
+            readonly id: number;
+            readonly plan: number;
+            /**
+             * Format: date
+             * @description Civil date, within the dates of the plan.
+             */
+            date: string;
+            location: number;
+            name: string;
+            notes?: string;
+            /** @description Estimated duration in seconds. */
+            estimated_duration_s: number;
+            /** @description Exercises in the order to perform them. */
+            readonly prescriptions: components["schemas"]["PrescribedExercise"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         /**
          * @description * `preferred` - Preferred
          *     * `excluded` - Excluded
          * @enum {string}
          */
         PreferenceTypeEnum: "preferred" | "excluded";
+        PrescribedExercise: {
+            readonly id: number;
+            readonly session: number;
+            exercise: number;
+            /**
+             * @description Part of the session. Changing it moves the exercise to the end of the new block.
+             *
+             *     * `warm_up` - Warm-up
+             *     * `main` - Main
+             *     * `cool_down` - Cool-down
+             * @default main
+             */
+            block: components["schemas"]["BlockEnum"];
+            /** @description Place within the block, from 1. New exercises go last. */
+            readonly position: number;
+            /** @description Values of the parameters that the exercise supports, replaced as a whole. Quantities are returned in their canonical unit, and a bare number is read in that unit. The load is absolute (kg, g or lb) or relative to the athlete's maximum in the exercise (%). */
+            parameters: {
+                sets?: number;
+                reps?: {
+                    value: number;
+                    unit: string;
+                };
+                load?: {
+                    value: number;
+                    unit: string;
+                };
+                assistance?: {
+                    value: number;
+                    unit: string;
+                };
+                duration?: {
+                    value: number;
+                    unit: string;
+                };
+                rest?: {
+                    value: number;
+                    unit: string;
+                };
+                rpe?: number;
+                rir?: number;
+                tempo?: string;
+                grip?: string;
+                edge?: {
+                    value: number;
+                    unit: string;
+                };
+            };
+            notes?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description The whole arrangement of a session. Needs the session in the context. */
+        PrescriptionOrder: {
+            /** @description Prescription ids of the warm-up, in order. */
+            warm_up: number[];
+            /** @description Prescription ids of the main block, in order. */
+            main: number[];
+            /** @description Prescription ids of the cool-down, in order. */
+            cool_down: number[];
+        };
         /**
          * @description * `primary` - Primary
          *     * `secondary` - Secondary
@@ -6475,6 +6732,334 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanPhase"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedSession"][];
+                };
+            };
+        };
+    };
+    training_plans_sessions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlannedSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlannedSession"];
+                "multipart/form-data": components["schemas"]["PlannedSession"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedSession"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedSession"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlannedSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlannedSession"];
+                "multipart/form-data": components["schemas"]["PlannedSession"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedSession"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    training_plans_sessions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPlannedSession"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPlannedSession"];
+                "multipart/form-data": components["schemas"]["PatchedPlannedSession"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannedSession"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_prescriptions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_pk: number;
+                session_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescribedExercise"][];
+                };
+            };
+        };
+    };
+    training_plans_sessions_prescriptions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_pk: number;
+                session_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrescribedExercise"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrescribedExercise"];
+                "multipart/form-data": components["schemas"]["PrescribedExercise"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescribedExercise"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_prescriptions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+                session_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescribedExercise"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_prescriptions_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+                session_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrescribedExercise"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrescribedExercise"];
+                "multipart/form-data": components["schemas"]["PrescribedExercise"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescribedExercise"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_prescriptions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+                session_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    training_plans_sessions_prescriptions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                plan_pk: number;
+                session_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPrescribedExercise"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPrescribedExercise"];
+                "multipart/form-data": components["schemas"]["PatchedPrescribedExercise"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescribedExercise"];
+                };
+            };
+        };
+    };
+    training_plans_sessions_prescriptions_order_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_pk: number;
+                session_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrescriptionOrder"];
+                "application/x-www-form-urlencoded": components["schemas"]["PrescriptionOrder"];
+                "multipart/form-data": components["schemas"]["PrescriptionOrder"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescribedExercise"][];
                 };
             };
         };

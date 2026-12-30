@@ -13,7 +13,7 @@ La columna «Puede depender de» indica los contextos cuyos contratos públicos 
 | `resources` | Lugares y recursos reservables. `Facility` contiene `ReservableResource`. | `identity` |
 | `scheduling` | Agenda y ocupación de recursos. `CalendarEntry` contiene `ResourceReservation`. | `identity`, `profile`, `resources` |
 | `exercises` | Catálogo y versiones de ejercicios. `Exercise` contiene `ExerciseVersion`. | `identity` |
-| `training` | Prescripción de entrenamiento y registro de lo ejecutado. `TrainingPrescription` contiene `TrainingPrescriptionRevision` y `PrescribedExercise`. `TrainingSession` contiene `PerformedSet`. | `identity`, `exercises`, `scheduling` |
+| `training` | Prescripción de entrenamiento y registro de lo ejecutado. `TrainingPlan` contiene `PlanPhase` y `PlannedSession`, y esta contiene `PrescribedExercise`. `TrainingPrescription` contiene `TrainingPrescriptionRevision`. `TrainingSession` contiene `PerformedSet`. | `identity`, `resources`, `exercises`, `scheduling` |
 | `climbing` | Catálogo de vías, objetivos de escalada e intentos. `ClimbingRoute` contiene `RouteVersion`. `ClimbingPrescription` contiene `ClimbingPrescriptionRevision` y `ClimbingTarget`. `ClimbingSession` contiene `ClimbingAttempt`. | `identity`, `resources`, `scheduling` |
 | `activity` | Registro de otras actividades y vista cronológica de lo realizado. `GeneralActivity`. | `identity`, `scheduling`, `training`, `climbing` |
 | `assessments` | Definiciones de pruebas y resultados de una evaluación. `AssessmentProtocol` contiene `AssessmentProtocolVersion`. `Assessment` contiene `AssessmentResult`. | `identity`, `exercises` |
@@ -112,17 +112,22 @@ Cada ejercicio declara los parámetros que prescribe y registra: series, repetic
 | --- | --- | --- | --- | --- |
 | `TrainingPlan` | `id`, `ownerAccountId`, `name`, `description`, `startsOn`, `endsOn`, `status`, `origin` | Deportista | Fechas civiles | Contenido `autorreportado`, o `inferido_por_ia` desde una propuesta aceptada. `origin` indica si se creó a mano (`manual`), desde una plantilla (`template`) o con IA (`ai`). |
 | `PlanPhase` | `id`, `planId`, `parentId?`, `type`, `name`, `description`, `startsOn`, `endsOn` | Deportista, a través del plan | Fechas civiles | Igual que el plan que la contiene. |
+| `PlannedSession` | `id`, `planId`, `date`, `locationId`, `name`, `notes`, `estimatedDuration` | Deportista, a través del plan | Fecha civil, s | Igual que el plan que la contiene. |
 | `TrainingPrescription` | `id`, `athleteId`, `createdByAccountId`, `status`, `currentRevisionId?` | Deportista | Sin magnitudes | Identidad y estado gestionados por el sistema. El contenido se registra en las revisiones. |
 | `TrainingPrescriptionRevision` | `id`, `prescriptionId`, `revision`, `calendarEntryId?`, `objective?`, `publishedAt?` | Deportista | La hora prevista se consulta en la entrada de agenda | Objetivo y selección de agenda `autorreportado`, `importado` o `inferido_por_ia` desde una propuesta aceptada. |
-| `PrescribedExercise` | `id`, `prescriptionRevisionId`, `exerciseVersionId`, `position`, `targetSets`, `targetReps?`, `targetLoad?`, `targetDuration?`, `restDuration?` | Deportista | Orden y conteos, kg, s | Selección y metas `autorreportado`, `estimado`, `importado` o `inferido_por_ia` desde una propuesta aceptada. |
+| `PrescribedExercise` | `id`, `plannedSessionId`, `exerciseId`, `block`, `position`, `parameters`, `notes` | Deportista, a través del plan | Orden y conteos. Cada magnitud de `parameters` guarda su valor y su unidad canónica; la carga, en kg o en % del máximo | Selección y metas `autorreportado`, `estimado`, `importado` o `inferido_por_ia` desde una propuesta aceptada. |
 | `TrainingSession` | `id`, `athleteId`, `plannedSessionId?`, `date`, `duration?`, `rpe?`, `painNotes?`, `provenance` | Deportista | Fecha civil, duración en s, RPE de 1 a 10 | Una procedencia común a la sesión y sus series: `autorreportado` en el registro manual. |
 | `PerformedSet` | `id`, `sessionId`, `exerciseId`, `position`, `metrics` | Deportista | Orden y valores por código de parámetro, en la unidad canónica de cada uno | La de su sesión. |
 
 Cada `PerformedSet` es una sola serie y se valida contra los parámetros de su ejercicio, incluida la presencia de los obligatorios. El parámetro `sets` no se registra: la cantidad de series surge de contarlas. Un valor en otra unidad compatible se convierte antes de guardarse.
 
-Una `TrainingSession` puede ser ad hoc o indicar con `plannedSessionId` la sesión planificada que ejecuta. Registrar, corregir o borrar lo realizado nunca modifica lo planificado. Mientras las sesiones planificadas no existan, `plannedSessionId` es una referencia opaca cuya existencia y titular no se comprueban.
+Una `TrainingSession` puede ser ad hoc o indicar con `plannedSessionId` la sesión planificada que ejecuta. Registrar, corregir o borrar lo realizado nunca modifica lo planificado. Por ahora `plannedSessionId` es una referencia opaca a `PlannedSession`: no se comprueban su existencia ni su titular.
 
 Un plan se divide en macrociclos, cada macrociclo en mesociclos y cada mesociclo en microciclos, sin saltear niveles. Las fechas de fin son inclusivas. Cada fase queda dentro del período que la contiene (el plan o la fase superior) y no comparte días con otra del mismo nivel y contenedor; puede haber huecos entre ellas. Tampoco se puede acortar un plan o una fase si deja afuera fases que contiene.
+
+Una sesión planificada pertenece a un plan y su fecha queda dentro de él; tampoco se puede acortar un plan si deja afuera sesiones. No guarda la fase: es la que cubre su fecha. Un día admite varias sesiones.
+
+Los ejercicios de una sesión se reparten en tres bloques, en este orden: calentamiento (`warm_up`), principal (`main`) y vuelta a la calma (`cool_down`). `position` es consecutiva desde 1 dentro de cada bloque. Reordenar envía la disposición completa de la sesión y se aplica entera o se rechaza. Los parámetros se validan contra los que admite el ejercicio, incluidos los obligatorios. La carga es absoluta (se guarda en kg) o relativa al máximo del deportista en ese ejercicio (`%`, de 1 a 200); el rango propio del ejercicio está en kg y solo limita las cargas absolutas.
 
 Un plan empieza en `draft`. Al activarlo pasa a `active` y el que estaba activo pasa a `archived`, en la misma transacción: cada deportista tiene como máximo un plan activo. Un plan archivado se puede volver a activar. El estado y el origen no se editan directamente.
 
