@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('resources', '0004_equipment_items'),
+        ('resources', '0005_availability'),
     ]
 
     operations = [
