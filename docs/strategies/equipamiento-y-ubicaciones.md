@@ -21,6 +21,16 @@ El catálogo ofrece tipos comunes y admite entradas personalizadas con su descri
 
 Las fechas y horas son locales y se guardan sin zona. Un recurso sin ventanas no tiene restricciones semanales informadas. Las ventanas de una pieza no se comparan con las de su ubicación al guardarlas: al consultar, el acceso resulta de la intersección de ambas.
 
+### Consulta de recursos disponibles
+
+`available_resources(location, moment)` indica si la ubicación está disponible en un instante y qué piezas se pueden usar en ella. El instante debe incluir su zona y se convierte a la zona horaria del perfil del titular antes de compararlo con días, horarios y vigencias.
+
+- Una ubicación archivada, con una excepción ese día o fuera de sus ventanas no está disponible y no ofrece piezas.
+- Una pieza está disponible si lo están su ubicación y ella misma según sus propias ventanas y excepciones.
+- Un recurso sin ventanas está disponible, salvo excepciones. Si tiene ventanas pero ninguna está vigente en esa fecha, no está disponible.
+
+La consulta responde por un instante. No verifica que el acceso cubra una sesión completa ni si la pieza está reservada.
+
 ## Release 2 · Compatibilidad por sesión
 
 1. Resolver el intervalo y la ubicación elegida a partir de la [agenda](agenda-y-restricciones.md). Para cada ejercicio, consultar sus requisitos obligatorios y opcionales en la versión correspondiente del catálogo.

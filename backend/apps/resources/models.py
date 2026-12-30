@@ -1,4 +1,4 @@
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
@@ -193,6 +193,16 @@ class AvailabilityWindow(ResourceAvailability):
             ),
         ]
 
+    def covers(self, local_moment: datetime) -> bool:
+        """Tell whether the window is open at a moment given in the athlete's local time."""
+        day, hour = local_moment.date(), local_moment.time()
+        return (
+            day.isoweekday() in self.weekdays
+            and (self.valid_from or date.min) <= day <= (self.valid_until or date.max)
+            and self.starts_at <= hour
+            and (self.ends_at == MIDNIGHT or hour < self.ends_at)
+        )
+
     def overlaps(self, other: "AvailabilityWindow") -> bool:
         """Tell whether both windows cover a same moment of a same date."""
         if not (self.starts_before_end_of(other) and other.starts_before_end_of(self)):
@@ -228,3 +238,6 @@ class AvailabilityException(ResourceAvailability):
                 name="availability_exception_dates_order",
             ),
         ]
+
+    def covers(self, day: date) -> bool:
+        return self.starts_on <= day <= self.ends_on
