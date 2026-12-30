@@ -1,8 +1,10 @@
 import re
+from zoneinfo import ZoneInfo
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.profile.models import AthleteProfile
@@ -15,6 +17,8 @@ from apps.resources.catalog import (
 from apps.resources.models import EquipmentType, EquipmentTypeSchemaVersion
 from apps.resources.schemas import EquipmentSchemaError, validate_equipment_properties
 from shared_kernel.measurements import Unit, canonical_unit
+
+CORDOBA = ZoneInfo("America/Argentina/Cordoba")
 
 
 EQUIPMENT_TYPES_URL = "/api/equipment-types"
@@ -144,8 +148,8 @@ def test_registers_a_type_with_its_properties_schema_without_migrations(athlete,
         "description": "",
         "schema_version": 1,
         "properties_schema": BLOCKS_SCHEMA,
-        "created_at": equipment_type.created_at.isoformat().replace("+00:00", "Z"),
-        "updated_at": equipment_type.updated_at.isoformat().replace("+00:00", "Z"),
+        "created_at": timezone.localtime(equipment_type.created_at, CORDOBA).isoformat(),
+        "updated_at": timezone.localtime(equipment_type.updated_at, CORDOBA).isoformat(),
     }
 
 
@@ -284,8 +288,8 @@ def test_lists_and_reads_the_catalog_with_its_properties_schema(athlete_client):
         "name": "Mancuernas",
         "description": "Pares de mancuernas fijas o regulables.",
         "schema_version": 1,
-        "created_at": dumbbells.created_at.isoformat().replace("+00:00", "Z"),
-        "updated_at": dumbbells.updated_at.isoformat().replace("+00:00", "Z"),
+        "created_at": timezone.localtime(dumbbells.created_at, CORDOBA).isoformat(),
+        "updated_at": timezone.localtime(dumbbells.updated_at, CORDOBA).isoformat(),
     }
     assert schema["required"] == ["available_loads"]
     assert schema["additionalProperties"] is False
