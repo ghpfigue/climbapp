@@ -23,7 +23,7 @@ class ClimbingSession(OwnedModel):
     date = models.DateField()
     location = models.ForeignKey(
         Location,
-        on_delete=models.PROTECT,
+        on_delete=models.RESTRICT,
         related_name="climbing_sessions",
     )
     environment = models.CharField(max_length=8, choices=Environment.choices)

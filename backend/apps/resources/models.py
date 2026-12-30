@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models.deletion import ProtectedError
+from django.db.models.deletion import ProtectedError, RestrictedError
 
 from apps.identity.models import OwnedModel
 
@@ -32,7 +32,7 @@ class Location(OwnedModel):
     def delete(self, using=None, keep_parents=False):
         try:
             return super().delete(using=using, keep_parents=keep_parents)
-        except ProtectedError:
+        except (ProtectedError, RestrictedError):
             self.archive(using=using)
             return 0, {}
 
